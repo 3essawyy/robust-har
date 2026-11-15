@@ -1,0 +1,303 @@
+{
+  "scenarios": [
+    {
+      "scenario": "validation as released",
+      "n": 3090,
+      "v1": 0.9731391585760518,
+      "v2": 0.9737864077669903
+    },
+    {
+      "scenario": "shuffled file order",
+      "n": 3090,
+      "v1": 0.9731391585760518,
+      "v2": 0.9737864077669903
+    },
+    {
+      "scenario": "skew: device 2 alone, only walking classes",
+      "n": 695,
+      "v1": 0.5223021582733813,
+      "v2": 0.9942446043165467
+    },
+    {
+      "scenario": "skew: device 2 alone, only static classes",
+      "n": 850,
+      "v1": 0.6529411764705882,
+      "v2": 0.9529411764705882
+    },
+    {
+      "scenario": "skew: device 2 alone, only Sitting+Standing",
+      "n": 553,
+      "v1": 0.4918625678119349,
+      "v2": 0.9276672694394213
+    },
+    {
+      "scenario": "skew: device 2 alone, only Walking",
+      "n": 246,
+      "v1": 0.32113821138211385,
+      "v2": 0.9959349593495935
+    },
+    {
+      "scenario": "skew: device 2 alone, only Laying",
+      "n": 297,
+      "v1": 0.12121212121212122,
+      "v2": 1.0
+    },
+    {
+      "scenario": "skew: device 2 alone, no Laying",
+      "n": 1248,
+      "v1": 0.8653846153846154,
+      "v2": 0.9647435897435898
+    },
+    {
+      "scenario": "skew: device 2 alone, 80% static",
+      "n": 1062,
+      "v1": 0.9143126177024482,
+      "v2": 0.9613935969868174
+    },
+    {
+      "scenario": "skew: device 2 alone, 90% static",
+      "n": 944,
+      "v1": 0.8135593220338984,
+      "v2": 0.9576271186440678
+    },
+    {
+      "scenario": "uneven: device 1 + 20 files of device 2 (scored: the 20)",
+      "n": 20,
+      "v1": 0.7,
+      "v2": 1.0
+    },
+    {
+      "scenario": "uneven: device 1 + 50 files of device 2 (scored: the 50)",
+      "n": 50,
+      "v1": 0.5,
+      "v2": 0.94
+    },
+    {
+      "scenario": "uneven: device 1 + 100 files of device 2 (scored: the 100)",
+      "n": 100,
+      "v1": 0.97,
+      "v2": 0.98
+    },
+    {
+      "scenario": "same generator, block offset +5 on features 0-100",
+      "n": 1545,
+      "v1": 0.972168284789644,
+      "v2": 0.9624595469255663
+    },
+    {
+      "scenario": "same generator, block offset -10 on features 0-100",
+      "n": 1545,
+      "v1": 0.972168284789644,
+      "v2": 0.972168284789644
+    },
+    {
+      "scenario": "same generator, block offset +25 on features 0-100",
+      "n": 1545,
+      "v1": 0.972168284789644,
+      "v2": 0.968284789644013
+    },
+    {
+      "scenario": "block offset +10 on other features (240-339)",
+      "n": 1545,
+      "v1": 0.972168284789644,
+      "v2": 0.9656957928802589
+    },
+    {
+      "scenario": "generic affine device alone (5 sd offsets, gain 0.3)",
+      "n": 1545,
+      "v1": 0.9741100323624595,
+      "v2": 0.9754045307443365
+    },
+    {
+      "scenario": "generic affine device alone (2 sd offsets, gain 0.2)",
+      "n": 1545,
+      "v1": 0.972168284789644,
+      "v2": 0.9391585760517799
+    },
+    {
+      "scenario": "subtle affine device alone (0.5 sd offsets, gain 0.1)",
+      "n": 1545,
+      "v1": 0.9741100323624595,
+      "v2": 0.968284789644013
+    },
+    {
+      "scenario": "3 devices: validation + generic",
+      "n": 4635,
+      "v1": 0.973462783171521,
+      "v2": 0.9743257820927724
+    },
+    {
+      "scenario": "4 devices: validation + 2 generic",
+      "n": 6180,
+      "v1": 0.9453074433656958,
+      "v2": 0.8883495145631068
+    },
+    {
+      "scenario": "drift: linear, end offset 0.5 sd",
+      "n": 1545,
+      "v1": 0.9527508090614887,
+      "v2": 0.9229773462783172
+    },
+    {
+      "scenario": "drift: linear, end offset 1.0 sd",
+      "n": 1545,
+      "v1": 0.9145631067961165,
+      "v2": 0.8653721682847897
+    },
+    {
+      "scenario": "drift: linear, end offset 2.0 sd",
+      "n": 1545,
+      "v1": 0.8686084142394822,
+      "v2": 0.8239482200647249
+    },
+    {
+      "scenario": "drift: step change of 1 sd half-way",
+      "n": 1545,
+      "v1": 0.8472491909385114,
+      "v2": 0.8064724919093851
+    },
+    {
+      "scenario": "noise ramp to 0.5 sd",
+      "n": 1545,
+      "v1": 0.944336569579288,
+      "v2": 0.944336569579288
+    },
+    {
+      "scenario": "outliers: 5% of records",
+      "n": 3090,
+      "v1": 0.962135922330097,
+      "v2": 0.972168284789644
+    },
+    {
+      "scenario": "outliers: 20% of records",
+      "n": 3090,
+      "v1": 0.8624595469255664,
+      "v2": 0.9669902912621359
+    }
+  ],
+  "small_folders": {
+    "v1": {
+      "1": 0.85,
+      "5": 0.87,
+      "10": 0.8783333333333334,
+      "30": 0.9227777777777777,
+      "60": 0.9491666666666666
+    },
+    "v2": {
+      "1": 0.9666666666666667,
+      "5": 0.9733333333333333,
+      "10": 0.9783333333333333,
+      "30": 0.9683333333333335,
+      "60": 0.9719444444444445
+    }
+  },
+  "lodo": {
+    "v1": {
+      "held_out_Device_B": 0.9633740288568258,
+      "held_out_val_1": 0.9805825242718447,
+      "held_out_val_2": 0.9741100323624595,
+      "train_B_only_val_1": 0.9741100323624595,
+      "train_B_only_val_2": 0.972168284789644
+    },
+    "v2": {
+      "held_out_Device_B": 0.9642064372918979,
+      "held_out_val_1": 0.9812297734627832,
+      "held_out_val_2": 0.972168284789644,
+      "train_B_only_val_1": 0.976051779935275,
+      "train_B_only_val_2": 0.9715210355987055
+    }
+  },
+  "configs": {
+    "v1": {
+      "scaling": "zscore",
+      "clip": 3.0,
+      "adapt": true,
+      "selection": {
+        "method": "anova",
+        "threshold": 100.0,
+        "k": null,
+        "min_variance": 1e-08,
+        "seed": 0
+      },
+      "reduction": {
+        "method": "none",
+        "n_components": null,
+        "seed": 0
+      },
+      "model": "svc_rbf",
+      "model_params": {
+        "C": 100.0,
+        "gamma": "scale"
+      },
+      "cluster": {
+        "probe_quantile": 0.25,
+        "n_components": 2,
+        "k_max": 4,
+        "min_silhouette": 0.8,
+        "min_fraction": 0.05,
+        "min_size": 5,
+        "silhouette_sample": 2000,
+        "seed": 0
+      },
+      "min_stats_size": 12,
+      "fallback_model": "logreg",
+      "fallback_params": {},
+      "offset_correction": false,
+      "offset": {
+        "envelope_factor": 1.5,
+        "envelope_percentile": 99.9,
+        "min_flagged": 5,
+        "max_mad_ratio": 0.25
+      },
+      "gate": null,
+      "seed": 0
+    },
+    "v2": {
+      "scaling": "zscore",
+      "clip": 3.0,
+      "adapt": true,
+      "selection": {
+        "method": "anova",
+        "threshold": 100.0,
+        "k": null,
+        "min_variance": 1e-08,
+        "seed": 0
+      },
+      "reduction": {
+        "method": "none",
+        "n_components": null,
+        "seed": 0
+      },
+      "model": "svc_rbf",
+      "model_params": {
+        "C": 100.0,
+        "gamma": "scale"
+      },
+      "cluster": {
+        "probe_quantile": 0.25,
+        "n_components": 2,
+        "k_max": 4,
+        "min_silhouette": 0.8,
+        "min_fraction": 0.05,
+        "min_size": 5,
+        "silhouette_sample": 2000,
+        "seed": 0
+      },
+      "min_stats_size": 12,
+      "fallback_model": "svc_rbf",
+      "fallback_params": {
+        "C": 100.0,
+        "gamma": "scale"
+      },
+      "offset_correction": true,
+      "offset": {
+        "envelope_factor": 1.5,
+        "envelope_percentile": 99.9,
+        "min_flagged": 5,
+        "max_mad_ratio": 0.25
+      },
+      "gate": 0.1,
+      "seed": 0
+    }
+  }
+}

@@ -17,6 +17,7 @@ Never delete or rewrite an accepted ADR. To change a decision, add a new ADR and
 | [ADR-011](ADR-011-git-flow.md) | Git flow in cloud sessions | Accepted | 2026-11-04 |
 | [ADR-012](ADR-012-report-in-latex.md) | Report in LaTeX, numbers generated | Accepted | 2026-11-04 |
 | [ADR-013](ADR-013-small-test-set-fallback.md) | Small test sets: lower split/stats minimums + logistic-regression fallback | Accepted | 2026-11-05 |
+| [ADR-014](ADR-014-per-sample-offset-correction.md) | Per-sample offset correction by default; batch adaptation only behind a gate | Accepted | 2026-11-16 |
 
 ## Open decisions
 | Topic | Decide when |

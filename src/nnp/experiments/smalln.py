@@ -14,7 +14,7 @@ from typing import Any
 import numpy as np
 
 from nnp.experiments.common import SERIES, Data, figure, latex_macros, pct, save_figure, save_json
-from nnp.models.final import FINAL_CONFIG
+from nnp.experiments.stress import V1_CONFIG
 from nnp.models.pipeline import HARPipeline, PipelineConfig
 
 NS = (1, 5, 10, 20, 30, 45, 60, 100, 200)
@@ -22,7 +22,7 @@ HALF = 1545  # validation files 1-1545 / 1546-3090 are the two devices (EXP-001)
 
 
 def variants() -> list[tuple[str, PipelineConfig]]:
-    f = FINAL_CONFIG
+    f = V1_CONFIG  # this stage documents the S003 model; the shipped one is in E8 (stress)
     r = dataclasses.replace
     before = r(
         f,

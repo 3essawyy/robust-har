@@ -3,8 +3,8 @@
     "nnp_version": "0.1.0",
     "sklearn_version": "1.9.1",
     "numpy_version": "2.5.4",
-    "python": "3.12.13",
-    "created_utc": "2026-11-05T15:51:11Z",
+    "python": "3.12.16",
+    "created_utc": "2026-11-15T22:52:09Z",
     "n_train": 3604,
     "n_selected_features": 315,
     "config": {
@@ -39,57 +39,68 @@
         "seed": 0
       },
       "min_stats_size": 12,
-      "fallback_model": "logreg",
-      "fallback_params": {},
+      "fallback_model": "svc_rbf",
+      "fallback_params": {
+        "C": 100.0,
+        "gamma": "scale"
+      },
+      "offset_correction": true,
+      "offset": {
+        "envelope_factor": 1.5,
+        "envelope_percentile": 99.9,
+        "min_flagged": 5,
+        "max_mad_ratio": 0.25
+      },
+      "gate": 0.1,
       "seed": 0
     },
-    "train_seconds": 6.67
+    "train_seconds": 1.54
   },
-  "accuracy": 0.9731391585760518,
-  "macro_f1": 0.9741877118064427,
+  "accuracy": 0.9737864077669903,
+  "macro_f1": 0.9751183109009808,
   "per_device_accuracy": [
-    0.972168284789644,
-    0.9741100323624595
+    0.9715210355987055,
+    0.976051779935275
   ],
   "per_class": [
     {
       "label": 0,
       "name": "Walking",
-      "precision": 0.9923954372623575,
-      "recall": 0.9923954372623575,
-      "f1": 0.9923954372623575,
+      "precision": 0.9942965779467681,
+      "recall": 0.9942965779467681,
+      "f1": 0.9942965779467681,
       "support": 526
     },
     {
       "label": 1,
       "name": "Walking Upstairs",
-      "precision": 0.9958246346555324,
-      "recall": 0.9896265560165975,
-      "f1": 0.9927159209157128,
+      "precision": 0.993801652892562,
+      "recall": 0.9979253112033195,
+      "f1": 0.9958592132505176,
       "support": 482
     },
     {
       "label": 2,
       "name": "Walking Downstairs",
-      "precision": 0.9876543209876543,
+      "precision": 1.0,
       "recall": 0.9950248756218906,
-      "f1": 0.9913258983890955,
+      "f1": 0.9975062344139651,
       "support": 402
     },
     {
       "label": 3,
       "name": "Sitting",
-      "precision": 0.9190207156308852,
-      "recall": 0.9439071566731141,
-      "f1": 0.9312977099236641,
+      "precision": 0.9266409266409267,
+      "recall": 0.9284332688588007,
+      "f1": 0.927536231884058,
       "support": 517
     },
     {
       "label": 4,
       "name": "Standing",
-      "precision": 0.948943661971831,
-      "recall": 0.9261168384879725,
-      "f1": 0.9373913043478261,
+      "precision": 0.9363166953528399,
+      "recall": 0.9347079037800687,
+      "f1": 0.9355116079105761,
       "support": 582
     },
     {
@@ -103,17 +114,17 @@
   ],
   "confusion": [
     [
-      522,
-      2,
-      2,
+      523,
+      3,
+      0,
       0,
       0,
       0
     ],
     [
-      2,
-      477,
-      3,
+      1,
+      481,
+      0,
       0,
       0,
       0
@@ -130,16 +141,16 @@
       0,
       0,
       0,
-      488,
-      29,
+      480,
+      37,
       0
     ],
     [
       0,
       0,
       0,
-      43,
-      539,
+      38,
+      544,
       0
     ],
     [
@@ -155,34 +166,34 @@
     [
       "Standing",
       "Sitting",
-      43
+      38
     ],
     [
       "Sitting",
       "Standing",
-      29
+      37
     ],
     [
+      "Walking",
       "Walking Upstairs",
-      "Walking Downstairs",
       3
     ],
     [
+      "Walking Downstairs",
       "Walking",
-      "Walking Upstairs",
       2
     ],
     [
+      "Walking Upstairs",
       "Walking",
-      "Walking Downstairs",
-      2
+      1
     ]
   ],
-  "adapt_seconds": 0.3362716429999182,
-  "time_mean_ms": 0.48336811456439027,
-  "time_p95_ms": 0.6456285243907631,
-  "time_max_ms": 2.6746257743902833,
-  "time_total_s": 1.493607474003966,
-  "time_rounded_total_s": 0.9860000000000001,
+  "adapt_seconds": 0.4749614000029396,
+  "time_mean_ms": 0.624094336170441,
+  "time_p95_ms": 0.9733091904617874,
+  "time_max_ms": 6.659509194590992,
+  "time_total_s": 1.9284514987666623,
+  "time_rounded_total_s": 2.0740000000000007,
   "n_devices": 2
 }
