@@ -11,3 +11,4 @@ One record per question that changed (or confirmed) a design decision. Raw outpu
 | [EXP-005](EXP-005-robustness.md) | How does accuracy degrade under controlled shifts? | E5 | see record | limitations |
 | [EXP-006](EXP-006-final.md) | Shipped model through infer.py: accuracy, errors, timing | E6 | 97.31 %; 72/83 errors Sit↔Stand | — |
 | [EXP-007](EXP-007-small-test-sets.md) | How accurate are small test folders, and how do we fix them? | E7 | 74–84 % → 85–95 % for N < 100; full set unchanged | ADR-013 |
+| [EXP-008](EXP-008-audit-and-stress.md) | What is the real device shift, what breaks the model, and what is the honest unseen-device accuracy? | E8 | shift = one block offset; v1 12–65 % under skewed mix, v2 93–100 %; leave-one-device-out 96.4–98.1 % | ADR-014 |

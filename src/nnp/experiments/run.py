@@ -12,7 +12,7 @@ import time
 from collections.abc import Callable
 from typing import Any
 
-from nnp.experiments import ablation, compare, eda, final, robustness, smalln, tuning
+from nnp.experiments import ablation, compare, eda, final, robustness, smalln, stress, tuning
 from nnp.experiments.common import Data, load_data
 
 STAGES: dict[str, Callable[[Data, bool], dict[str, Any]]] = {
@@ -22,6 +22,7 @@ STAGES: dict[str, Callable[[Data, bool], dict[str, Any]]] = {
     "tuning": tuning.run,
     "robustness": robustness.run,
     "smalln": smalln.run,
+    "stress": stress.run,
     "final": final.run,
 }
 

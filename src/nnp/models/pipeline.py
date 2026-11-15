@@ -32,6 +32,8 @@ from nnp.preprocessing import (
     DeviceAssignment,
     DeviceClusterer,
     DomainStats,
+    OffsetConfig,
+    OffsetCorrector,
     Scaling,
 )
 
@@ -56,6 +58,14 @@ class PipelineConfig:
     """Classifier used for records whose device fell back to reference statistics
     (no adaptation possible, e.g. tiny test sets). ``None`` = use the main model (ADR-013)."""
     fallback_params: Mapping[str, Any] = field(default_factory=dict)
+    offset_correction: bool = False
+    """Remove shared block offsets per sample before anything else (ADR-014)."""
+    offset: OffsetConfig = field(default_factory=OffsetConfig)
+    gate: float | None = None
+    """With a value, a discovered device keeps the **reference** statistics (and the fallback
+    model) unless more than this fraction of its selected-feature medians lies outside the
+    training class envelope, i.e. unless it still looks shifted after offset correction.
+    ``None`` = always use the device's own statistics when it is large enough (ADR-004)."""
     seed: int = 0
 
     def describe(self) -> dict[str, Any]:
@@ -71,6 +81,9 @@ class PipelineConfig:
             "min_stats_size": self.min_stats_size,
             "fallback_model": self.fallback_model,
             "fallback_params": dict(self.fallback_params),
+            "offset_correction": self.offset_correction,
+            "offset": vars(self.offset),
+            "gate": self.gate,
             "seed": self.seed,
         }
 
@@ -103,6 +116,9 @@ class HARPipeline:
         self._fast: Predictor | None = None
         self.fallback_: Any = None
         self._fast_fallback: Predictor | None = None
+        self.corrector_: OffsetCorrector | None = None
+        self.gate_lo_: FloatArray | None = None
+        self.gate_hi_: FloatArray | None = None
 
     def __getstate__(self) -> dict[str, Any]:
         state = self.__dict__.copy()
@@ -129,6 +145,12 @@ class HARPipeline:
         self, X: FloatArray, y: IntArray, devices: npt.NDArray[np.str_] | None = None
     ) -> HARPipeline:
         devices = devices if devices is not None else np.full(X.shape[0], "train")
+        if self.config.offset_correction:
+            # reference calibration = the first training device; every other device (and every
+            # test record) is brought onto it
+            reference = X[devices == np.unique(devices)[0]]
+            self.corrector_ = OffsetCorrector(self.config.offset).fit(reference)
+            X = self.corrector_.transform(X)
         Z = self._standardize_train(X, devices)
         self.selector.fit(Z, y)
         Zs = self.selector.transform(Z)
@@ -149,7 +171,31 @@ class HARPipeline:
                 ).fit(Zref, y)
                 self._fast_fallback = self._compile_for(self.fallback_, Zref[:500])
         self.n_train_ = int(X.shape[0])
+        self._fit_gate(X[:, self.support], y)
         return self
+
+    def _fit_gate(self, Xsel: FloatArray, y: IntArray) -> None:
+        """Envelope of class medians (+/- pooled within-class std) on the selected features."""
+        classes = np.unique(y)
+        med = np.stack([np.median(Xsel[y == c], axis=0) for c in classes])
+        sd = np.sqrt(np.mean([Xsel[y == c].var(axis=0) for c in classes], axis=0))
+        self.gate_lo_ = med.min(axis=0) - sd
+        self.gate_hi_ = med.max(axis=0) + sd
+
+    def shift_score(self, members_sel: FloatArray) -> float:
+        """Fraction of selected features whose median is outside the training class envelope.
+
+        A skewed activity mix keeps every median inside the envelope (it sits at one class's
+        median); a residual calibration shift pushes many medians out.
+        """
+        if self.gate_lo_ is None or self.gate_hi_ is None:
+            raise RuntimeError("pipeline is not fitted")
+        m = np.nanmedian(np.where(np.isfinite(members_sel), members_sel, np.nan), axis=0)
+        return float(((m < self.gate_lo_) | (m > self.gate_hi_)).mean())
+
+    def correct(self, X: FloatArray) -> FloatArray:
+        """Per-sample offset correction of raw records (identity when disabled)."""
+        return X if self.corrector_ is None else self.corrector_.transform(X)
 
     # ------------------------------------------------------------------ inference
     @property
@@ -174,12 +220,15 @@ class HARPipeline:
                 np.empty(0),
             )
             return Adaptation(assignment, [ref], [not self.config.adapt])
+        X = self.correct(X)
         assignment = self.clusterer.partition(X)
         stats: list[DomainStats] = []
         fallback: list[bool] = []
+        gate = self.config.gate
         for c in range(assignment.k):
             members = X[assignment.labels == c][:, sup]
-            if members.shape[0] < self.config.min_stats_size:
+            too_small = members.shape[0] < self.config.min_stats_size
+            if too_small or (gate is not None and self.shift_score(members) <= gate):
                 stats.append(ref)
                 fallback.append(True)
             else:
@@ -210,6 +259,8 @@ class HARPipeline:
 
     def predict_one(self, x: FloatArray, adaptation: Adaptation) -> int:
         """Predict one raw ``(561,)`` sample; this is the per-sample step ``infer.py`` times."""
+        if self.corrector_ is not None:
+            x = self.corrector_.transform_one(x)
         c = adaptation.assignment.assign(x) if adaptation.n_devices > 1 else 0
         z = self._features(x[self.support][None, :], adaptation.stats[c])
         if self._uses_fallback(adaptation, c):
@@ -225,7 +276,7 @@ class HARPipeline:
         adaptation = adaptation or self.adapt(X)
         labels = adaptation.assignment.labels
         out = np.empty(X.shape[0], dtype=np.int64)
-        Xsel = X[:, self.support]
+        Xsel = self.correct(X)[:, self.support]
         for c in range(adaptation.n_devices):
             mask = labels == c
             if mask.any():
