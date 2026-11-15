@@ -1,7 +1,7 @@
 # Session S004 — 2026-11-16 — Local re-alignment, audit, stress suite, per-sample offset correction
 
-- **Tasks touched:** T-021 (Done), T-022…T-025 (created); T-017 absorbed
-- **Branch / PR:** `exp/T-021-audit-lodo-stress` -> PR, squash-merged to `main`
+- **Tasks touched:** T-021 (Done), T-024 (Done), T-022, T-023, T-025 (created); T-017 absorbed
+- **Branches / PRs:** `exp/T-021-audit-lodo-stress` -> PR #4; `docs/T-024-drawio-diagrams` -> PR #5; both squash-merged to `main`
 - **First local session** (Windows, Claude Code). Earlier sessions were cloud web chats.
 
 ## Alignment (grill-me interview with the user)
@@ -20,6 +20,7 @@
 - Dataset downloaded locally (`uv run poe data`); S003 result reproduced exactly (97.31 %).
 - **Audit (EXP-008):** the released device shift is one constant +10 offset on features 0-100; the S003 model collapses (12-65 %) when a device's activity mix is skewed, and on minority devices, tiny folders and outliers.
 - **v2 shipped (ADR-014):** per-sample offset correction + training statistics + RBF SVM; batch z-scoring only behind a gate. Validation 97.38 %, skewed mixes 93-100 %, per-file runs 97 %, 20 % outliers 96.7 %.
+- **T-024 draw.io diagrams (Done, PR #5):** `docs/architecture/system-architecture.drawio` and `HLD.drawio` (inference + training pages). Valid XML, but the layout has not been reviewed in draw.io yet.
 - New experiment stage `stress` (E8), new module `preprocessing/offset.py`, 1 new test, `models/model.pkl` retrained (5.5 MB).
 
 ## Feedback loop
@@ -41,5 +42,5 @@
 1. T-022: re-tune under leave-one-device-out; speed.
 2. T-023: train-on-everything variant.
 3. T-018: Sitting/Standing second stage, judged by leave-one-device-out.
-4. T-024: draw.io diagrams. T-016: Python compatibility. T-025: report rewrite.
+4. T-016: Python compatibility. T-025: report rewrite.
 5. User: confirm the risky assumptions with the TAs (A2, A1, A9, A6 first).
