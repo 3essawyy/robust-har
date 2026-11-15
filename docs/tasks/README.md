@@ -29,5 +29,5 @@ Milestone: **M1 = submission** (report PDF, `code_<team>.zip`, model, Dockerfile
 | T-021 | Audit + stress suite + per-sample offset correction (EXP-008, ADR-014) | preprocessing, models, experiments | T-015 | S004 | Done (absorbs T-017: 20 % outliers 86 → 97 %) |
 | T-022 | Re-tune C / F threshold / clip / gate / offset settings with leave-one-device-out; recover the 0.13 ms speed loss | models, experiments | T-021 | next session | Todo |
 | T-023 | Train-on-everything variant (Device_B + eval) beside the B-only model; ship per staff answer A1 | models | T-022 | next session | Todo |
-| T-024 | draw.io diagrams: system architecture + HLD (`docs/architecture/`) | docs | T-021 | next session | Todo |
+| T-024 | draw.io diagrams: system architecture + HLD (`docs/architecture/`) | docs | T-021 | S004 | Done (layout not yet reviewed visually; `HLD.md` text still describes v1, see T-025) |
 | T-025 | Rewrite report, module docs and Explain-it sections for v2 (they still describe v1) | report, docs | T-022 | before submission | Todo |
