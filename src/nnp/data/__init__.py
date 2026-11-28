@@ -8,6 +8,7 @@ from nnp.data.io import (
     load_training,
     read_sample,
 )
+from nnp.data.split import split_indices, split_training, subset, write_holdout
 
 __all__ = [
     "TrainingSet",
@@ -16,4 +17,8 @@ __all__ = [
     "load_samples",
     "load_training",
     "read_sample",
+    "split_indices",
+    "split_training",
+    "subset",
+    "write_holdout",
 ]

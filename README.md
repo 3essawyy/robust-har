@@ -4,7 +4,7 @@ Course project for **Pattern Recognition and Neural Networks** (Cairo University
 
 Classifies smartphone inertial telemetry (561 features per record) into six activities — 0 Walking, 1 Upstairs, 2 Downstairs, 3 Sitting, 4 Standing, 5 Laying — on phones **not seen during training**.
 
-| | Validation (released `eval_data`, 3090 files, 2 devices) |
+| | Validation (first release's `eval_data`, 3090 files, 2 devices; **to be re-measured on dataset v2**, T-022) |
 |---|---|
 | Accuracy | **97.3 %** (macro-F1 97.4 %) |
 | Time charged per sample (`time.txt`) | 0.49 ms mean (p95 0.62 ms), incl. amortized adaptation |
@@ -22,7 +22,10 @@ Needs [uv](https://docs.astral.sh/uv/) (it installs Python 3.12). Full guide inc
 uv sync --extra research
 ```
 ```bash
-uv run poe data
+uv run nnp-download --archive path/to/Student_Release_v2-....zip
+```
+```bash
+uv run poe holdout
 ```
 ```bash
 uv run poe infer
@@ -84,6 +87,6 @@ Dockerfile             inference image
 `infer.py` adapts per device when the folder is large enough. Groups under 12 records fall back to the training statistics and a logistic-regression fallback model (≈ 88 % per file; [ADR-013](docs/decisions/ADR-013-small-test-set-fallback.md)). The full validation score is unaffected.
 
 ## Data
-**Data usage statement:** the model is trained on `Device_B` only. Labels of the released `eval_data` were used for model selection and tuning, never for training ([ADR-003](docs/decisions/ADR-003-data-usage-policy.md)).
+**Data usage statement:** only the TA re-release (`Student_Release_v2`, 2026-11-28: `Device_A` + `Device_B`) is used. 20 % of each device (stratified by class) is held out for tuning and reporting; leave-one-device-out (A ↔ B) is the unseen-device estimate; the shipped model is trained on both devices ([ADR-015](docs/decisions/ADR-015-dataset-v2-and-validation.md)). The first release (and its labelled `eval_data`) is not used.
 
-The dataset (`radar_project_data.7z`) is **not** in the repository. `uv run poe data` downloads it from the course link into `data/`. Labels of the released `eval_data` are used for model selection only, never for training ([ADR-003](docs/decisions/ADR-003-data-usage-policy.md)).
+The dataset is **not** in the repository. Download the TA's `Student_Release_v2` zip and run `uv run nnp-download --archive <zip>`; it extracts to `data/Student_Release_v2/`. `uv run poe holdout` writes the validation split as a brief-format folder (`data/holdout/data/1.csv…N.csv` + `ground_truth.txt`) for `poe infer` / `poe score`. The shipped model has seen those rows, so that score checks the contract and timing, not accuracy.

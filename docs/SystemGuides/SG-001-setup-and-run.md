@@ -14,14 +14,18 @@
    ```
 2. Get the dataset into `data/` (gitignored):
    ```bash
-   uv run poe data
+   uv run nnp-download --archive path/to/Student_Release_v2-....zip
    ```
-   If the download is blocked, download `radar_project_data.7z` from the brief's Drive link and run `uv run nnp-download --archive path/to/radar_project_data.7z`.
+   Download the zip by hand from the TA's link (2026-11-28 post; there is no stable direct URL). It extracts to `data/Student_Release_v2/Device_A|Device_B`. Use only this release (ADR-015).
+   Then write the brief-format validation folder:
+   ```bash
+   uv run poe holdout
+   ```
 3. (Optional) retrain — `models/model.pkl` is already committed:
    ```bash
    uv run poe train
    ```
-4. Predict the validation folder (writes `results.txt`, `time.txt` in the current directory):
+4. Predict the holdout folder `data/holdout/data` (writes `results.txt`, `time.txt` in the current directory):
    ```bash
    uv run poe infer
    ```
@@ -45,7 +49,7 @@ docker run --rm -v /path/to/data:/data:ro -v "$PWD/out":/out nnp-har
 Outputs land in `./out/`.
 
 ## Verify it worked
-`uv run poe score` prints `"accuracy": 0.967` (validation) and per-sample time ≈ 0.4–0.6 ms.
+`uv run poe score` prints `"accuracy": 1.0` on the holdout (expected: the shipped model has seen those rows; it checks the contract and timing) and per-sample time ≈ 1 ms. The honest accuracy estimate is leave-one-device-out (`pytest -m dataset`, EXP records).
 
 ## Troubleshooting
 | Symptom | Cause | Fix |

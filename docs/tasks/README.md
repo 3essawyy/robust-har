@@ -32,3 +32,4 @@ Milestone: **M1 = submission** (report PDF, `code_<team>.zip`, model, Dockerfile
 | [T-024](closed/T-024-drawio-diagrams.md) | draw.io diagrams: system architecture + HLD (`docs/architecture/`) | docs | T-021 | S004 | Done (layout not yet reviewed visually; `HLD.md` text still describes v1, see T-025) |
 | [T-025](open/T-025-v2-docs-rewrite.md) | Rewrite report, module docs and Explain-it sections for v2 (they still describe v1) | report, docs | T-022 | before submission | Todo |
 | [T-026](closed/T-026-task-format-open-closed.md) | Task docs in open/ and closed/ (ARCHP format) | docs | — | S005 | Done |
+| [T-027](closed/T-027-dataset-v2-switch.md) | Switch to dataset v2 (TA re-release); retire eval_data | data, experiments, models | T-026 | S005 | Done |

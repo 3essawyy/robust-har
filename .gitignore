@@ -13,7 +13,7 @@ venv/
 .coverage
 htmlcov/
 
-# Dataset (never committed — ADR-003). Fetch with `uv run poe data`.
+# Dataset (never committed — ADR-015). See SG-001: `uv run nnp-download --archive <zip>`.
 /data
 *.7z
 

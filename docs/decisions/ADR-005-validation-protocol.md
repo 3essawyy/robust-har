@@ -1,6 +1,6 @@
 # ADR-005: Validation protocol (three estimates side by side)
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-015](ADR-015-dataset-v2-and-validation.md) (2026-11-28: TA re-release, old data retired)
 - **Date:** 2026-11-04
 - **Session:** S002
 - **Related:** REQ-M3, REQ-M4, REQ-D2, T-007, T-008

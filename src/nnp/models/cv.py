@@ -1,4 +1,4 @@
-"""Cross-validation and validation protocols (ADR-005).
+"""Cross-validation and validation protocols (ADR-005, data source updated by ADR-015).
 
 Three complementary estimates, all reported side by side in the report:
 
@@ -7,8 +7,10 @@ Three complementary estimates, all reported side by side in the report:
 2. **Simulated-shift CV** — same folds, but every held-out fold is passed through a random
    synthetic device transform (:mod:`nnp.evaluation.shift`) before prediction. Measures
    robustness of the preprocessing to calibration/gain/noise shifts without any extra labels.
-3. **Validation** — the released ``eval_data`` (labels used for model selection and tuning
-   only, never for training — ADR-003). Reported overall and per *discovered* device.
+3. **Validation** — the stratified held-out split of every device (``nnp.data.split``; labels
+   used for model selection and tuning only, never to fit the model they score — ADR-015).
+   Reported overall and per *discovered* device. Leave-one-device-out (A <-> B) is the
+   headline unseen-device estimate.
 """
 
 from __future__ import annotations

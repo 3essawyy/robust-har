@@ -1,25 +1,57 @@
-"""Checks against the real dataset — skipped when ``data/`` is absent (e.g. in CI)."""
+"""Checks against the real dataset — skipped when ``data/`` is absent (e.g. in CI).
+
+ADR-015: the TA re-release (``Student_Release_v2``, Device_A + Device_B) is the only data. The
+old labelled ``eval_data`` is gone, so the old "shipped model ≥ 95 % on validation" check is
+replaced by two checks: leave-one-device-out (the honest unseen-device estimate) and the shipped
+model on the brief-format holdout folder (contract + device discovery; it has seen those rows).
+"""
 
 from __future__ import annotations
+
+from pathlib import Path
 
 import numpy as np
 import pytest
 
-from nnp.config import MODEL_PATH, VALIDATION_DIR, VALIDATION_LABELS
-from nnp.data import load_ground_truth, load_samples
+from nnp.config import MODEL_PATH, TRAIN_DIR
+from nnp.data import load_training, split_training, write_holdout
+from nnp.data.io import load_ground_truth, load_samples
 from nnp.models import load_bundle
+from nnp.models.final import FINAL_CONFIG
+from nnp.models.pipeline import HARPipeline
 
 pytestmark = [
     pytest.mark.dataset,
-    pytest.mark.skipif(not VALIDATION_DIR.is_dir(), reason="dataset not downloaded"),
+    pytest.mark.skipif(not TRAIN_DIR.is_dir(), reason="dataset not present (see SG-001)"),
 ]
 
+LODO_FLOOR = 0.965
+"""Measured 0.9767 (held-out A) / 0.9770 (held-out B) on 2026-11-28 with FINAL_CONFIG,
+minus 1 pp (ADR-015). Raise it when the model improves; never lower it to make a change pass."""
 
-def test_shipped_model_accuracy_on_validation() -> None:
+
+def test_both_devices_present() -> None:
+    ts = load_training(TRAIN_DIR)
+    assert ts.device_names == ("Device_A", "Device_B")
+    for dev in ts.device_names:
+        assert np.bincount(ts.y[ts.devices == dev], minlength=6).min() > 0
+
+
+@pytest.mark.parametrize("held", ["Device_A", "Device_B"])
+def test_leave_one_device_out_accuracy(held: str) -> None:
+    ts = load_training(TRAIN_DIR)
+    tr, te = ts.devices != held, ts.devices == held
+    pipe = HARPipeline(FINAL_CONFIG).fit(ts.X[tr], ts.y[tr], ts.devices[tr])
+    assert (pipe.predict(ts.X[te]) == ts.y[te]).mean() >= LODO_FLOOR
+
+
+def test_shipped_model_on_holdout_folder(tmp_path: Path) -> None:
+    _, val = split_training(load_training(TRAIN_DIR))
+    write_holdout(val, tmp_path)
+    _, X = load_samples(tmp_path / "data")
+    y = load_ground_truth(tmp_path / "ground_truth.txt")
     pipeline, _ = load_bundle(MODEL_PATH)
-    _, X = load_samples(VALIDATION_DIR)
-    y = load_ground_truth(VALIDATION_LABELS)
     pred = pipeline.predict(X)
-    assert (pred == y).mean() >= 0.95
+    assert (pred == y).mean() >= 0.95  # seen rows: a sanity check, not an accuracy estimate
     assert pipeline.adapt(X).n_devices == 2
     assert np.bincount(pred, minlength=6).min() > 0

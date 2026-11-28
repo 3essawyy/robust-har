@@ -28,6 +28,7 @@ app = ["gradio>=5.0"]
 nnp-infer = "nnp.inference.cli:main"
 nnp-train = "nnp.models.train:main"
 nnp-download = "nnp.data.download:main"
+nnp-holdout = "nnp.data.split:main"
 nnp-experiments = "nnp.experiments.run:main"
 
 [dependency-groups]
@@ -55,20 +56,24 @@ default-groups = ["dev"]
 # Run any task with:  uv run poe <task>     (works on Windows, macOS, Linux)
 
 [tool.poe.tasks.data]
-help = "Download + extract the course dataset into data/ (gitignored)"
+help = "Extract the course dataset into data/ (gitignored); pass --archive <zip>"
 cmd = "nnp-download"
 
 [tool.poe.tasks.train]
 help = "Train the final pipeline on data/ and write models/model.pkl"
 cmd = "nnp-train"
 
+[tool.poe.tasks.holdout]
+help = "Write the validation split as a brief-format folder: data/holdout/data/1.csv..N.csv + ground_truth.txt"
+cmd = "nnp-holdout"
+
 [tool.poe.tasks.infer]
-help = "Run infer.py on the local validation folder (writes results.txt, time.txt)"
-cmd = "python infer.py data/radar_project_data/eval_data/data"
+help = "Run infer.py on data/holdout/data (writes results.txt, time.txt); run `poe holdout` first"
+cmd = "python infer.py data/holdout/data"
 
 [tool.poe.tasks.score]
-help = "Score results.txt against the local validation ground truth"
-cmd = "python -m nnp.evaluation.score results.txt data/radar_project_data/eval_data/ground_truth.txt time.txt"
+help = "Score results.txt against data/holdout/ground_truth.txt (contract + timing check: the shipped model has seen these rows)"
+cmd = "python -m nnp.evaluation.score results.txt data/holdout/ground_truth.txt time.txt"
 
 [tool.poe.tasks.experiments]
 help = "Run every experiment; writes experiments/results/*.json and report/figures/*"

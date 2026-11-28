@@ -16,7 +16,9 @@ Turn files on disk into numpy arrays, with the brief's ordering guarantees. Does
 | Provides | `list_sample_files(folder) -> list[Path]` | `<int>.csv` sorted by **integer** stem; a non-numeric `.csv` name raises `DataFormatError`; non-CSV files ignored |
 | Provides | `read_sample(path) -> (561,)` | header + exactly 1 data row; reorders by header names `"0"…"560"`; drops `target`; empty cell → NaN |
 | Provides | `load_samples(folder)`, `load_ground_truth(path)` | convenience |
-| Provides | `nnp-download` / `poe data` | downloads + extracts the course archive into `data/` |
+| Provides | `nnp-download --archive <zip>` / `poe data` | extracts the course archive (TA re-release, `.zip`) into `data/` |
+| Provides | `split_training`, `split_indices` (`nnp.data.split`) | stratified per-device train/validation split (`VAL_FRACTION`, `SEED`; ADR-015) |
+| Provides | `nnp-holdout` / `poe holdout` | writes the validation split as `data/holdout/data/1.csv…N.csv` + `ground_truth.txt` + `devices.txt` |
 | Consumes | filesystem | — |
 
 ## Data
@@ -34,7 +36,7 @@ Turn files on disk into numpy arrays, with the brief's ordering guarantees. Does
 | Stray `notes.txt` in data/ | suffix filter | ignored |
 | `sample.csv` (non-numeric) | regex | `DataFormatError` (refuse to guess the order) |
 | Malformed sample in inference | exception | inference module substitutes an all-NaN row so the line count stays N |
-| Missing dataset | `FileNotFoundError` | message says `uv run poe data` |
+| Missing dataset | `FileNotFoundError` | message points to SG-001 (`nnp-download --archive`) |
 
 ## Tests
 `tests/test_data_io.py` (ordering, parsing variants, empty device folder, bad labels).
