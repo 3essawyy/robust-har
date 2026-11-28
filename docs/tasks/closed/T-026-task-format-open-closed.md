@@ -6,7 +6,7 @@
 - **Depends on:** —
 - **ADRs:** —
 - **Session:** [S005](../../sessions/2026-11-28-S005-dataset-v2-and-task-format.md)
-- **Branch / PR:** `docs/T-026-task-format-open-closed` / PR #
+- **Branch / PR:** `docs/T-026-task-format-open-closed` / PR #7
 
 ## Goal
 Use the same task layout as the ARCHP project: `docs/tasks/open/` holds every task that is not Done, `docs/tasks/closed/` holds Done ones, so the open folder is the live to-do list.

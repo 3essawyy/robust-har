@@ -1,6 +1,6 @@
 # PLAN-NNN: Title (for T-NNN)
 
-- **Task:** [T-NNN](../tasks/T-NNN-slug.md)
+- **Task:** [T-NNN](../tasks/open/T-NNN-slug.md)
 - **Status:** Draft | Approved | Executed
 - **Date:** YYYY-MM-DD
 
