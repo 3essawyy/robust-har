@@ -1,7 +1,7 @@
 # Session S005 — 2026-11-28 — Dataset v2 alignment + ARCHP task format
 
-- **Tasks touched:** T-026 (Done); T-017 closed (absorbed by T-021); files written for T-021..T-025
-- **Branches / PRs:** `docs/T-026-task-format-open-closed` -> PR (this one)
+- **Tasks touched:** T-026 (Done), T-027 (Done); T-017 closed (absorbed by T-021); files written for T-021..T-025
+- **Branches / PRs:** `docs/T-026-task-format-open-closed` -> PR #7; `feat/T-027-dataset-v2` -> PR #8; both squash-merged to `main`
 
 ## Trigger
 TA post (2026-11-28): the first release lacked one device's file; use **only** the new link (`Student_Release_v2`, Device_A + Device_B), ignore the previous link completely. The new data is a train set only; split it into train/validation as needed. The test-set format is the one in the project document (brief §9, unchanged).
@@ -12,6 +12,16 @@ TA post (2026-11-28): the first release lacked one device's file; use **only** t
   - New Device_B is not the old Device_B (no row overlap); no overlap with the old eval set either.
   - The device shift is still a constant offset on a contiguous block of features, but the block moves: new B ≈ clean, new A = +12.5 on features 15-135, old B was +10 on 0-100. `preprocessing/offset.py` hard-codes neither the value nor the block.
 - **T-026:** task files now live in `docs/tasks/open/` (not Done) and `docs/tasks/closed/` (Done), as in ARCHP. Template gains `ADRs:` and `Session:`; CLAUDE.md gains the open/closed rule and DoD item. All relative links checked (0 broken).
+
+- **T-027:** dataset v2 switch ([ADR-015](../decisions/ADR-015-dataset-v2-and-validation.md)): stratified 20 % per-device split, `poe holdout` brief-format folder, real leave-one-device-out, dataset tests rewritten (LODO floor 0.965, user-approved), `models/model.pkl` retrained on A+B, old data deleted from disk (user-approved list).
+
+## Feedback loop
+| Check | Finding | Change |
+|---|---|---|
+| S004 model on the new holdout | 84.6 % (A 72.9 %, B 96.3 %): relative to old B's calibration, new A's shift is three blocks | Retrained on A+B; pool-vs-align decision opened for T-022 |
+| Retrained model on the holdout | 100 % (seen rows) | Holdout documented as a contract/timing check only |
+| Leave-one-device-out, current config | 97.67 % (held-out A) / 97.70 % (held-out B) | Test floor 0.965 |
+| All experiments, quick mode | exit 0 on the new data | Outputs not committed; full re-run in T-022 |
 
 ## Decisions (user, grill-me)
 | # | Decision |
@@ -24,10 +34,10 @@ TA post (2026-11-28): the first release lacked one device's file; use **only** t
 | D6 | Manual unzip to `data/Student_Release_v2/`; brief PDF unchanged |
 
 ## Open items / blockers
-- Every number in `experiments/results/`, `report/generated/`, EXP-001..008 and `models/model.pkl` is from the old data.
-- The CLAUDE.md rule about `eval_data/ground_truth.txt` is outdated until the dataset-switch PR.
+- Every number in `experiments/results/`, `report/generated/` and EXP-001..008 is from the first release until T-022 re-runs them.
+- Pool raw A+B vs align both devices to one reference before fitting (ADR-015 §5): the offset correction's training envelope matters for hidden devices with a shifted block that overlaps A's.
 
 ## Next steps (in order)
-1. Dataset switch (config, `poe holdout`, experiments' data source, dataset test, delete old data after showing the list).
-2. ADR-015, retrain on A+B, re-run experiments, T-022 re-tune under LODO.
-3. Close T-023 as obsolete; record the TA post in `staff-questions.md`.
+1. T-028: tidy the directory structure, staying with ARCHP's layout (user, S005).
+2. T-022: pool-vs-align decision (LODO + random-block stress), re-tune, full `poe experiments`, new EXP record.
+3. Close T-023 as obsolete. T-025: report/HLD rewrite with the new numbers.

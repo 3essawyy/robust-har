@@ -1,6 +1,6 @@
 # PLAN-027: Switch to dataset v2 (for T-027)
 
-- **Task:** [T-027](../tasks/open/T-027-dataset-v2-switch.md)
+- **Task:** [T-027](../tasks/closed/T-027-dataset-v2-switch.md)
 - **Status:** Executed
 - **Date:** 2026-11-28
 

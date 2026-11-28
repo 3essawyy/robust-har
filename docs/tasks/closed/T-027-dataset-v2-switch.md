@@ -1,6 +1,6 @@
 # T-027: Switch to dataset v2 (TA re-release); retire eval_data
 
-- **Status:** In progress
+- **Status:** Done
 - **Phase:** M1
 - **Modules:** [data](../../modules/data/README.md), [experiments](../../modules/experiments/README.md), [models](../../modules/models/README.md)
 - **Requirements:** REQ-D1, REQ-D2, REQ-I1..I4
@@ -9,7 +9,7 @@
 - **TCs:** TC-009, TC-010
 - **ADRs:** [ADR-015](../../decisions/ADR-015-dataset-v2-and-validation.md) (supersedes ADR-003, ADR-005)
 - **Session:** [S005](../../sessions/2026-11-28-S005-dataset-v2-and-task-format.md)
-- **Branch / PR:** `feat/T-027-dataset-v2` / PR #
+- **Branch / PR:** `feat/T-027-dataset-v2` / PR #8
 
 ## Goal
 Use only the TA re-release (`Student_Release_v2`: Device_A + Device_B, train only), carve validation out of it, and keep every command, test and contract check working without the old `eval_data`.
@@ -23,7 +23,7 @@ Use only the TA re-release (`Student_Release_v2`: Device_A + Device_B, train onl
 - [x] `poe holdout && poe infer && poe score` runs end to end (1444 files)
 - [x] `tests/test_split.py` (synthetic, runs in CI) and `tests/test_dataset.py` (real data, local) pass
 - [x] All experiments run on the new data (`nnp-experiments --quick`, exit 0)
-- [ ] Old data deleted from disk (after the user approves the list)
+- [x] Old data deleted from disk (user approved the list, 2026-11-28)
 
 ## Notes / log
 - 2026-11-28: the S004 model (trained on old B) scores 84.6 % on the new holdout (A 72.9 %, B 96.3 %); retrained on A+B with the same config → 100 % on the holdout (seen rows). LODO with that config: 97.67 % (held-out A), 97.70 % (held-out B).
