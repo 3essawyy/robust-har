@@ -6,7 +6,7 @@
 ## Steps
 1. Build the folder:
    ```bash
-   uv run python scripts/build_space.py
+   uv run python tools/build_space.py
    ```
 2. On huggingface.co: **New Space** → SDK **Gradio** → name e.g. `nnp-har` → public.
 3. Push the folder (needs a write token — keep it out of the repo):
@@ -15,7 +15,7 @@
    ```
    (or upload the files through the web UI).
 4. Wait for the build; upload ≥ 60 CSVs from `data/holdout/data` (`uv run poe holdout`) to test.
-5. Put the link in `README.md` ("Live demo") and `report/main.tex` (`\HFLink`).
+5. Put the link in `README.md` ("Live demo") and `docs/reports/main.tex` (`\HFLink`).
 
 ## Troubleshooting
 | Symptom | Cause | Fix |

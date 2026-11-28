@@ -11,8 +11,8 @@ One folder per module; `README.md` inside is its LLD (template: [_TEMPLATE.md](_
 | [evaluation](evaluation/README.md) | Metrics, confusion/error analysis, synthetic device shifts, `score` CLI | `src/nnp/evaluation/` | TBD | Implemented | T-008 |
 | [inference](inference/README.md) | Folder → `results.txt` + `time.txt` (`infer.py`) | `src/nnp/inference/`, `infer.py` | TBD | Implemented | T-009 |
 | [experiments](experiments/README.md) | E1–E6 runs → JSON, figures, LaTeX tables/macros | `src/nnp/experiments/` | TBD | Implemented | T-004, T-007, T-008 |
-| [deploy](deploy/README.md) | Dockerfile, HF Space, submission zip | `Dockerfile`, `app/`, `scripts/` | TBD | Implemented (HF deploy pending) | T-010, T-011, T-013 |
-| [report](report/README.md) | LaTeX report wired to generated numbers | `report/` | TBD | Draft | T-012, T-014 |
+| [deploy](deploy/README.md) | Dockerfile, HF Space, submission zip | `Dockerfile`, `app/`, `tools/` | TBD | Implemented (HF deploy pending) | T-010, T-011, T-013 |
+| [report](report/README.md) | LaTeX report wired to generated numbers | `docs/reports/` | TBD | Draft | T-012, T-014 |
 
 > **Owners (TODO(team)):** assign one member per group and replace `TBD`. Suggested grouping for 4 members, each covering one oral-exam phase (REQ-G2):
 > ① **Problem & system design** — data + inference + deploy ·
@@ -20,7 +20,7 @@ One folder per module; `README.md` inside is its LLD (template: [_TEMPLATE.md](_
 > ③ **Model selection & training** — models ·
 > ④ **Evaluation & analysis** — evaluation + experiments + report.
 >
-> Team number: `TEAM_NN` · Members: Member 1–4 (fill in here, in `report/main.tex`, and `NNP_TEAM` for `poe package`).
+> Team number: `TEAM_NN` · Members: Member 1–4 (fill in here, in `docs/reports/main.tex`, and `NNP_TEAM` for `poe package`).
 
 ## Dependency direction
 `experiments → inference → models → {features, preprocessing, evaluation} → data`. Lower layers never import upper layers; `inference` never imports `experiments` or `evaluation`. Enforced by import-linter contracts in `pyproject.toml`, checked by `tests/test_architecture.py`.

@@ -14,11 +14,10 @@ src/nnp/                 one package, one sub-package per module
   config.py              constants + default paths
 tests/                   pytest (synthetic data; dataset tests skip without data/)
 models/model.pkl         shipped model (committed)
-experiments/results/     JSON outputs of `poe experiments`
-report/                  LaTeX; figures/ and generated/ are written by experiments
 app/                     Gradio app (HF Space)
-scripts/                 package_submission.py, build_space.py
+tools/                   package_submission.py, build_space.py
 docs/                    all documentation
+docs/reports/            LaTeX report; figures/, generated/ and results/ (JSON) are written by experiments
 ```
 
 ## Everyday commands
@@ -33,7 +32,7 @@ docs/                    all documentation
 | Add a research-only dependency | `uv add --optional research <pkg>` |
 
 ## The feedback loop (user rule)
-After any change to preprocessing/features/models: `uv run poe check`, then `uv run poe train && uv run poe holdout && uv run poe infer && uv run poe score` and compare with `experiments/results/final.json`. A drop is a finding — record it in the task log, don't paper over it.
+After any change to preprocessing/features/models: `uv run poe check`, then `uv run poe train && uv run poe holdout && uv run poe infer && uv run poe score` and compare with `docs/reports/results/final.json`. A drop is a finding — record it in the task log, don't paper over it.
 
 ## Module boundaries
 `experiments → inference → models → {features, preprocessing, evaluation} → data`; inference must not import experiments/evaluation/matplotlib/lightgbm. A broken contract fails `tests/test_architecture.py`. Fix the design (or write an ADR), don't add ignores.

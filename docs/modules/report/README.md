@@ -2,7 +2,7 @@
 
 - **Owner:** TBD
 - **Status:** Draft (team info + course template pending)
-- **Code:** `report/main.tex`, `report/sections/*.tex`, `report/refs.bib`, `report/generated/*` (generated), `report/figures/*` (generated)
+- **Code:** `docs/reports/main.tex`, `docs/reports/sections/*.tex`, `docs/reports/refs.bib`, `docs/reports/generated/*` (generated), `docs/reports/figures/*` (generated)
 - **Tasks:** T-012, T-014
 - **ADRs:** ADR-012
 
@@ -21,4 +21,4 @@ The formal PDF report (REQ-S1) with every brief-mandated section, wired to gener
 | Workload Distribution | `sections/workload.tex` (TODO(team)) |
 
 ## Build
-Overleaf: upload `report/` (figures are PDFs). Locally: `cd report && latexmk -pdf main.tex`. Regenerate numbers first: `uv run poe experiments`.
+Overleaf: upload `docs/reports/` (figures are PDFs). Locally: `cd report && latexmk -pdf main.tex`. Regenerate numbers first: `uv run poe experiments`.

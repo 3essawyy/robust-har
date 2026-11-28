@@ -76,7 +76,7 @@ help = "Score results.txt against data/holdout/ground_truth.txt (contract + timi
 cmd = "python -m nnp.evaluation.score results.txt data/holdout/ground_truth.txt time.txt"
 
 [tool.poe.tasks.experiments]
-help = "Run every experiment; writes experiments/results/*.json and report/figures/*"
+help = "Run every experiment; writes docs/reports/results/*.json and docs/reports/figures/*"
 cmd = "nnp-experiments"
 
 [tool.poe.tasks.requirements]
@@ -89,7 +89,7 @@ cmd = "python app/app.py"
 
 [tool.poe.tasks.package]
 help = "Build the submission zip (code_<team>.zip) in dist/"
-cmd = "python scripts/package_submission.py"
+cmd = "python tools/package_submission.py"
 
 [tool.poe.tasks.lint]
 help = "Ruff lint + format check"
@@ -117,7 +117,7 @@ line-length = 100
 target-version = "py312"
 src = ["src", "tests"]
 include = ["*.py", "*.pyi"]
-extend-exclude = ["report", "data"]
+extend-exclude = ["docs/reports", "data"]
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF", "N", "S", "PT", "NPY"]
@@ -135,7 +135,7 @@ allowed-confusables = ["×", "σ", "γ", "–", "−", "‖", "≥", "≤"]
 [tool.mypy]
 strict = true
 python_version = "3.12"
-files = ["src", "tests", "infer.py", "app", "scripts"]
+files = ["src", "tests", "infer.py", "app", "tools"]
 mypy_path = "src"
 
 [[tool.mypy.overrides]]

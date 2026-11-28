@@ -29,6 +29,6 @@ Measured on the new release (S005; class-conditional means, so the class mix doe
 | Hold one device out permanently | Wastes half the labels for the shipped model |
 
 ## Consequences
-- Every number in `experiments/results/`, `report/generated/` and EXP-001..008 is from the first release until T-022 re-runs them.
+- Every number in `docs/reports/results/`, `docs/reports/generated/` and EXP-001..008 is from the first release until T-022 re-runs them.
 - `poe infer` / `poe score` now run on `data/holdout/data`; TC-009/TC-010 updated.
 - Staff questions Q1, A3 (Device_A) are answered; Q2, A1 (eval_data) are obsolete; A2 is partly answered (same kind of shift, different block). T-023 is obsolete.

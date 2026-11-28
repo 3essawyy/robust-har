@@ -15,6 +15,7 @@ The single home for everything needed to understand, continue, defend and mainta
 | `TCs/` | Acceptance test cases (`TC-NNN`) traced to the brief | [TCs/README.md](TCs/README.md) |
 | `SystemGuides/` | How-to guides (`SG-NNN`): setup, workflow, reproduce, HF deploy, submission | [SystemGuides/README.md](SystemGuides/README.md) |
 | `RefrenceDocs/` | The brief, extracted requirements (`REQ-*`), literature notes | [RefrenceDocs/README.md](RefrenceDocs/README.md) |
+| `reports/` | The LaTeX report plus everything `poe experiments` writes (figures, generated tables, `results/*.json`) | [reports/README.md](reports/README.md) |
 | `sessions/` | Session logs and handoffs (`YYYY-MM-DD-SNNN-slug.md`) | [sessions/README.md](sessions/README.md) |
 
 ## How the pieces connect
@@ -28,7 +29,7 @@ flowchart LR
   EXP[EXP-NNN<br/>experiment] -. evidence .-> ADR[ADR-NNN]
   ADR -. constrains .-> T
   T --> S[session log]
-  EXP --> R[report/generated]
+  EXP --> R[reports/generated]
   TC -. traces back .-> REQ
 ```
 

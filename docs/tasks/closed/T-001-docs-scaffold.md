@@ -22,4 +22,4 @@ Give the team the same working system as GATP: requirements traceable to the bri
 - **What:** the documentation system (CLAUDE.md + docs/ tree).
 - **Why:** 30 % of the grade is the report + oral discussion where *every* member must explain every phase (REQ-G2). Writing the "why" next to each decision makes that possible.
 - **How:** REQ → task → plan → code → TC; ADRs never deleted, only superseded; numbers in the report are generated, not typed.
-- **Likely questions:** *Where is decision X justified?* → ADR index. *How do you know the report numbers match the code?* → `report/generated/` is written by `poe experiments`.
+- **Likely questions:** *Where is decision X justified?* → ADR index. *How do you know the report numbers match the code?* → `docs/reports/generated/` is written by `poe experiments`.

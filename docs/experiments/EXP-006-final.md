@@ -1,7 +1,7 @@
 # EXP-006: Shipped model through the real infer.py path (E6)
 
 - **Date:** 2026-11-04 (S002)
-- **Code:** `src/nnp/experiments/final.py` (calls `nnp.inference.predictor.run`); results `experiments/results/final.json`; report `tab:per_class`, `fig:confusion`, `fig:timing`
+- **Code:** `src/nnp/experiments/final.py` (calls `nnp.inference.predictor.run`); results `docs/reports/results/final.json`; report `tab:per_class`, `fig:confusion`, `fig:timing`
 - **Cross-checks:** `python infer.py …` + `poe score` (97.31 %), Docker run (TC-010), `tests/test_dataset.py`
 
 ## Result

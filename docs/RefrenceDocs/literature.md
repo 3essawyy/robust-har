@@ -1,6 +1,6 @@
 # Literature survey notes (REQ-M8, T-014)
 
-What each source contributes to **our** design. Full BibTeX: [`report/refs.bib`](../../report/refs.bib).
+What each source contributes to **our** design. Full BibTeX: [`docs/reports/refs.bib`](../reports/refs.bib).
 
 > **Verification status:** every entry below is a well-known publication listed from memory during S001/S002. Before submission a team member must open each one (Google Scholar / IEEE Xplore / EKB) and confirm authors, venue, year and pages in `refs.bib` (T-014). Do not add a citation you have not opened.
 

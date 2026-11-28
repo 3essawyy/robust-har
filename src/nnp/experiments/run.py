@@ -1,7 +1,8 @@
 """Run the experiment suite: ``uv run poe experiments [--only eda compare …] [--quick]``.
 
-Needs the dataset (``uv run poe data``) and the ``research`` extra. Writes
-``experiments/results/*.json``, ``report/figures/*.{pdf,png}`` and ``report/generated/*.tex``.
+Needs the dataset (SG-001) and the ``research`` extra. Writes
+``docs/reports/results/*.json``, ``docs/reports/figures/*.{pdf,png}`` and
+``docs/reports/generated/*.tex``.
 ``final`` uses the committed ``models/model.pkl`` (run ``uv run poe train`` first).
 """
 

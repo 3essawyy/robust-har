@@ -14,7 +14,7 @@ Read this first in every session. It is the operating manual for whoever (Claude
 3. Read the task file, its PLAN, and the module docs it touches.
 
 **During**
-- **Test every step and let the result steer the next one** (user instruction, S001). After each change: run the relevant tests, and — whenever the dataset is available — re-run the affected experiment or `infer.py` on `data/holdout/data` (`poe holdout`) and compare with the last recorded numbers in `experiments/results/`. Report regressions instead of hiding them.
+- **Test every step and let the result steer the next one** (user instruction, S001). After each change: run the relevant tests, and — whenever the dataset is available — re-run the affected experiment or `infer.py` on `data/holdout/data` (`poe holdout`) and compare with the last recorded numbers in `docs/reports/results/`. Report regressions instead of hiding them.
 - New task files start in `docs/tasks/open/` (from `docs/tasks/_TEMPLATE.md`); a task file moves to `docs/tasks/closed/` in the PR that marks it Done.
 - Cloud sessions push to their designated `claude/*` branch and squash-merge PRs from it (ADR-011); local work uses `<type>/T-NNN-short-slug` branches.
 - Write or update `docs/implementationPlans/PLAN-NNN-*.md` before coding non-trivial tasks.
@@ -27,7 +27,7 @@ Read this first in every session. It is the operating manual for whoever (Claude
 
 ## Definition of Done (every task)
 - [ ] Code implemented; tests written and passing (`uv run poe check`, CI green)
-- [ ] Verified on the real dataset when it is relevant (numbers recorded in `experiments/results/` or the task log)
+- [ ] Verified on the real dataset when it is relevant (numbers recorded in `docs/reports/results/` or the task log)
 - [ ] Module design doc (`docs/modules/<name>/README.md`) updated
 - [ ] Task doc complete, including the **Explain it** section (what, why, how it works, likely examiner questions)
 - [ ] Acceptance TCs in `docs/TCs/` updated (IDs + status)
@@ -41,7 +41,7 @@ Read this first in every session. It is the operating manual for whoever (Claude
 - IDs: `T-NNN` task, `PLAN-NNN` plan (same number as its task), `ADR-NNN` decision, `TC-NNN` acceptance test case, `REQ-NN` requirement, `SG-NNN` system guide, `EXP-NNN` experiment record, `SNNN` session.
 - Every docs folder has a `README.md` index. Add a row whenever you add a file.
 - Cross-link by ID and relative link. Never duplicate content; link to it.
-- Report numbers come from `report/generated/*.tex`, written by `uv run poe experiments`. Never type a result into the report by hand.
+- Report numbers come from `docs/reports/generated/*.tex`, written by `uv run poe experiments`. Never type a result into the report by hand.
 - Release: tag `submission` on `main` when the zip is handed in.
 - Commit messages: `T-NNN: imperative summary` (a PR closing several tasks: `T-NNN..T-MMM: …`).
 

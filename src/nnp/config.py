@@ -38,8 +38,10 @@ VAL_FRACTION: Final = 0.2
 """Share of each device (stratified by class) held out for tuning and reporting (ADR-015)."""
 
 MODEL_PATH: Final = REPO_ROOT / "models" / "model.pkl"
-RESULTS_DIR: Final = REPO_ROOT / "experiments" / "results"
-FIGURES_DIR: Final = REPO_ROOT / "report" / "figures"
-GENERATED_TEX_DIR: Final = REPO_ROOT / "report" / "generated"
+REPORTS_DIR: Final = REPO_ROOT / "docs" / "reports"
+"""LaTeX report + everything `poe experiments` writes (ARCHP layout: reports live in docs/)."""
+RESULTS_DIR: Final = REPORTS_DIR / "results"
+FIGURES_DIR: Final = REPORTS_DIR / "figures"
+GENERATED_TEX_DIR: Final = REPORTS_DIR / "generated"
 
 SEED: Final = 0

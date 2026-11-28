@@ -11,12 +11,12 @@ The discussion grades **every member on every phase** (REQ-G2): problem & design
 3. ADR-003 (data policy), ADR-004 (adaptation + timing), ADR-006 (features), ADR-007 (final model), ADR-013 (small test sets).
 4. EXP-002…007: one table + interpretation each.
 5. Every task's **Explain it** section ([tasks/](../tasks/README.md)).
-6. The report (`report/main.pdf`).
+6. The report (`docs/reports/main.pdf`).
 
 ## The five core questions (everyone, no notes)
 | # | Question | Short answer (expand from the linked doc) |
 |---|---|---|
-| 1 | Why is per-device standardization *exact* for calibration offsets and gains? | `(a·x + b − (a·μ + b)) / (a·σ) = (x − μ)/σ`: the device's own mean/std absorb `a` and `b`. A scaler fitted on another phone can't ([report §II-B](../../report/sections/system.tex)). |
+| 1 | Why is per-device standardization *exact* for calibration offsets and gains? | `(a·x + b − (a·μ + b)) / (a·σ) = (x − μ)/σ`: the device's own mean/std absorb `a` and `b`. A scaler fitted on another phone can't ([report §II-B](../reports/sections/system.tex)). |
 | 2 | How do you know which file came from which phone, without labels? Why not cluster on all features? | k-means on *probe* features, i.e. the lowest training ANOVA F, which are activity-independent; accepted only if silhouette ≥ 0.8 and clusters are large enough. Clustering on all features would find *activities* (static vs dynamic) and erase them (ADR-004). |
 | 3 | Why drop ~246 features, and why not mutual information? | Features ~40–239 are noise-dominated: kNN is at chance on them even within Device_B. Kept, they dominate RBF distances after z-scoring (30.1 % vs 97.3 %). MI keeps 32 of them (81.0 %) because it detects non-linear dependence that doesn't transfer (EXP-003). |
 | 4 | Where is the timer, and why is adaptation spread over every line? | Around `pipeline.predict_one` in `src/nnp/inference/predictor.py::run`, after the CSV is in memory. The one-off device discovery + statistics is real compute, so it is divided by N and added to every line (ADR-004). File I/O is untimed, per the brief. |

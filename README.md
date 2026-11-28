@@ -64,7 +64,7 @@ uv run poe train
 ```bash
 uv run poe experiments
 ```
-Rewrites `experiments/results/*.json`, `report/figures/*` and `report/generated/*.tex`. The report pulls every number from there ([SG-003](docs/SystemGuides/SG-003-reproduce-experiments.md)).
+Rewrites `docs/reports/results/*.json`, `docs/reports/figures/*` and `docs/reports/generated/*.tex`. The report pulls every number from there ([SG-003](docs/SystemGuides/SG-003-reproduce-experiments.md)).
 
 ## Development
 `uv run poe check` runs lint, strict types and tests, like CI. See [SG-002](docs/SystemGuides/SG-002-developer-workflow.md) and [CLAUDE.md](CLAUDE.md).
@@ -75,11 +75,10 @@ infer.py               submission entry point
 models/model.pkl       trained pipeline (loaded automatically)
 src/nnp/               data · preprocessing · features · models · evaluation · inference · experiments
 tests/                 pytest suite (synthetic data; dataset tests skip without data/)
-experiments/results/   experiment outputs (JSON)
-report/                LaTeX report (figures + numbers generated)
 app/                   Gradio app for the Hugging Face Space (bonus)
-scripts/               submission zip + Space builder
+tools/                 submission zip + Space builder
 docs/                  requirements, design, decisions, tasks, guides, session logs
+docs/reports/          LaTeX report (figures + numbers generated); results/ = experiment JSON
 Dockerfile             inference image
 ```
 
