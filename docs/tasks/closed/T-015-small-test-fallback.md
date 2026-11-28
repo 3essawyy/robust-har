@@ -2,11 +2,11 @@
 
 - **Status:** Done
 - **Phase:** M1
-- **Modules:** [models](../modules/models/README.md), [preprocessing](../modules/preprocessing/README.md), [experiments](../modules/experiments/README.md)
+- **Modules:** [models](../../modules/models/README.md), [preprocessing](../../modules/preprocessing/README.md), [experiments](../../modules/experiments/README.md)
 - **Requirements:** REQ-I1, REQ-G1
 - **Depends on:** T-009
-- **ADRs:** [ADR-013](../decisions/ADR-013-small-test-set-fallback.md)
-- **Experiments:** [EXP-007](../experiments/EXP-007-small-test-sets.md)
+- **ADRs:** [ADR-013](../../decisions/ADR-013-small-test-set-fallback.md)
+- **Experiments:** [EXP-007](../../experiments/EXP-007-small-test-sets.md)
 - **TCs:** TC-015
 - **Session:** S003
 

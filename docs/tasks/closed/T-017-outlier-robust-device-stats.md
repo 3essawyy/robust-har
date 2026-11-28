@@ -1,9 +1,9 @@
 # T-017: Outlier-robust per-device statistics
 
-- **Status:** Todo (next session)
-- **Modules:** [preprocessing](../modules/preprocessing/README.md)
+- **Status:** Done (absorbed by [T-021](T-021-audit-stress-offset-correction.md): per-sample offset correction lifted 20 % outliers from 86 % to 97 % without trimmed statistics; see [EXP-008](../../experiments/EXP-008-audit-and-stress.md))
+- **Modules:** [preprocessing](../../modules/preprocessing/README.md)
 - **Requirements:** REQ-M7
-- **Source:** S002 handoff risk R2; [EXP-005](../experiments/EXP-005-robustness.md)
+- **Source:** S002 handoff risk R2; [EXP-005](../../experiments/EXP-005-robustness.md)
 
 ## Goal
 Close the gap at 20 % outlier records (adapted 85.3 % vs global scaler 95.4 %) without losing validation accuracy (z-score beats median/IQR by 0.5–0.8 pp).

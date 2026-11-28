@@ -1,6 +1,6 @@
 # PLAN-007: Model zoo, CV protocols, tuning (for T-007)
 
-- **Task:** [T-007](../tasks/T-007-models-cv-tuning.md)
+- **Task:** [T-007](../tasks/closed/T-007-models-cv-tuning.md)
 - **Status:** Executed
 - **Date:** 2026-11-04
 

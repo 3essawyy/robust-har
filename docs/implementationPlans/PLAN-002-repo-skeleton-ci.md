@@ -1,6 +1,6 @@
 # PLAN-002: Repo skeleton, tooling, CI (for T-002)
 
-- **Task:** [T-002](../tasks/T-002-repo-skeleton-ci.md)
+- **Task:** [T-002](../tasks/closed/T-002-repo-skeleton-ci.md)
 - **Status:** Executed
 - **Date:** 2026-11-04
 

@@ -15,6 +15,7 @@ Read this first in every session. It is the operating manual for whoever (Claude
 
 **During**
 - **Test every step and let the result steer the next one** (user instruction, S001). After each change: run the relevant tests, and — whenever the dataset is available — re-run the affected experiment or `infer.py` on the validation folder and compare with the last recorded numbers in `experiments/results/`. Report regressions instead of hiding them.
+- New task files start in `docs/tasks/open/` (from `docs/tasks/_TEMPLATE.md`); a task file moves to `docs/tasks/closed/` in the PR that marks it Done.
 - Cloud sessions push to their designated `claude/*` branch and squash-merge PRs from it (ADR-011); local work uses `<type>/T-NNN-short-slug` branches.
 - Write or update `docs/implementationPlans/PLAN-NNN-*.md` before coding non-trivial tasks.
 - Record any new decision as an ADR in `docs/decisions/`. Record every experiment run that changes a conclusion in `docs/experiments/`.
@@ -33,6 +34,7 @@ Read this first in every session. It is the operating manual for whoever (Claude
 - [ ] ADR added if a decision was made
 - [ ] SystemGuides updated if setup or usage changed
 - [ ] Session log written
+- [ ] Task file moved from `docs/tasks/open/` to `docs/tasks/closed/`
 - [ ] PR merged (squash) to `main`
 
 ## Conventions

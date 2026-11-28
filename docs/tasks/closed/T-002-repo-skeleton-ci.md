@@ -5,10 +5,10 @@
 - **Modules:** all
 - **Requirements:** REQ-S2, REQ-S4
 - **Depends on:** T-001
-- **Plan:** [PLAN-002](../implementationPlans/PLAN-002-repo-skeleton-ci.md)
-- **ADRs:** [ADR-002](../decisions/ADR-002-tech-stack-and-tooling.md), [ADR-011](../decisions/ADR-011-git-flow.md)
+- **Plan:** [PLAN-002](../../implementationPlans/PLAN-002-repo-skeleton-ci.md)
+- **ADRs:** [ADR-002](../../decisions/ADR-002-tech-stack-and-tooling.md), [ADR-011](../../decisions/ADR-011-git-flow.md)
 - **TCs:** TC-002, TC-003
-- **Guides:** [SG-001](../SystemGuides/SG-001-setup-and-run.md), [SG-002](../SystemGuides/SG-002-developer-workflow.md)
+- **Guides:** [SG-001](../../SystemGuides/SG-001-setup-and-run.md), [SG-002](../../SystemGuides/SG-002-developer-workflow.md)
 
 ## Acceptance criteria
 - [x] `uv sync` + `uv run poe check` work from a fresh clone

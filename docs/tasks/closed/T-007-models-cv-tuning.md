@@ -2,11 +2,11 @@
 
 - **Status:** Done
 - **Phase:** M1
-- **Modules:** [models](../modules/models/README.md), [experiments](../modules/experiments/README.md)
+- **Modules:** [models](../../modules/models/README.md), [experiments](../../modules/experiments/README.md)
 - **Requirements:** REQ-M3, REQ-G1
 - **Depends on:** T-005, T-006
-- **Plan:** [PLAN-007](../implementationPlans/PLAN-007-models-cv-tuning.md)
-- **ADRs:** [ADR-005](../decisions/ADR-005-validation-protocol.md), [ADR-007](../decisions/ADR-007-final-model.md)
+- **Plan:** [PLAN-007](../../implementationPlans/PLAN-007-models-cv-tuning.md)
+- **ADRs:** [ADR-005](../../decisions/ADR-005-validation-protocol.md), [ADR-007](../../decisions/ADR-007-final-model.md)
 - **TCs:** TC-007
 - **Experiments:** EXP-002, EXP-003, EXP-004
 

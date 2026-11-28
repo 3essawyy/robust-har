@@ -2,10 +2,10 @@
 
 - **Status:** Done
 - **Phase:** M1
-- **Modules:** [experiments](../modules/experiments/README.md)
+- **Modules:** [experiments](../../modules/experiments/README.md)
 - **Requirements:** REQ-M4, REQ-M5, REQ-M6, REQ-P2
 - **Depends on:** T-003
-- **Experiments:** [EXP-001](../experiments/EXP-001-shift-diagnosis.md)
+- **Experiments:** [EXP-001](../../experiments/EXP-001-shift-diagnosis.md)
 
 ## Acceptance criteria
 - [x] Dataset facts recorded (sizes, classes, missing values, ranges)
