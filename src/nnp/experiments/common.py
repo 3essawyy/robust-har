@@ -15,10 +15,8 @@ from nnp.config import (
     GENERATED_TEX_DIR,
     RESULTS_DIR,
     TRAIN_DIR,
-    VALIDATION_DIR,
-    VALIDATION_LABELS,
 )
-from nnp.data import TrainingSet, load_ground_truth, load_samples, load_training
+from nnp.data import TrainingSet, load_training, split_training
 
 FloatArray = npt.NDArray[np.float64]
 IntArray = npt.NDArray[np.int64]
@@ -33,18 +31,21 @@ SEQUENTIAL = "Blues"
 
 @dataclass(frozen=True)
 class Data:
+    """Experiment data (ADR-015): ``train`` = the training split of every device; ``X_val``,
+    ``y_val``, ``val_devices`` = the held-out split (device A rows first, then B). ``full`` keeps
+    every row for leave-one-device-out runs."""
+
     train: TrainingSet
     X_val: FloatArray
     y_val: IntArray
+    val_devices: npt.NDArray[np.str_]
+    full: TrainingSet
 
 
 def load_data() -> Data:
-    train = load_training(TRAIN_DIR)
-    _, X_val = load_samples(VALIDATION_DIR)
-    y_val = load_ground_truth(VALIDATION_LABELS)
-    if X_val.shape[0] != y_val.shape[0]:
-        raise ValueError("validation samples and labels differ in length")
-    return Data(train, X_val, y_val)
+    full = load_training(TRAIN_DIR)
+    train, val = split_training(full)
+    return Data(train, val.X, val.y, val.devices, full)
 
 
 def _jsonable(o: Any) -> Any:

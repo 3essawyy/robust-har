@@ -9,10 +9,10 @@ Short TCs live here; long ones get their own file from [_TEMPLATE.md](_TEMPLATE.
 **Steps:** `git clone …; cd NNP; uv sync --extra research; uv run poe check`. **Expected:** lint, mypy, pytest green (dataset tests skipped).
 
 ### TC-009 — Inference contract
-**Steps:** `uv run poe data && uv run poe infer && uv run poe score`. **Expected:** `results.txt`/`time.txt` with 3090 lines each; only `[0-5]` / `\d+\.\d{3}`; accuracy printed. Automated part: `tests/test_inference.py`.
+**Steps:** `uv run poe holdout && uv run poe infer && uv run poe score`. **Expected:** `results.txt`/`time.txt` with one line per holdout file (1444 on dataset v2); only `[0-5]` / `\d+\.\d{3}`; accuracy printed. Automated part: `tests/test_inference.py`.
 
 ### TC-010 — Docker
-**Steps:** `docker build -t nnp-har .`; `docker run --rm --network none -v $PWD/data/radar_project_data/eval_data/data:/data:ro -v $PWD/out:/out nnp-har`; `uv run python -m nnp.evaluation.score out/results.txt data/radar_project_data/eval_data/ground_truth.txt out/time.txt`. **Expected:** both files, accuracy as in E6.
+**Steps:** `docker build -t nnp-har .`; `docker run --rm --network none -v $PWD/data/holdout/data:/data:ro -v $PWD/out:/out nnp-har`; `uv run python -m nnp.evaluation.score out/results.txt data/holdout/ground_truth.txt out/time.txt`. **Expected:** both files, one line per holdout file. (Evidence below is from the first release; re-run in T-022.)
 **Evidence (2026-11-04, final model):** 3090 lines each, 97.31 %, 0.49 ms/sample unrounded, `--network none`, image 654 MB.
 
 ### TC-011 — HF Space

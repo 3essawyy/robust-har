@@ -26,8 +26,8 @@ Source: [Pattern_Recognition_Project_Fall_2026.pdf](Pattern_Recognition_Project_
 
 | ID | Requirement | Brief § |
 |---|---|---|
-| REQ-D1 | Training set = `Device_A` and `Device_B` folders. (Observed: `Device_A` is empty — ADR-003.) | 2.2 |
-| REQ-D2 | A validation split for local CV and tuning. (Observed: `eval_data/` with labels — ADR-003.) | 2.2 |
+| REQ-D1 | Training set = `Device_A` and `Device_B` folders. (First release: `Device_A` empty, ADR-003. TA re-release 2026-11-28: both present, ADR-015.) | 2.2 |
+| REQ-D2 | A validation split for local CV and tuning. (Re-release is train only: a stratified 20 % per-device split + leave-one-device-out, ADR-015.) | 2.2 |
 | REQ-D3 | Hidden test set `\data` used for the leaderboard. | 2.2 |
 
 ## Deliverables (S)

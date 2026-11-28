@@ -2,6 +2,11 @@
 
 Send before the deadline; record answers here with the date and who answered, then act on them.
 
+## TA announcement, 2026-11-28
+"The previous uploaded dataset lacked the file for Device B [one device]; use the dataset in the provided link. Ignore the previous link completely and use only the data provided here. The provided new dataset is the trainset only, which you can further split into train and validation if needed. For the test set format that will be used for your grading please refer to the project document." Acted on in [ADR-015](../decisions/ADR-015-dataset-v2-and-validation.md) / T-027.
+- Answers **Q1 / A3** (second device released: yes) and **Q2 / A1** (eval_data is retired, so neither question applies any more).
+- Partly answers **A2**: the released devices still differ by a constant offset on one block of features, but the block moves per device (new A: +12.5 on 15-135). Still unconfirmed for the hidden devices.
+
 | # | Question | Why it matters | If yes / if no | Answer |
 |---|---|---|---|---|
 | 1 | The released `Device_A` folder is empty. Will Device_A training data be released? | Second labelled device → leave-one-device-out CV, likely better generalization | yes → `poe data`, `poe train`, `poe experiments`, add LODO CV | |

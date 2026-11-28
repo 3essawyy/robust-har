@@ -14,7 +14,7 @@ Read this first in every session. It is the operating manual for whoever (Claude
 3. Read the task file, its PLAN, and the module docs it touches.
 
 **During**
-- **Test every step and let the result steer the next one** (user instruction, S001). After each change: run the relevant tests, and — whenever the dataset is available — re-run the affected experiment or `infer.py` on the validation folder and compare with the last recorded numbers in `experiments/results/`. Report regressions instead of hiding them.
+- **Test every step and let the result steer the next one** (user instruction, S001). After each change: run the relevant tests, and — whenever the dataset is available — re-run the affected experiment or `infer.py` on `data/holdout/data` (`poe holdout`) and compare with the last recorded numbers in `experiments/results/`. Report regressions instead of hiding them.
 - New task files start in `docs/tasks/open/` (from `docs/tasks/_TEMPLATE.md`); a task file moves to `docs/tasks/closed/` in the PR that marks it Done.
 - Cloud sessions push to their designated `claude/*` branch and squash-merge PRs from it (ADR-011); local work uses `<type>/T-NNN-short-slug` branches.
 - Write or update `docs/implementationPlans/PLAN-NNN-*.md` before coding non-trivial tasks.
@@ -46,7 +46,7 @@ Read this first in every session. It is the operating manual for whoever (Claude
 - Commit messages: `T-NNN: imperative summary` (a PR closing several tasks: `T-NNN..T-MMM: …`).
 
 ## Non-negotiable project rules (from the brief + kickoff decisions)
-- **Validation labels (`eval_data/ground_truth.txt`) are never used for training** — only for model selection/tuning and reporting (ADR-003). Training uses the `Device_*` folders only.
+- **Only the TA re-release `data/Student_Release_v2/Device_*` is used** (ADR-015); the first release and its `eval_data` are retired. Held-out rows (the 20 % split, a leave-one-device-out fold, `data/holdout`) never fit the model that scores them. Leave-one-device-out is the accuracy estimate; the shipped model (trained on all rows) scoring the holdout is a contract check only.
 - Test-time adaptation may use the **unlabeled** test features only (ADR-004); its cost is amortized into every line of `time.txt`, never hidden.
 - The dataset is never committed (`data/` is gitignored). The model bundle `models/model.pkl` is committed (ADR-008).
 - `infer.py` must keep the brief's contract (§9): numeric file order, one integer 0–5 per line in `results.txt`, one 3-decimal time per line in `time.txt`, both in the working directory. `tests/test_inference.py` guards this.

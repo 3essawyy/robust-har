@@ -33,7 +33,7 @@ docs/                    all documentation
 | Add a research-only dependency | `uv add --optional research <pkg>` |
 
 ## The feedback loop (user rule)
-After any change to preprocessing/features/models: `uv run poe check`, then `uv run poe train && uv run poe infer && uv run poe score` and compare with `experiments/results/final.json`. A drop is a finding — record it in the task log, don't paper over it.
+After any change to preprocessing/features/models: `uv run poe check`, then `uv run poe train && uv run poe holdout && uv run poe infer && uv run poe score` and compare with `experiments/results/final.json`. A drop is a finding — record it in the task log, don't paper over it.
 
 ## Module boundaries
 `experiments → inference → models → {features, preprocessing, evaluation} → data`; inference must not import experiments/evaluation/matplotlib/lightgbm. A broken contract fails `tests/test_architecture.py`. Fix the design (or write an ADR), don't add ignores.

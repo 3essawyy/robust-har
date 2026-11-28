@@ -18,7 +18,6 @@ from nnp.experiments.stress import V1_CONFIG
 from nnp.models.pipeline import HARPipeline, PipelineConfig
 
 NS = (1, 5, 10, 20, 30, 45, 60, 100, 200)
-HALF = 1545  # validation files 1-1545 / 1546-3090 are the two devices (EXP-001)
 
 
 def variants() -> list[tuple[str, PipelineConfig]]:
@@ -40,6 +39,7 @@ def variants() -> list[tuple[str, PipelineConfig]]:
 def run(data: Data, quick: bool = False) -> dict[str, Any]:
     tr = data.train
     Xv, yv = data.X_val, data.y_val
+    groups = [np.flatnonzero(data.val_devices == d) for d in np.unique(data.val_devices)]
     out: dict[str, Any] = {"N": NS, "results": []}
     for name, cfg in variants():
         p = HARPipeline(cfg).fit(tr.X, tr.y, tr.devices)
@@ -55,7 +55,8 @@ def run(data: Data, quick: bool = False) -> dict[str, Any]:
                     if mode == "mixed":
                         idx = rng.choice(len(yv), n, replace=False)
                     else:
-                        idx = rng.choice(HALF, n, replace=False) + HALF * int(rng.integers(2))
+                        g = groups[int(rng.integers(len(groups)))]
+                        idx = rng.choice(g, n, replace=False)
                     a.append(float((p.predict(Xv[idx]) == yv[idx]).mean()))
                 accs.append(float(np.mean(a)))
             res[mode] = accs

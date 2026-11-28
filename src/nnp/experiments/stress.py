@@ -1,15 +1,15 @@
 """E8 — audit: leave-one-device-out + stress scenarios for the hidden test (EXP-008, ADR-014).
 
 We do not have the hidden test folder, so each scenario rebuilds the labelled validation set
-into a folder the hidden test *could* look like, and scores two pipelines trained on
-Device_B only:
+into a folder the hidden test *could* look like, and scores two pipelines trained on the
+training split (ADR-015; EXP-008 was run on the first release, Device_B only):
 
 * ``v1``: the S003 model (batch adaptation: device clustering + per-device z-scoring);
 * ``v2``: the shipped model (per-sample offset correction, reference statistics, gate).
 
-Leave-one-device-out treats Device_B and the two validation devices as three labelled
-devices; each is predicted by a model that never saw it. It is the honest estimate of
-accuracy on an unseen device, and it measures what training on more devices buys.
+Leave-one-device-out fits on every other device folder and predicts the held one (A <-> B on
+the re-release), so each device is predicted by a model that never saw it. It is the honest
+estimate of accuracy on an unseen device, and it measures what training on more devices buys.
 """
 
 from __future__ import annotations
@@ -30,7 +30,6 @@ from nnp.preprocessing import ClusterConfig
 
 FloatArray = npt.NDArray[np.float64]
 IntArray = npt.NDArray[np.int64]
-HALF = 1545  # validation files 1-1545 / 1546-3090 are the two devices (EXP-001)
 
 V1_CONFIG = PipelineConfig(
     scaling="zscore",
@@ -52,9 +51,12 @@ def _acc(p: IntArray, y: IntArray) -> float:
     return float((p == y).mean())
 
 
-def scenarios(Xv: FloatArray, yv: IntArray) -> list[Scenario]:
-    """(name, X, y, slice of the rows that are scored or None for all)."""
-    X1, y1, X2, y2 = Xv[:HALF], yv[:HALF], Xv[HALF:], yv[HALF:]
+def scenarios(Xv: FloatArray, yv: IntArray, half: int) -> list[Scenario]:
+    """(name, X, y, slice of the rows that are scored or None for all).
+
+    ``Xv[:half]`` is device 1, ``Xv[half:]`` device 2 (ADR-015: Device_A val rows, then B).
+    """
+    X1, y1, X2, y2 = Xv[:half], yv[:half], Xv[half:], yv[half:]
     rng = np.random.default_rng(0)
     out: list[Scenario] = [("validation as released", Xv, yv, None)]
     perm = rng.permutation(len(yv))
@@ -79,13 +81,13 @@ def scenarios(Xv: FloatArray, yv: IntArray) -> list[Scenario]:
 
     # 2. number and balance of devices
     for n_small in (20, 50, 100):
-        idx = rng.choice(HALF, n_small, replace=False)
+        idx = rng.choice(len(y2), n_small, replace=False)
         out.append(
             (
                 f"uneven: device 1 + {n_small} files of device 2 (scored: the {n_small})",
                 np.vstack([X1, X2[idx]]),
                 np.concatenate([y1, y2[idx]]),
-                slice(HALF, None),
+                slice(len(y1), None),
             )
         )
     for off in (5.0, -10.0, 25.0):
@@ -140,22 +142,14 @@ def small_folders(
 
 
 def lodo(data: Data, cfg: PipelineConfig) -> dict[str, float]:
-    tr = data.train
-    doms = {
-        "Device_B": (tr.X, tr.y),
-        "val_1": (data.X_val[:HALF], data.y_val[:HALF]),
-        "val_2": (data.X_val[HALF:], data.y_val[HALF:]),
-    }
+    """Leave-one-device-out on every row (ADR-015): fit on the other devices, score the held one."""
+    full = data.full
     res: dict[str, float] = {}
-    for held, (Xh, yh) in doms.items():
-        rest = [(k, v) for k, v in doms.items() if k != held]
-        X = np.vstack([v[0] for _, v in rest])
-        y = np.concatenate([v[1] for _, v in rest])
-        dev = np.concatenate([np.full(len(v[1]), k) for k, v in rest])
-        res[f"held_out_{held}"] = _acc(HARPipeline(cfg).fit(X, y, dev).predict(Xh), yh)
-    b = HARPipeline(cfg).fit(tr.X, tr.y, tr.devices)
-    res["train_B_only_val_1"] = _acc(b.predict(doms["val_1"][0]), doms["val_1"][1])
-    res["train_B_only_val_2"] = _acc(b.predict(doms["val_2"][0]), doms["val_2"][1])
+    for held in full.device_names:
+        tr, te = full.devices != held, full.devices == held
+        pipe = HARPipeline(cfg).fit(full.X[tr], full.y[tr], full.devices[tr])
+        res[f"held_out_{held}"] = _acc(pipe.predict(full.X[te]), full.y[te])
+    res["mean"] = float(np.mean(list(res.values())))
     return res
 
 
@@ -166,7 +160,8 @@ def run(data: Data, quick: bool = False) -> dict[str, Any]:
     models = {k: HARPipeline(c).fit(tr.X, tr.y, tr.devices) for k, c in configs.items()}
     out: dict[str, Any] = {"scenarios": [], "small_folders": {}, "lodo": {}}
     print(f"  {'scenario':62s} {'n':>5s}   v1     v2")
-    for name, X, y, part in scenarios(Xv, yv):
+    half = int((data.val_devices == data.val_devices[0]).sum())
+    for name, X, y, part in scenarios(Xv, yv, half):
         row: dict[str, Any] = {"scenario": name, "n": len(y) if part is None else len(y[part])}
         for k, m in models.items():
             p = m.predict(X)

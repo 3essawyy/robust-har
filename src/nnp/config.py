@@ -27,20 +27,19 @@ REPO_ROOT: Final = Path(__file__).resolve().parents[2]
 """Repository root (``src/nnp/config.py`` → two levels up from ``src``)."""
 
 DATA_DIR: Final = REPO_ROOT / "data"
-DATASET_DIR: Final = DATA_DIR / "radar_project_data"
-TRAIN_DIR: Final = DATASET_DIR / "student_realease"  # sic: folder name as shipped
-VALIDATION_DIR: Final = DATASET_DIR / "eval_data" / "data"
-VALIDATION_LABELS: Final = DATASET_DIR / "eval_data" / "ground_truth.txt"
+TRAIN_DIR: Final = DATA_DIR / "Student_Release_v2"
+"""TA re-release of 2026-11-28 (``Device_A/``, ``Device_B/``); the only data we use (ADR-015)."""
+HOLDOUT_DIR: Final = DATA_DIR / "holdout"
+"""Brief-format folder written by ``uv run poe holdout`` from the validation split (§9.1)."""
+HOLDOUT_DATA: Final = HOLDOUT_DIR / "data"
+HOLDOUT_LABELS: Final = HOLDOUT_DIR / "ground_truth.txt"
+HOLDOUT_DEVICES: Final = HOLDOUT_DIR / "devices.txt"
+VAL_FRACTION: Final = 0.2
+"""Share of each device (stratified by class) held out for tuning and reporting (ADR-015)."""
 
 MODEL_PATH: Final = REPO_ROOT / "models" / "model.pkl"
 RESULTS_DIR: Final = REPO_ROOT / "experiments" / "results"
 FIGURES_DIR: Final = REPO_ROOT / "report" / "figures"
 GENERATED_TEX_DIR: Final = REPO_ROOT / "report" / "generated"
-
-DATASET_URL: Final = (
-    "https://drive.usercontent.google.com/download"
-    "?id=1oZWHi8zYDAn_FJ55iYq3tAJLaRlzU5Jn&export=download&confirm=t"
-)
-"""Course dataset (radar_project_data.7z, ~18.7 MB) from the brief's Drive link."""
 
 SEED: Final = 0

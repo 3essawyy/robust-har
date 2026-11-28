@@ -4,7 +4,7 @@ Contracts (brief §2.2, §9.1):
 
 * A training *device folder* (e.g. ``Device_B/``) holds one or more CSVs with columns
   ``"0"`` … ``"560"`` plus ``"target"``. Empty device folders are skipped with a warning
-  (the released ``Device_A/`` is empty — ADR-003).
+  (the first release shipped an empty ``Device_A/``; the 2026-11-28 re-release fixed it, ADR-015).
 * An evaluation folder holds ``1.csv`` … ``N.csv``; each file is **one** sample (header row +
   one data row). Files must be processed in increasing *numerical* order, so ``10.csv`` comes
   after ``9.csv`` (a plain string sort would put it after ``1.csv``).
@@ -80,7 +80,7 @@ def load_device_folder(folder: Path) -> tuple[FloatArray, IntArray]:
 def load_training(root: Path) -> TrainingSet:
     """Load every ``Device_*`` sub-folder of ``root`` into one :class:`TrainingSet`."""
     if not root.is_dir():
-        raise FileNotFoundError(f"training root not found: {root} (run `uv run poe data`)")
+        raise FileNotFoundError(f"training root not found: {root} (see SG-001: `uv run nnp-download --archive …`)")
     Xs: list[FloatArray] = []
     ys: list[IntArray] = []
     devs: list[npt.NDArray[np.str_]] = []

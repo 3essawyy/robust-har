@@ -1,6 +1,6 @@
 # ADR-003: Data usage policy (training, validation, missing Device_A)
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-015](ADR-015-dataset-v2-and-validation.md) (2026-11-28: TA re-release, old data retired)
 - **Date:** 2026-11-04
 - **Session:** S001
 - **Related:** REQ-D1…D3, REQ-G5, T-003, T-004
