@@ -1,7 +1,7 @@
 # Session S005 — 2026-11-28 — Dataset v2 alignment + ARCHP task format
 
-- **Tasks touched:** T-026, T-027, T-028 (Done); T-017 closed (absorbed by T-021); files written for T-021..T-025
-- **Branches / PRs:** `docs/T-026-task-format-open-closed` -> PR #7; `feat/T-027-dataset-v2` -> PR #8; `chore/T-028-archp-layout` -> PR #9; all squash-merged to `main`
+- **Tasks touched:** T-026, T-027, T-028 (Done); T-023 closed as obsolete; T-017 closed (absorbed by T-021); files written for T-021..T-025
+- **Branches / PRs:** `docs/T-026-task-format-open-closed` -> PR #7; `feat/T-027-dataset-v2` -> PR #8; `chore/T-028-archp-layout` -> PR #9; `docs/T-023-close-obsolete` -> PR #10; all squash-merged to `main`
 
 ## Trigger
 TA post (2026-11-28): the first release lacked one device's file; use **only** the new link (`Student_Release_v2`, Device_A + Device_B), ignore the previous link completely. The new data is a train set only; split it into train/validation as needed. The test-set format is the one in the project document (brief §9, unchanged).
@@ -42,4 +42,10 @@ TA post (2026-11-28): the first release lacked one device's file; use **only** t
 
 ## Next steps (in order)
 1. T-022: pool-vs-align decision (LODO + random-block stress), re-tune, full `poe experiments`, new EXP record.
-2. Close T-023 as obsolete. T-025: report/HLD rewrite with the new numbers.
+2. T-025: report/HLD rewrite with the new numbers (after T-022, so the numbers are final).
+3. Revisit `LODO_FLOOR` (0.965) if T-022 improves leave-one-device-out; never lower it.
+
+## Handoff notes
+- Local-only, not committed: `docs/architecture/README.md` edits and `docs/architecture/learning-map.drawio` are the user's own work; keep them out of PRs unless asked.
+- Grill ledger and blueprint for this session: `.claude/grill/dataset-v2-and-task-format.md`, `.claude/plans/dataset-v2-and-task-format-plan.md` (git-excluded). The blueprint's point 10 describes the pool-vs-align experiment for T-022.
+- Run `uv run poe holdout` once after a fresh unzip before `poe infer` / `poe score`.
