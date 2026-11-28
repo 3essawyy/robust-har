@@ -14,10 +14,10 @@
    uv run poe experiments
    ```
    Subsets: `uv run nnp-experiments --only eda final`; smoke run: `--quick`.
-4. Rebuild the report (`report/`, see [report module](../modules/report/README.md)).
+4. Rebuild the report (`docs/reports/`, see [report module](../modules/report/README.md)).
 
 ## Verify it worked
-`git diff experiments/results` shows only timing fields changing (accuracies are deterministic: fixed seeds, deterministic solvers).
+`git diff docs/reports/results` shows only timing fields changing (accuracies are deterministic: fixed seeds, deterministic solvers).
 
 ## Troubleshooting
 | Symptom | Cause | Fix |

@@ -1,6 +1,6 @@
 # Experiment records
 
-One record per question that changed (or confirmed) a design decision. Raw outputs: `experiments/results/*.json` (written by `uv run poe experiments`); figures/tables: `report/`.
+One record per question that changed (or confirmed) a design decision. Raw outputs: `docs/reports/results/*.json` (written by `uv run poe experiments`); figures/tables: `docs/reports/`.
 
 | ID | Question | Stage | Outcome | Decision |
 |---|---|---|---|---|

@@ -5,7 +5,7 @@
 - **Date:** 2026-11-04
 
 ## Approach
-Copy GATP's documentation skeleton (folders, templates, ID scheme, Definition of Done) and adapt it: modules = pipeline stages, TCs = pipeline acceptance checks, plus `docs/experiments/` for EXP records and `report/` for LaTeX.
+Copy GATP's documentation skeleton (folders, templates, ID scheme, Definition of Done) and adapt it: modules = pipeline stages, TCs = pipeline acceptance checks, plus `docs/experiments/` for EXP records and `docs/reports/` for LaTeX.
 
 ## Steps
 1. Extract the brief into REQ IDs.

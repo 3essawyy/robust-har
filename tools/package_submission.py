@@ -25,7 +25,7 @@ INCLUDE_FILES = [
     ".python-version",
     "models/model.pkl",
 ]
-INCLUDE_DIRS = ["src", "tests", "scripts", "app", "docs", "experiments", "report"]
+INCLUDE_DIRS = ["src", "tests", "tools", "app", "docs"]  # docs/ includes reports/ and results/
 EXCLUDE_PARTS = {"__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache"}
 
 

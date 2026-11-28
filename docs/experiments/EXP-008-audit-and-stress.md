@@ -1,7 +1,7 @@
 # EXP-008: Audit of the data and the approach; stress scenarios; leave-one-device-out (E8)
 
 - **Date:** 2026-11-16 (S004)
-- **Code:** `src/nnp/experiments/stress.py` (`uv run nnp-experiments --only stress`); results `experiments/results/stress.json`
+- **Code:** `src/nnp/experiments/stress.py` (`uv run nnp-experiments --only stress`); results `docs/reports/results/stress.json`
 - **Decisions:** ADR-014 (replaces batch adaptation as the default route)
 - **Models compared (both trained on Device_B only):** `v1` = the S003 model (tag `v1-webchat-baseline`); `v2` = the model shipped after this session.
 

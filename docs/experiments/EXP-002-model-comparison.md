@@ -1,7 +1,7 @@
 # EXP-002: Model family comparison (E2)
 
 - **Date:** 2026-11-04 (S002; final run with the shipped preprocessing)
-- **Code:** `src/nnp/experiments/compare.py`; results `experiments/results/compare.json`; report `tab:compare`, `fig:compare`
+- **Code:** `src/nnp/experiments/compare.py`; results `docs/reports/results/compare.json`; report `tab:compare`, `fig:compare`
 - **Decision:** ADR-007
 
 ## Question

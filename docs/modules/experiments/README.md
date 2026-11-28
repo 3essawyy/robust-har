@@ -18,7 +18,7 @@ Produce every number, table and figure of the report, reproducibly: `uv run poe 
 | `robustness` (E5) | Accuracy vs controlled offset / gain / noise / outliers, adapted vs global scaler | `robustness.json`; 4 curves |
 | `final` (E6) | Shipped model through the real `infer.py` path | `final.json`; confusion, timing histogram, per-class table |
 
-Outputs: `experiments/results/*.json`, `report/figures/*.{pdf,png}`, `report/generated/*.tex` (+ `macros.tex`). The import-linter contract keeps this module out of the inference image.
+Outputs: `docs/reports/results/*.json`, `docs/reports/figures/*.{pdf,png}`, `docs/reports/generated/*.tex` (+ `macros.tex`). The import-linter contract keeps this module out of the inference image.
 
 ## Interpretation log
 Conclusions are recorded as `EXP-NNN` in [docs/experiments](../../experiments/README.md).

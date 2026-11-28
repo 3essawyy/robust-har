@@ -1,7 +1,7 @@
 # EXP-005: Robustness under controlled synthetic shifts (E5)
 
 - **Date:** 2026-11-04 (S002; final run with the shipped config)
-- **Code:** `src/nnp/experiments/robustness.py`; results `experiments/results/robustness.json`; report `fig:robust`
+- **Code:** `src/nnp/experiments/robustness.py`; results `docs/reports/results/robustness.json`; report `fig:robust`
 - **Decisions:** ADR-007 (clip ±3 adopted because of this experiment), limitations in the report
 
 ## Question

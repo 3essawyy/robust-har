@@ -19,7 +19,7 @@ Short TCs live here; long ones get their own file from [_TEMPLATE.md](_TEMPLATE.
 **Steps:** [SG-004](../SystemGuides/SG-004-hf-space.md); upload ≥ 60 validation CSVs. **Expected:** table of predictions, "2 device(s) discovered" when both halves are included.
 
 ### TC-012 — Report
-**Steps:** build `report/`; check sections Abstract, Introduction, System Overview, Experimental Setup, Results, Conclusion, Workload Distribution; grep `report/sections` for hard-coded percentages (should be macros). **Expected:** all present; no `TODO(team)` left at submission.
+**Steps:** build `docs/reports/`; check sections Abstract, Introduction, System Overview, Experimental Setup, Results, Conclusion, Workload Distribution; grep `docs/reports/sections` for hard-coded percentages (should be macros). **Expected:** all present; no `TODO(team)` left at submission.
 
 ### TC-013 — Submission zip
 **Steps:** `NNP_TEAM=<n> uv run poe package`; unzip in an empty folder; `pip install -r requirements.txt`; `python infer.py <data>`. **Expected:** `readme.md`, `requirements.txt`, `infer.py`, `models/model.pkl`, `Dockerfile` at the zip root; inference works without uv.

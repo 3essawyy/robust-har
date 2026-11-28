@@ -27,15 +27,15 @@ build/
 *.egg-info/
 
 # LaTeX build products
-report/*.aux
-report/*.log
-report/*.out
-report/*.toc
-report/*.bbl
-report/*.blg
-report/*.fls
-report/*.fdb_latexmk
-report/*.synctex.gz
+docs/reports/*.aux
+docs/reports/*.log
+docs/reports/*.out
+docs/reports/*.toc
+docs/reports/*.bbl
+docs/reports/*.blg
+docs/reports/*.fls
+docs/reports/*.fdb_latexmk
+docs/reports/*.synctex.gz
 
 # OS / editors
 .DS_Store

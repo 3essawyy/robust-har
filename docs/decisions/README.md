@@ -19,6 +19,7 @@ Never delete or rewrite an accepted ADR. To change a decision, add a new ADR and
 | [ADR-013](ADR-013-small-test-set-fallback.md) | Small test sets: lower split/stats minimums + logistic-regression fallback | Accepted | 2026-11-05 |
 | [ADR-014](ADR-014-per-sample-offset-correction.md) | Per-sample offset correction by default; batch adaptation only behind a gate | Accepted | 2026-11-16 |
 | [ADR-015](ADR-015-dataset-v2-and-validation.md) | Dataset v2 (TA re-release) only; per-device 20 % split + leave-one-device-out; ship on A+B | Accepted | 2026-11-28 |
+| [ADR-016](ADR-016-archp-repository-layout.md) | Repository layout follows ARCHP (docs/reports, tools/) | Accepted | 2026-11-28 |
 
 ## Open decisions
 | Topic | Decide when |

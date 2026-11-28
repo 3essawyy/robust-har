@@ -33,3 +33,4 @@ Milestone: **M1 = submission** (report PDF, `code_<team>.zip`, model, Dockerfile
 | [T-025](open/T-025-v2-docs-rewrite.md) | Rewrite report, module docs and Explain-it sections for v2 (they still describe v1) | report, docs | T-022 | before submission | Todo |
 | [T-026](closed/T-026-task-format-open-closed.md) | Task docs in open/ and closed/ (ARCHP format) | docs | — | S005 | Done |
 | [T-027](closed/T-027-dataset-v2-switch.md) | Switch to dataset v2 (TA re-release); retire eval_data | data, experiments, models | T-026 | S005 | Done |
+| [T-028](closed/T-028-archp-layout.md) | Align repository layout with ARCHP (report → docs/reports, results, scripts → tools) | docs, deploy | T-027 | S005 | Done |

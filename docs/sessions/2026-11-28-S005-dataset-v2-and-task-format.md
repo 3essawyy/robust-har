@@ -1,7 +1,7 @@
 # Session S005 — 2026-11-28 — Dataset v2 alignment + ARCHP task format
 
-- **Tasks touched:** T-026 (Done), T-027 (Done); T-017 closed (absorbed by T-021); files written for T-021..T-025
-- **Branches / PRs:** `docs/T-026-task-format-open-closed` -> PR #7; `feat/T-027-dataset-v2` -> PR #8; both squash-merged to `main`
+- **Tasks touched:** T-026, T-027, T-028 (Done); T-017 closed (absorbed by T-021); files written for T-021..T-025
+- **Branches / PRs:** `docs/T-026-task-format-open-closed` -> PR #7; `feat/T-027-dataset-v2` -> PR #8; `chore/T-028-archp-layout` -> PR #9; all squash-merged to `main`
 
 ## Trigger
 TA post (2026-11-28): the first release lacked one device's file; use **only** the new link (`Student_Release_v2`, Device_A + Device_B), ignore the previous link completely. The new data is a train set only; split it into train/validation as needed. The test-set format is the one in the project document (brief §9, unchanged).
@@ -14,6 +14,9 @@ TA post (2026-11-28): the first release lacked one device's file; use **only** t
 - **T-026:** task files now live in `docs/tasks/open/` (not Done) and `docs/tasks/closed/` (Done), as in ARCHP. Template gains `ADRs:` and `Session:`; CLAUDE.md gains the open/closed rule and DoD item. All relative links checked (0 broken).
 
 - **T-027:** dataset v2 switch ([ADR-015](../decisions/ADR-015-dataset-v2-and-validation.md)): stratified 20 % per-device split, `poe holdout` brief-format folder, real leave-one-device-out, dataset tests rewritten (LODO floor 0.965, user-approved), `models/model.pkl` retrained on A+B, old data deleted from disk (user-approved list).
+
+- **T-028:** layout aligned with ARCHP ([ADR-016](../decisions/ADR-016-archp-repository-layout.md)): `report/` → `docs/reports/`, `experiments/results/` → `docs/reports/results/`, `scripts/` → `tools/`.
+- **Skill:** `wf-grill-me-v4` adapted to Claude Code (`.claude/grill`, `.claude/plans`; pushed to the skills repo). This session's ledger and blueprint live in `.claude/` (git-excluded).
 
 ## Feedback loop
 | Check | Finding | Change |
@@ -34,10 +37,9 @@ TA post (2026-11-28): the first release lacked one device's file; use **only** t
 | D6 | Manual unzip to `data/Student_Release_v2/`; brief PDF unchanged |
 
 ## Open items / blockers
-- Every number in `experiments/results/`, `report/generated/` and EXP-001..008 is from the first release until T-022 re-runs them.
+- Every number in `docs/reports/results/`, `docs/reports/generated/` and EXP-001..008 is from the first release until T-022 re-runs them.
 - Pool raw A+B vs align both devices to one reference before fitting (ADR-015 §5): the offset correction's training envelope matters for hidden devices with a shifted block that overlaps A's.
 
 ## Next steps (in order)
-1. T-028: tidy the directory structure, staying with ARCHP's layout (user, S005).
-2. T-022: pool-vs-align decision (LODO + random-block stress), re-tune, full `poe experiments`, new EXP record.
-3. Close T-023 as obsolete. T-025: report/HLD rewrite with the new numbers.
+1. T-022: pool-vs-align decision (LODO + random-block stress), re-tune, full `poe experiments`, new EXP record.
+2. Close T-023 as obsolete. T-025: report/HLD rewrite with the new numbers.

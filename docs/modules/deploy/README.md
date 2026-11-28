@@ -2,7 +2,7 @@
 
 - **Owner:** TBD
 - **Status:** Implemented (HF Space deployment pending a team account)
-- **Code:** `Dockerfile`, `.dockerignore`, `app/`, `scripts/build_space.py`, `scripts/package_submission.py`
+- **Code:** `Dockerfile`, `.dockerignore`, `app/`, `tools/build_space.py`, `tools/package_submission.py`
 - **Tasks:** T-010, T-011, T-013
 - **ADRs:** ADR-009, ADR-010
 
@@ -13,7 +13,7 @@ Everything that leaves the repository: Docker image, Hugging Face Space, the sub
 | Artefact | Command | Contract |
 |---|---|---|
 | Docker image | `docker build -t nnp-har .` / `docker run --rm -v <data>:/data:ro -v "$PWD/out":/out nnp-har` | results in `/out`; offline-capable; non-root |
-| HF Space folder | `uv run python scripts/build_space.py` → `dist/hf_space/` | Gradio app + `nnp` + model + pins |
+| HF Space folder | `uv run python tools/build_space.py` → `dist/hf_space/` | Gradio app + `nnp` + model + pins |
 | Submission zip | `NNP_TEAM=<n> uv run poe package` → `dist/code_<n>.zip` | `readme.md`, `requirements.txt`, `infer.py`, `models/model.pkl`, `Dockerfile`, source, docs, report |
 
 ## Verified

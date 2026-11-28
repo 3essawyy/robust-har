@@ -1,7 +1,7 @@
 # EXP-007: Small test folders (E7)
 
 - **Date:** 2026-11-05 (S003)
-- **Code:** `src/nnp/experiments/smalln.py`; results `experiments/results/smalln.json`; report `fig:smalln`
+- **Code:** `src/nnp/experiments/smalln.py`; results `docs/reports/results/smalln.json`; report `fig:smalln`
 - **Decision:** ADR-013
 
 ## Question

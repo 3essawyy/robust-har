@@ -1,6 +1,6 @@
 # High-Level Design — NNP (Robust HAR)
 
-Status: **v1.0** (2026-11-04, sessions S001–S002). Satisfies REQ-M1…M4 and REQ-S2…S4. Numbers quoted here come from `experiments/results/*.json` (regenerate with `uv run poe experiments`).
+Status: **v1.0** (2026-11-04, sessions S001–S002). Satisfies REQ-M1…M4 and REQ-S2…S4. Numbers quoted here come from `docs/reports/results/*.json` (regenerate with `uv run poe experiments`).
 
 ## 1. Purpose and scope
 Classify one smartphone-telemetry record (561 features) into one of six activities, **on a phone the model has never seen**. The released data makes the shift concrete (see [EXP-001](../experiments/EXP-001-shift-diagnosis.md)):
@@ -58,8 +58,8 @@ flowchart LR
 |---|---|---|---|
 | `data/radar_project_data/…` | `uv run poe data` | train, experiments, dataset tests | **No** (ADR-003) |
 | `models/model.pkl` | `uv run poe train` | `infer.py`, Docker, HF Space | Yes (ADR-008) |
-| `experiments/results/*.json` | `uv run poe experiments` | report, docs | Yes |
-| `report/figures/*`, `report/generated/*.tex` | `uv run poe experiments` | `report/main.tex` | Yes |
+| `docs/reports/results/*.json` | `uv run poe experiments` | report, docs | Yes |
+| `docs/reports/figures/*`, `docs/reports/generated/*.tex` | `uv run poe experiments` | `docs/reports/main.tex` | Yes |
 | `results.txt`, `time.txt` | `infer.py` | graders / `poe score` | No |
 
 ## 5. Dependency direction (enforced)

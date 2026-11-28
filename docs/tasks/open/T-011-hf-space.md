@@ -11,7 +11,7 @@
 
 ## Acceptance criteria
 - [x] `uv run poe app` serves the UI locally
-- [x] `scripts/build_space.py` assembles a self-contained Space folder
+- [x] `tools/build_space.py` assembles a self-contained Space folder
 - [ ] A team member deploys it and adds the link to README + report (TODO(team))
 
 ## Explain it (code-defense prep)
