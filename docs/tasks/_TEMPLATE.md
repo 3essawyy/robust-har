@@ -6,9 +6,11 @@
 - **Modules:** …
 - **Requirements:** REQ-*
 - **Depends on:** T-*
-- **Plan:** [PLAN-NNN](../implementationPlans/PLAN-NNN-slug.md)
+- **Plan:** [PLAN-NNN](../../implementationPlans/PLAN-NNN-slug.md)
 - **TCs:** TC-*
-- **Branch / PR:** `type/T-NNN-slug` / #
+- **ADRs:** ADR-*
+- **Session:** SNNN
+- **Branch / PR:** `type/T-NNN-slug` / PR #
 
 ## Goal
 What this task delivers and why.

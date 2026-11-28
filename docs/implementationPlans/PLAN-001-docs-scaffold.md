@@ -1,6 +1,6 @@
 # PLAN-001: Docs scaffold (for T-001)
 
-- **Task:** [T-001](../tasks/T-001-docs-scaffold.md)
+- **Task:** [T-001](../tasks/closed/T-001-docs-scaffold.md)
 - **Status:** Executed
 - **Date:** 2026-11-04
 

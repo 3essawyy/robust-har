@@ -1,6 +1,6 @@
 # PLAN-005: Per-device standardization + device discovery (for T-005)
 
-- **Task:** [T-005](../tasks/T-005-preprocessing-adaptation.md)
+- **Task:** [T-005](../tasks/closed/T-005-preprocessing-adaptation.md)
 - **Status:** Executed
 - **Date:** 2026-11-04
 

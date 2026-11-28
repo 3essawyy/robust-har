@@ -2,7 +2,7 @@
 
 - **Status:** Done
 - **Phase:** M1
-- **Modules:** [evaluation](../modules/evaluation/README.md), [experiments](../modules/experiments/README.md)
+- **Modules:** [evaluation](../../modules/evaluation/README.md), [experiments](../../modules/experiments/README.md)
 - **Requirements:** REQ-M4, REQ-S1 (Results)
 - **Depends on:** T-007
 - **TCs:** TC-008

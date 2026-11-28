@@ -2,10 +2,10 @@
 
 - **Status:** Done
 - **Phase:** M1
-- **Modules:** [deploy](../modules/deploy/README.md)
+- **Modules:** [deploy](../../modules/deploy/README.md)
 - **Requirements:** REQ-S4
 - **Depends on:** T-009
-- **ADRs:** [ADR-009](../decisions/ADR-009-docker-image.md)
+- **ADRs:** [ADR-009](../../decisions/ADR-009-docker-image.md)
 - **TCs:** TC-010
 
 ## Acceptance criteria

@@ -2,10 +2,10 @@
 
 - **Status:** Done
 - **Phase:** M1
-- **Modules:** [data](../modules/data/README.md)
+- **Modules:** [data](../../modules/data/README.md)
 - **Requirements:** REQ-D1, REQ-D2, REQ-I1
 - **Depends on:** T-002
-- **ADRs:** [ADR-003](../decisions/ADR-003-data-usage-policy.md)
+- **ADRs:** [ADR-003](../../decisions/ADR-003-data-usage-policy.md)
 - **TCs:** TC-004
 
 ## Acceptance criteria

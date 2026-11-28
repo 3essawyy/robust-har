@@ -2,10 +2,10 @@
 
 - **Status:** Done
 - **Phase:** M1
-- **Modules:** [features](../modules/features/README.md)
+- **Modules:** [features](../../modules/features/README.md)
 - **Requirements:** REQ-M2, REQ-M6
 - **Depends on:** T-004
-- **ADRs:** [ADR-006](../decisions/ADR-006-feature-selection.md)
+- **ADRs:** [ADR-006](../../decisions/ADR-006-feature-selection.md)
 - **TCs:** TC-006
 - **Experiments:** EXP-003, EXP-004
 

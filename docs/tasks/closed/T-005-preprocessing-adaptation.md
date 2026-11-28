@@ -2,11 +2,11 @@
 
 - **Status:** Done
 - **Phase:** M1
-- **Modules:** [preprocessing](../modules/preprocessing/README.md)
+- **Modules:** [preprocessing](../../modules/preprocessing/README.md)
 - **Requirements:** REQ-M1, REQ-M5, REQ-M6, REQ-M7
 - **Depends on:** T-004
-- **Plan:** [PLAN-005](../implementationPlans/PLAN-005-preprocessing-adaptation.md)
-- **ADRs:** [ADR-004](../decisions/ADR-004-unlabeled-test-time-adaptation.md)
+- **Plan:** [PLAN-005](../../implementationPlans/PLAN-005-preprocessing-adaptation.md)
+- **ADRs:** [ADR-004](../../decisions/ADR-004-unlabeled-test-time-adaptation.md)
 - **TCs:** TC-005
 - **Experiments:** EXP-001, EXP-003
 

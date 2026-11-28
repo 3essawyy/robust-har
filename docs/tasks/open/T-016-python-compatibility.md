@@ -2,7 +2,7 @@
 
 - **Status:** Todo (next session)
 - **Phase:** M1
-- **Modules:** [deploy](../modules/deploy/README.md), [inference](../modules/inference/README.md)
+- **Modules:** [deploy](../../modules/deploy/README.md), [inference](../../modules/inference/README.md)
 - **Requirements:** REQ-S2, REQ-S3
 - **Source:** S002 handoff risk R1
 

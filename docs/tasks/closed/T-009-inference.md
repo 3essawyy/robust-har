@@ -2,10 +2,10 @@
 
 - **Status:** Done
 - **Phase:** M1
-- **Modules:** [inference](../modules/inference/README.md), [models](../modules/models/README.md)
+- **Modules:** [inference](../../modules/inference/README.md), [models](../../modules/models/README.md)
 - **Requirements:** REQ-I1…I4, REQ-S2, REQ-S3, REQ-G1
 - **Depends on:** T-007
-- **ADRs:** [ADR-004](../decisions/ADR-004-unlabeled-test-time-adaptation.md), [ADR-008](../decisions/ADR-008-model-artifact.md)
+- **ADRs:** [ADR-004](../../decisions/ADR-004-unlabeled-test-time-adaptation.md), [ADR-008](../../decisions/ADR-008-model-artifact.md)
 - **TCs:** TC-009
 
 ## Acceptance criteria
