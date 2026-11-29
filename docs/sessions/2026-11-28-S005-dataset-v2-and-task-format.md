@@ -46,6 +46,6 @@ TA post (2026-11-28): the first release lacked one device's file; use **only** t
 3. Revisit `LODO_FLOOR` (0.965) if T-022 improves leave-one-device-out; never lower it.
 
 ## Handoff notes
-- Local-only, not committed: `docs/architecture/README.md` edits and `docs/architecture/learning-map.drawio` are the user's own work; keep them out of PRs unless asked.
+- `docs/architecture/learning-map.drawio` was committed directly to `main` at the user's request (`95471dd`), then updated for dataset v2 and the ARCHP layout (`b663635`). Its page 1 still quotes the first release's 99.1% -> 24.7% baseline.
 - Grill ledger and blueprint for this session: `.claude/grill/dataset-v2-and-task-format.md`, `.claude/plans/dataset-v2-and-task-format-plan.md` (git-excluded). The blueprint's point 10 describes the pool-vs-align experiment for T-022.
 - Run `uv run poe holdout` once after a fresh unzip before `poe infer` / `poe score`.
