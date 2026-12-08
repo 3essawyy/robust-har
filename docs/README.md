@@ -17,6 +17,7 @@ The single home for everything needed to understand, continue, defend and mainta
 | `RefrenceDocs/` | The brief, extracted requirements (`REQ-*`), literature notes | [RefrenceDocs/README.md](RefrenceDocs/README.md) |
 | `reports/` | The LaTeX report plus everything `poe experiments` writes (figures, generated tables, `results/*.json`) | [reports/README.md](reports/README.md) |
 | `sessions/` | Session logs and handoffs (`YYYY-MM-DD-SNNN-slug.md`) | [sessions/README.md](sessions/README.md) |
+| `releases.md` | Every shipped version of `models/model.pkl` (R1-R5): commit, data, config change, numbers | [releases.md](releases.md) |
 
 ## How the pieces connect
 
