@@ -22,6 +22,9 @@ FINAL_CONFIG = PipelineConfig(
     # standardization). A discovered device is z-scored with its own statistics (ADR-004,
     # main model) only if it still looks shifted after the offset correction (gate).
     offset_correction=True,
+    # ADR-017 (EXP-009): calibrate on the clean device. Device_A carries its own block offset, so
+    # using it as the reference leaves two residual levels on any new shifted device.
+    offset_reference="Device_B",
     gate=0.1,
     cluster=ClusterConfig(min_size=5),
     min_stats_size=12,
