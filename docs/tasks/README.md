@@ -27,7 +27,7 @@ Milestone: **M1 = submission** (report PDF, `code_<team>.zip`, model, Dockerfile
 | [T-019](open/T-019-timing-on-slow-machine.md) | Timing check on the slowest team machine | inference | — | before submission | Todo (team) |
 | [T-020](open/T-020-oral-exam-prep.md) | Oral discussion preparation (SG-006) | docs | — | before discussion | Todo (team) |
 | [T-021](closed/T-021-audit-stress-offset-correction.md) | Audit + stress suite + per-sample offset correction (EXP-008, ADR-014) | preprocessing, models, experiments | T-015 | S004 | Done (absorbs T-017: 20 % outliers 86 → 97 %) |
-| [T-022](open/T-022-retune-lodo-speed.md) | Re-tune C / F threshold / clip / gate / offset settings with leave-one-device-out; recover the 0.13 ms speed loss | models, experiments | T-021 | next session | Todo |
+| [T-022](closed/T-022-retune-lodo-speed.md) | Re-tune with leave-one-device-out + fake phones; pool vs align (EXP-009, ADR-017) | models, experiments | T-021 | S006 | Done (reference = Device_B, gate 0.1; no speed regression) |
 | [T-023](closed/T-023-train-on-everything.md) | Train-on-everything variant (Device_B + eval) beside the B-only model; ship per staff answer A1 | models | T-022 | S005 | Done (obsolete: superseded by T-027, ADR-015) |
 | [T-024](closed/T-024-drawio-diagrams.md) | draw.io diagrams: system architecture + HLD (`docs/architecture/`) | docs | T-021 | S004 | Done (layout not yet reviewed visually; `HLD.md` text still describes v1, see T-025) |
 | [T-025](open/T-025-v2-docs-rewrite.md) | Rewrite report, module docs and Explain-it sections for v2 (they still describe v1) | report, docs | T-022 | before submission | Todo |

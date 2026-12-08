@@ -4,9 +4,9 @@
     "sklearn_version": "1.9.1",
     "numpy_version": "2.5.4",
     "python": "3.12.16",
-    "created_utc": "2026-11-15T22:52:09Z",
-    "n_train": 3604,
-    "n_selected_features": 315,
+    "created_utc": "2026-12-08T00:45:29Z",
+    "n_train": 7209,
+    "n_selected_features": 339,
     "config": {
       "scaling": "zscore",
       "clip": 3.0,
@@ -45,6 +45,7 @@
         "gamma": "scale"
       },
       "offset_correction": true,
+      "offset_reference": "Device_B",
       "offset": {
         "envelope_factor": 1.5,
         "envelope_percentile": 99.9,
@@ -54,54 +55,54 @@
       "gate": 0.1,
       "seed": 0
     },
-    "train_seconds": 1.54
+    "train_seconds": 5.44
   },
-  "accuracy": 0.9737864077669903,
-  "macro_f1": 0.9751183109009808,
+  "accuracy": 0.9993074792243767,
+  "macro_f1": 0.9993473243491445,
   "per_device_accuracy": [
-    0.9715210355987055,
-    0.976051779935275
+    1.0,
+    0.9986149584487535
   ],
   "per_class": [
     {
       "label": 0,
       "name": "Walking",
-      "precision": 0.9942965779467681,
-      "recall": 0.9942965779467681,
-      "f1": 0.9942965779467681,
-      "support": 526
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 239
     },
     {
       "label": 1,
       "name": "Walking Upstairs",
-      "precision": 0.993801652892562,
-      "recall": 0.9979253112033195,
-      "f1": 0.9958592132505176,
-      "support": 482
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 218
     },
     {
       "label": 2,
       "name": "Walking Downstairs",
       "precision": 1.0,
-      "recall": 0.9950248756218906,
-      "f1": 0.9975062344139651,
-      "support": 402
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 204
     },
     {
       "label": 3,
       "name": "Sitting",
-      "precision": 0.9266409266409267,
-      "recall": 0.9284332688588007,
-      "f1": 0.927536231884058,
-      "support": 517
+      "precision": 0.996,
+      "recall": 1.0,
+      "f1": 0.9979959919839679,
+      "support": 249
     },
     {
       "label": 4,
       "name": "Standing",
-      "precision": 0.9363166953528399,
-      "recall": 0.9347079037800687,
-      "f1": 0.9355116079105761,
-      "support": 582
+      "precision": 1.0,
+      "recall": 0.9961832061068703,
+      "f1": 0.9980879541108987,
+      "support": 262
     },
     {
       "label": 5,
@@ -109,48 +110,48 @@
       "precision": 1.0,
       "recall": 1.0,
       "f1": 1.0,
-      "support": 581
+      "support": 272
     }
   ],
   "confusion": [
     [
-      523,
-      3,
+      239,
+      0,
       0,
       0,
       0,
       0
     ],
     [
+      0,
+      218,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      204,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      249,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
       1,
-      481,
-      0,
-      0,
-      0,
-      0
-    ],
-    [
-      2,
-      0,
-      400,
-      0,
-      0,
-      0
-    ],
-    [
-      0,
-      0,
-      0,
-      480,
-      37,
-      0
-    ],
-    [
-      0,
-      0,
-      0,
-      38,
-      544,
+      261,
       0
     ],
     [
@@ -159,41 +160,21 @@
       0,
       0,
       0,
-      581
+      272
     ]
   ],
   "top_confusions": [
     [
       "Standing",
       "Sitting",
-      38
-    ],
-    [
-      "Sitting",
-      "Standing",
-      37
-    ],
-    [
-      "Walking",
-      "Walking Upstairs",
-      3
-    ],
-    [
-      "Walking Downstairs",
-      "Walking",
-      2
-    ],
-    [
-      "Walking Upstairs",
-      "Walking",
       1
     ]
   ],
-  "adapt_seconds": 0.4749614000029396,
-  "time_mean_ms": 0.624094336170441,
-  "time_p95_ms": 0.9733091904617874,
-  "time_max_ms": 6.659509194590992,
-  "time_total_s": 1.9284514987666623,
-  "time_rounded_total_s": 2.0740000000000007,
+  "adapt_seconds": 0.22548909997567534,
+  "time_mean_ms": 0.7476936975801028,
+  "time_p95_ms": 0.9651959350350675,
+  "time_max_ms": 1.2930558703857837,
+  "time_total_s": 1.0796696993056685,
+  "time_rounded_total_s": 1.4440000000000004,
   "n_devices": 2
 }
