@@ -45,3 +45,23 @@ def test_score_cli(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert '"accuracy": 0.6667' in capsys.readouterr().out
     (tmp_path / "g.txt").write_text("0\n")
     assert score_main([str(tmp_path / "r.txt"), str(tmp_path / "g.txt")]) == 1
+
+
+def test_block_phones_shift_one_contiguous_block_per_phone() -> None:
+    """EXP-009 fake phones: each phone adds one constant to one contiguous block, nothing else."""
+    from nnp.evaluation.shift import BlockPhone, apply_block, random_block_phones
+
+    phones = random_block_phones(12, n_features=561, seed=3)
+    assert len(phones) == 12
+    assert phones == random_block_phones(12, n_features=561, seed=3)  # reproducible
+    X = np.random.default_rng(0).normal(size=(5, 561))
+    for ph in phones:
+        assert isinstance(ph, BlockPhone)
+        assert 0 <= ph.start < ph.start + ph.width <= 561
+        assert 1.0 <= abs(ph.offset) <= 15.0
+        diff = apply_block(X, ph) - X
+        inside = np.zeros(561, dtype=bool)
+        inside[ph.start : ph.start + ph.width] = True
+        np.testing.assert_allclose(diff[:, inside], ph.offset)
+        np.testing.assert_allclose(diff[:, ~inside], 0.0)
+    np.testing.assert_allclose(apply_block(X, BlockPhone(0, 10, 0.0)), X)  # control phone

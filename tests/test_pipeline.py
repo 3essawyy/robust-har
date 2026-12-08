@@ -149,3 +149,30 @@ def test_fallback_survives_pickle(synthetic: Synthetic) -> None:
     assert clone.predict_one(synthetic.X_shift[0], ad) == p.predict_one(
         synthetic.X_shift[0], p.adapt(synthetic.X_shift[:3])
     )
+
+
+def test_offset_reference_picks_the_named_device(synthetic: Synthetic) -> None:
+    """ADR-017: the corrector's calibration comes from the named device, not alphabetical order."""
+    X, y = synthetic.X, synthetic.y
+    half = X.shape[0] // 2
+    devices = np.array(["a"] * half + ["b"] * (X.shape[0] - half))
+    Xs = X.copy()
+    Xs[:half, :10] += 10.0  # device "a" carries a block offset; "b" is clean
+    cfg = PipelineConfig(offset_correction=True, offset_reference="b")
+    pipe = HARPipeline(cfg).fit(Xs, y, devices)
+    assert pipe.corrector_ is not None
+    assert pipe.corrector_.center_ is not None
+    np.testing.assert_allclose(pipe.corrector_.center_, np.median(Xs[half:], axis=0))
+    assert cfg.describe()["offset_reference"] == "b"
+
+
+def test_offset_reference_falls_back_to_first_device_when_absent(synthetic: Synthetic) -> None:
+    """A leave-one-device-out fold without the named device uses the first training device."""
+    X, y = synthetic.X, synthetic.y
+    half = X.shape[0] // 2
+    devices = np.array(["a"] * half + ["c"] * (X.shape[0] - half))
+    cfg = PipelineConfig(offset_correction=True, offset_reference="b")
+    pipe = HARPipeline(cfg).fit(X, y, devices)
+    assert pipe.corrector_ is not None
+    assert pipe.corrector_.center_ is not None
+    np.testing.assert_allclose(pipe.corrector_.center_, np.median(X[:half], axis=0))

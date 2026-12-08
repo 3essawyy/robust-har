@@ -60,6 +60,10 @@ class PipelineConfig:
     fallback_params: Mapping[str, Any] = field(default_factory=dict)
     offset_correction: bool = False
     """Remove shared block offsets per sample before anything else (ADR-014)."""
+    offset_reference: str | None = None
+    """Training device used as the clean calibration reference for the offset corrector
+    (ADR-017). ``None``, or a name absent from the training data (e.g. a leave-one-device-out
+    fold without it), falls back to the first device in sorted order."""
     offset: OffsetConfig = field(default_factory=OffsetConfig)
     gate: float | None = None
     """With a value, a discovered device keeps the **reference** statistics (and the fallback
@@ -82,6 +86,7 @@ class PipelineConfig:
             "fallback_model": self.fallback_model,
             "fallback_params": dict(self.fallback_params),
             "offset_correction": self.offset_correction,
+            "offset_reference": self.offset_reference,
             "offset": vars(self.offset),
             "gate": self.gate,
             "seed": self.seed,
@@ -146,9 +151,12 @@ class HARPipeline:
     ) -> HARPipeline:
         devices = devices if devices is not None else np.full(X.shape[0], "train")
         if self.config.offset_correction:
-            # reference calibration = the first training device; every other device (and every
-            # test record) is brought onto it
-            reference = X[devices == np.unique(devices)[0]]
+            # reference calibration = the named clean device (ADR-017), else the first training
+            # device; every other device (and every test record) is brought onto it
+            names = np.unique(devices)
+            ref = self.config.offset_reference
+            ref = ref if ref is not None and ref in names else names[0]
+            reference = X[devices == ref]
             self.corrector_ = OffsetCorrector(self.config.offset).fit(reference)
             X = self.corrector_.transform(X)
         Z = self._standardize_train(X, devices)

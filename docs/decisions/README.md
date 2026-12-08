@@ -20,9 +20,9 @@ Never delete or rewrite an accepted ADR. To change a decision, add a new ADR and
 | [ADR-014](ADR-014-per-sample-offset-correction.md) | Per-sample offset correction by default; batch adaptation only behind a gate | Accepted | 2026-11-16 |
 | [ADR-015](ADR-015-dataset-v2-and-validation.md) | Dataset v2 (TA re-release) only; per-device 20 % split + leave-one-device-out; ship on A+B | Accepted | 2026-11-28 |
 | [ADR-016](ADR-016-archp-repository-layout.md) | Repository layout follows ARCHP (docs/reports, tools/) | Accepted | 2026-11-28 |
+| [ADR-017](ADR-017-offset-reference-and-fakephones.md) | Clean device (Device_B) as offset-correction reference; LODO + fake phones as selection criterion | Accepted | 2026-12-08 |
 
 ## Open decisions
 | Topic | Decide when |
 |---|---|
-| Pool raw A+B vs align both devices to one reference before fitting | T-022 (LODO + random-block stress) |
 | Second-order alignment (CORAL) or pseudo-label class-balanced stats | only if a new device shows prior/covariance shift |

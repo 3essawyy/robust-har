@@ -79,6 +79,10 @@ cmd = "python -m nnp.evaluation.score results.txt data/holdout/ground_truth.txt 
 help = "Run every experiment; writes docs/reports/results/*.json and docs/reports/figures/*"
 cmd = "nnp-experiments"
 
+[tool.poe.tasks.fakephones]
+help = "Score CANDIDATES in src/nnp/experiments/fakephones.py on LODO + fake phones (EXP-009); add --quick for 10 phones"
+cmd = "nnp-experiments --only fakephones"
+
 [tool.poe.tasks.requirements]
 help = "Export runtime dependencies to requirements.txt (pinned from uv.lock)"
 cmd = "uv export --no-dev --no-hashes --no-emit-project --frozen --format requirements-txt -o requirements.txt"

@@ -12,3 +12,4 @@ One record per question that changed (or confirmed) a design decision. Raw outpu
 | [EXP-006](EXP-006-final.md) | Shipped model through infer.py: accuracy, errors, timing | E6 | 97.31 %; 72/83 errors Sit↔Stand | — |
 | [EXP-007](EXP-007-small-test-sets.md) | How accurate are small test folders, and how do we fix them? | E7 | 74–84 % → 85–95 % for N < 100; full set unchanged | ADR-013 |
 | [EXP-008](EXP-008-audit-and-stress.md) | What is the real device shift, what breaks the model, and what is the honest unseen-device accuracy? | E8 | shift = one block offset; v1 12–65 % under skewed mix, v2 93–100 %; leave-one-device-out 96.4–98.1 % | ADR-014 |
+| [EXP-009](EXP-009-v2-baseline-fakephones.md) | Dataset v2: pool vs align, offset reference, gate; how does the shipped model do on fake phones? | E9 | ref B > ref A on every folder shape; pool-raw 31 % walking-only; LODO 97.67/97.70; big-offset phones 95.5 % natural | ADR-017 |
