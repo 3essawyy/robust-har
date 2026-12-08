@@ -55,3 +55,39 @@ def apply_shift(X: FloatArray, spec: ShiftSpec, rng: np.random.Generator) -> Flo
         Xs = Xs + np.where(rows[:, None] & cols, spike, 0.0)
     out: FloatArray = Xs.astype(np.float64)
     return out
+
+
+@dataclass(frozen=True)
+class BlockPhone:
+    """A fake phone shaped like the real devices (EXP-008/009): one constant ``offset`` added to
+    the contiguous feature block ``[start, start + width)``. ``offset = 0`` is the control."""
+
+    start: int
+    width: int
+    offset: float
+
+
+def random_block_phones(
+    n: int,
+    n_features: int,
+    seed: int = 123,
+    width: tuple[int, int] = (20, 250),
+    magnitude: tuple[float, float] = (1.0, 15.0),
+) -> list[BlockPhone]:
+    """``n`` reproducible fake phones: random block position and width, random-sign offset with
+    ``|offset|`` uniform in ``magnitude`` (the real devices had +10 and +12.5)."""
+    rng = np.random.default_rng(seed)
+    phones: list[BlockPhone] = []
+    for _ in range(n):
+        w = int(rng.integers(width[0], width[1]))
+        s = int(rng.integers(0, n_features - w))
+        d = float(rng.choice([-1.0, 1.0]) * rng.uniform(*magnitude))
+        phones.append(BlockPhone(s, w, d))
+    return phones
+
+
+def apply_block(X: FloatArray, phone: BlockPhone) -> FloatArray:
+    """``X`` as recorded by ``phone`` (a copy; ``X`` is unchanged)."""
+    out: FloatArray = np.array(X, dtype=np.float64, copy=True)
+    out[:, phone.start : phone.start + phone.width] += phone.offset
+    return out
