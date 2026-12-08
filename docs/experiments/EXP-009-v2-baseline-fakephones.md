@@ -37,6 +37,16 @@
 - **Pooling raw rows + per-device z-scoring is perfect on a natural mix and collapses on skewed folders.** This is the class-mix trap found on dataset v1 (EXP-008: 12-65 %).
 - Scored on LODO, the reference cannot matter (each fold trains on one device): 97.67 / 97.70 % for refs A and B, and 97.53 / 97.39 % for pooled raw.
 
+### 1b. Is ref B winning only because the phones are made of B rows?
+The same 30 phones were rebuilt from **Device_A** validation rows, with A's known +12.5 block (15-135) removed first (residual vs B: −0.016). Big offsets, mean / worst:
+
+| Ref | Natural | Static | Sit+Stand | Walking | 30 rows |
+|---|---|---|---|---|---|
+| A | 93.1 / 75.6 | 71.8 / 37.5 | 61.4 / 25.0 | 70.9 / 30.0 | 91.1 / 70.0 |
+| **B** | **96.2** / 90.3 | **96.6** / 91.4 | **95.4** / 94.3 | **89.5** / 38.3 | **96.7** / 93.3 |
+
+Ref B still wins by the same margins. The cause is that B is clean, not that the phones share B's rows.
+
 ## 2. Gate sweep (ref B, 30 phones, all offsets, mean / worst)
 | Gate | Natural | Static | Sit+Stand | Walking | 30 rows |
 |---|---|---|---|---|---|
@@ -71,4 +81,5 @@ LODO: held-out A **97.67 %**, held-out B **97.70 %**.
 
 ## Limits
 - One-block constant offsets only: no gains, no drift, no noise. That matches both real devices but is an assumption about the hidden ones.
-- One base device (B) for the phones. The 19/11 big/small split comes from the random draw.
+- One base device (`BASE_DEVICE` = B) for the phones, and a **fixed** 30-row subset. The 19/11 big/small split comes from the random draw.
+- **Selection over-fitting:** every candidate is scored on the same 721 rows and phones. Picking the best of many candidates over-fits them, so treat gaps under ~1 pp as ties and confirm a winner on LODO.

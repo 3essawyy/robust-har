@@ -14,7 +14,13 @@ Rows of the table:
 * ``small``: ``|offset| < 5`` (a stress column: mild calibration errors).
 
 Each cell is ``mean / worst phone``. To try an enhancement, add a config to ``CANDIDATES`` and run
-``uv run poe fakephones`` (``--quick`` for 10 phones). Seeds are fixed, so runs are comparable.
+``uv run poe fakephones`` (``--quick`` for 10 phones; LODO still runs in full). Seeds are fixed,
+so runs are comparable.
+
+Caveat: every candidate is scored on the same validation rows, phones and 30-row subset. Picking
+the best of many candidates on them over-fits them, so treat gaps under ~1 pp as ties and confirm
+a winner on LODO. The phones are always built from ``BASE_DEVICE``, independent of the
+candidate's ``offset_reference`` (EXP-009 §1b repeats the reference test on Device_A rows).
 """
 
 from __future__ import annotations
@@ -34,6 +40,9 @@ CANDIDATES: dict[str, PipelineConfig] = {
     "baseline": FINAL_CONFIG,
     # add an enhancement here, e.g.  "C=30": dataclasses.replace(FINAL_CONFIG, model_params=...)
 }
+
+BASE_DEVICE = "Device_B"
+"""The clean device whose validation rows the fake phones are built from (EXP-008/009)."""
 
 BIG = 5.0
 """``|offset|`` at or above this counts as a big (TA-like) shift."""
@@ -109,13 +118,14 @@ def summarize(rows: list[dict[str, Any]], shape_names: list[str]) -> dict[str, A
 
 
 def run(data: Data, quick: bool = False) -> dict[str, Any]:
-    ref = FINAL_CONFIG.offset_reference or str(data.val_devices[0])
-    clean = data.val_devices == ref
+    clean = data.val_devices == BASE_DEVICE
+    if not clean.any():
+        raise ValueError(f"base device {BASE_DEVICE!r} not in {sorted(set(data.val_devices))}")
     X, y = data.X_val[clean], data.y_val[clean]
     folder_shapes = shapes(data.X_val[~clean], data.y_val[~clean], len(y))
     names = list(folder_shapes)
     phones = [BlockPhone(0, 0, 0.0), *random_block_phones(10 if quick else 30, X.shape[1])]
-    out: dict[str, Any] = {"clean_device": ref, "big_threshold": BIG, "candidates": {}}
+    out: dict[str, Any] = {"base_device": BASE_DEVICE, "big_threshold": BIG, "candidates": {}}
     for cname, cfg in CANDIDATES.items():
         pipe = HARPipeline(cfg).fit(data.train.X, data.train.y, data.train.devices)
         rows = score(pipe, phones, X, y, folder_shapes)

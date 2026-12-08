@@ -1,5 +1,5 @@
 {
-  "clean_device": "Device_B",
+  "base_device": "Device_B",
   "big_threshold": 5.0,
   "candidates": {
     "baseline": {
