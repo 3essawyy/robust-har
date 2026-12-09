@@ -9,7 +9,7 @@ Keep the experiments' interface (`data.train`, `data.X_val`, `data.y_val`) so ev
 
 ## Steps
 1. `config.py`: `TRAIN_DIR = data/Student_Release_v2`; `HOLDOUT_*`; `VAL_FRACTION = 0.2`; drop `DATASET_DIR`, `VALIDATION_*`, `DATASET_URL`.
-2. `data/split.py` (new): `split_indices`, `split_training`, `subset`, `write_holdout`, CLI `nnp-holdout`; `poe holdout`.
+2. `data/split.py` (new): `split_indices`, `split_training`, `subset`, `write_holdout`, CLI `har-holdout`; `poe holdout`.
 3. `data/download.py`: no URL (Drive folder); `--archive` takes `.zip` (stdlib) or `.7z`.
 4. `experiments/common.py`: `Data(train, X_val, y_val, val_devices, full)`; `stress.py` and `smalln.py`: device boundaries from `val_devices` instead of the hard-coded 1545; `stress.lodo` on real devices.
 5. Tests: `tests/test_split.py` (synthetic); `tests/test_dataset.py` replaced by device presence + LODO floor + shipped model on the holdout.

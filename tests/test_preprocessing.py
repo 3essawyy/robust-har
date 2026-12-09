@@ -3,7 +3,7 @@ from __future__ import annotations
 import numpy as np
 from sklearn.metrics import adjusted_rand_score
 
-from nnp.preprocessing import DeviceClusterer, DomainStats, standardize_by_domain
+from robust_har.preprocessing import DeviceClusterer, DomainStats, standardize_by_domain
 from tests.conftest import Synthetic
 
 

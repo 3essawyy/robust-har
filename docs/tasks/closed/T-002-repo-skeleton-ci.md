@@ -12,7 +12,7 @@
 
 ## Acceptance criteria
 - [x] `uv sync` + `uv run poe check` work from a fresh clone
-- [x] One package `src/nnp/` with a sub-package per module; import-linter contracts
+- [x] One package `src/robust_har/` with a sub-package per module; import-linter contracts
 - [x] `requirements.txt` exported from `uv.lock`; CI fails when stale
 - [x] CI: ruff, mypy --strict, pytest; Docker build-and-run job
 

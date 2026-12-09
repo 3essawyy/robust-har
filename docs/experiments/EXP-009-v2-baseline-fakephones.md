@@ -1,7 +1,7 @@
 # EXP-009: Dataset-v2 baseline: offset reference, pool vs align, gate, fake phones (E9)
 
 - **Date:** 2026-12-07/08 (S006)
-- **Code:** `src/nnp/experiments/fakephones.py` (`uv run poe fakephones`); generator `nnp.evaluation.shift.random_block_phones`; results `docs/reports/results/fakephones.json`. The pool-vs-align and gate comparisons were read-only session scripts that used the same generator and seeds; their numbers are below.
+- **Code:** `src/robust_har/experiments/fakephones.py` (`uv run poe fakephones`); generator `robust_har.evaluation.shift.random_block_phones`; results `docs/reports/results/fakephones.json`. The pool-vs-align and gate comparisons were read-only session scripts that used the same generator and seeds; their numbers are below.
 - **Decision:** [ADR-017](../decisions/ADR-017-offset-reference-and-fakephones.md)
 
 ## Questions

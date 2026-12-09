@@ -1,7 +1,7 @@
 # EXP-001: Shift diagnosis (Device_B vs validation)
 
 - **Date:** 2026-11-04 (S001 exploration, formalized as E1 in S002)
-- **Code:** `src/nnp/experiments/eda.py`; results `docs/reports/results/eda.json`
+- **Code:** `src/robust_har/experiments/eda.py`; results `docs/reports/results/eda.json`
 - **Decisions:** ADR-004, ADR-006
 
 ## Question

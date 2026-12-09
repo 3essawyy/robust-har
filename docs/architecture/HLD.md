@@ -1,4 +1,4 @@
-# High-Level Design — NNP (Robust HAR)
+# High-Level Design — Robust HAR
 
 Status: **v1.0** (2026-11-04, sessions S001–S002). Satisfies REQ-M1…M4 and REQ-S2…S4. Numbers quoted here come from `docs/reports/results/*.json` (regenerate with `uv run poe experiments`).
 
@@ -15,7 +15,7 @@ The design goal is therefore *transfer*, not in-domain accuracy: every choice is
 
 ```mermaid
 flowchart LR
-  subgraph Train["Training (labelled source devices) — nnp.models.train"]
+  subgraph Train["Training (labelled source devices) — robust_har.models.train"]
     D1["Device_* folders"] --> S1["per-device<br/>standardize (own stats)"]
     S1 --> C1["clip ±3σ"]
     C1 --> F1["ANOVA-F selection<br/>(fit on train)"]

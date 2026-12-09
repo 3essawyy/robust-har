@@ -7,11 +7,11 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from nnp.evaluation.shift import ShiftSpec
-from nnp.features import SelectionConfig
-from nnp.models import MODEL_NAMES, HARPipeline, PipelineConfig, load_bundle, save_bundle
-from nnp.models.cv import in_domain_cv, shifted_cv, validate
-from nnp.models.fast import FastRBFSVC, GenericPredictor
+from robust_har.evaluation.shift import ShiftSpec
+from robust_har.features import SelectionConfig
+from robust_har.models import MODEL_NAMES, HARPipeline, PipelineConfig, load_bundle, save_bundle
+from robust_har.models.cv import in_domain_cv, shifted_cv, validate
+from robust_har.models.fast import FastRBFSVC, GenericPredictor
 from tests.conftest import Synthetic
 
 
@@ -86,7 +86,7 @@ def test_every_model_family_trains(synthetic: Synthetic, name: str) -> None:
     pred = p.predict(synthetic.X_shift[:60])
     assert pred.shape == (60,)
     assert set(pred) <= set(range(6))
-    from nnp.models.fast import FastLinear, FastRBFSVC
+    from robust_har.models.fast import FastLinear, FastRBFSVC
 
     expected = {"svc_rbf": FastRBFSVC, "logreg": FastLinear, "linear_svc": FastLinear}
     assert isinstance(p._fast, expected.get(name, GenericPredictor))
@@ -112,7 +112,7 @@ def test_cv_protocols_run(synthetic: Synthetic) -> None:
 
 
 def test_fast_linear_is_exact(synthetic: Synthetic) -> None:
-    from nnp.models.fast import FastLinear, compile_predictor
+    from robust_har.models.fast import FastLinear, compile_predictor
 
     for name in ("logreg", "linear_svc"):
         cfg = PipelineConfig(model=name, selection=SelectionConfig("anova", threshold=None, k=40))

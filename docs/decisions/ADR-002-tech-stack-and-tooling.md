@@ -19,7 +19,7 @@ The brief recommends Python (scikit-learn, XGBoost, PyTorch, NumPy, pandas). Ran
 | Quality gates | ruff (lint+format), mypy `--strict`, pytest, import-linter contracts; `uv run poe check` = CI |
 | Task runner | poethepoet (`uv run poe <task>`), works on Windows/macOS/Linux |
 | CI | GitHub Actions: checks job + Docker build-and-run job |
-| Layout | single package `src/nnp/` with one sub-package per module; `infer.py` at repo root (brief) |
+| Layout | single package `src/robust_har/` with one sub-package per module; `infer.py` at repo root (brief) |
 
 ## Alternatives considered
 | Option | Why not |

@@ -1,7 +1,7 @@
 # Reproducible inference environment (brief §5.4, ADR-009).
 #
-#   docker build -t nnp-har .
-#   docker run --rm -v /path/to/data:/data:ro -v "$PWD/out":/out nnp-har
+#   docker build -t robust-har .
+#   docker run --rm -v /path/to/data:/data:ro -v "$PWD/out":/out robust-har
 #
 # results.txt and time.txt are written to /out (the container's working directory).
 FROM python:3.12-slim
@@ -24,7 +24,7 @@ COPY models/model.pkl ./models/model.pkl
 
 # Fail the build if the model cannot be loaded (catches version drift early).
 RUN python -c "import sys; sys.path.insert(0, 'src'); \
-from nnp.models.bundle import load_bundle; from pathlib import Path; \
+from robust_har.models.bundle import load_bundle; from pathlib import Path; \
 load_bundle(Path('models/model.pkl')); print('model OK')"
 
 RUN useradd --create-home --uid 1000 runner && mkdir /out && chown runner /out

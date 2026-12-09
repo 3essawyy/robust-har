@@ -2,7 +2,7 @@
 
 - **Owner:** TBD
 - **Status:** Implemented
-- **Code:** `src/nnp/models/` (`pipeline.py`, `zoo.py`, `cv.py`, `final.py`, `train.py`, `bundle.py`, `fast.py`)
+- **Code:** `src/robust_har/models/` (`pipeline.py`, `zoo.py`, `cv.py`, `final.py`, `train.py`, `bundle.py`, `fast.py`)
 - **Tasks:** T-007, T-009
 - **ADRs:** ADR-005, ADR-007, ADR-008
 
@@ -18,7 +18,7 @@ Compose preprocessing → selection → reduction → classifier into one object
 | Provides | `.predict(X, adaptation=None) -> labels` | batch; identical to `predict_one` row by row (tested) |
 | Provides | `make_model(name, params, seed)`, `MODEL_NAMES` | 12 families |
 | Provides | `in_domain_cv`, `shifted_cv`, `validate` | ADR-005 protocols |
-| Provides | `FINAL_CONFIG`, `nnp-train` / `poe train`, `save_bundle`/`load_bundle` | ADR-007, ADR-008 |
+| Provides | `FINAL_CONFIG`, `har-train` / `poe train`, `save_bundle`/`load_bundle` | ADR-007, ADR-008 |
 | Consumes | features, preprocessing, evaluation.shift | — |
 
 ## Internal design

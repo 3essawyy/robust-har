@@ -7,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from nnp.config import REPO_ROOT
+from robust_har.config import REPO_ROOT
 
 
 def test_import_contracts_hold() -> None:

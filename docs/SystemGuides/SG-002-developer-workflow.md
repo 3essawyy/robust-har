@@ -9,7 +9,7 @@ Process rules are in [CLAUDE.md](../../CLAUDE.md); tooling rationale in [ADR-002
 ```
 infer.py                 submission entry point (brief §9)
 pyproject.toml, uv.lock  project, tools, poe tasks; requirements.txt is exported from uv.lock
-src/nnp/                 one package, one sub-package per module
+src/robust_har/                 one package, one sub-package per module
   data/ preprocessing/ features/ models/ evaluation/ inference/ experiments/
   config.py              constants + default paths
 tests/                   pytest (synthetic data; dataset tests skip without data/)

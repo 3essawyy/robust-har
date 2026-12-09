@@ -1,7 +1,7 @@
 # EXP-004: Hyperparameter tuning of the RBF SVM (E4)
 
 - **Date:** 2026-11-04 (S002)
-- **Code:** `src/nnp/experiments/tuning.py`; results `docs/reports/results/tuning.json`; report `fig:tuning`, `tab:clip`
+- **Code:** `src/robust_har/experiments/tuning.py`; results `docs/reports/results/tuning.json`; report `fig:tuning`, `tab:clip`
 - **Decision:** ADR-007
 
 ## Question

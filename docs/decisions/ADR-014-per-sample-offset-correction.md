@@ -11,10 +11,10 @@ EXP-008 measured two things:
 - The S003 model (cluster devices, z-score each with its own statistics) collapses to 12-65 % when a device's activity mix is skewed, and loses 10-40 pp on minority devices, tiny folders and outlier-contaminated devices.
 
 ## Decision
-1. **Per-sample offset correction first** (`nnp.preprocessing.offset.OffsetCorrector`). A record's features that lie far outside the training envelope and agree on one residual value are shifted back by that value. No batch, no clustering, no fixed offset value or block.
+1. **Per-sample offset correction first** (`robust_har.preprocessing.offset.OffsetCorrector`). A record's features that lie far outside the training envelope and agree on one residual value are shifted back by that value. No batch, no clustering, no fixed offset value or block.
 2. **Default route:** corrected record -> training (reference) statistics -> clip +/-3 -> ANOVA filter -> RBF SVM fitted on that standardization (`fallback_model="svc_rbf"`).
 3. **Gate to the old route:** device clustering still runs on the corrected batch. A discovered device with at least 12 records is z-scored with its own statistics (ADR-004) only if more than 10 % of its selected-feature medians lie outside the training class envelope, i.e. it still looks shifted. A skewed activity mix does not trigger the gate, because its medians sit at one class's median.
-4. The S003 model stays reproducible: tag `v1-webchat-baseline`, branch `baseline/v1-webchat`, `V1_CONFIG` in `src/nnp/experiments/stress.py`.
+4. The S003 model stays reproducible: tag `v1-webchat-baseline`, branch `baseline/v1-webchat`, `V1_CONFIG` in `src/robust_har/experiments/stress.py`.
 
 ## Cuts (what we accept losing, and why)
 | Cut | Cost (EXP-008) | Why accepted |

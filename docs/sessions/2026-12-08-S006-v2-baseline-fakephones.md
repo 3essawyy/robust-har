@@ -7,7 +7,7 @@
 - Grill-me alignment with the user (decisions below). The grill ledger and blueprint are in `.claude/grill/` and `.claude/plans/` (git-excluded).
 - Harvest of the dataset-v1 approaches written as an **internal reference outside the repo** (user's choice): course folder `Project/NNP - dataset-v1 harvest.notes.md`.
 - Found that the offset corrector's reference was `np.unique(devices)[0]`, i.e. Device_A, the shifted device. Added `PipelineConfig.offset_reference` and shipped `"Device_B"` (ADR-017).
-- New fake-phones harness: `nnp.evaluation.shift.random_block_phones` / `apply_block`, stage `fakephones`, `uv run poe fakephones` (EXP-009).
+- New fake-phones harness: `robust_har.evaluation.shift.random_block_phones` / `apply_block`, stage `fakephones`, `uv run poe fakephones` (EXP-009).
 - Retrained `models/model.pkl`. Ran all of `poe experiments` on dataset v2: every `docs/reports/results/*.json` and `generated/*.tex` now comes from dataset v2 (exit 0).
 - `poe check` green (73 tests, dataset tests included).
 
@@ -37,9 +37,9 @@
 - The user's enhancement experiments: Sit/Stand (T-018), a small-offset corrector, shift augmentation, walking-only folders with a big offset (EXP-009 "Enhancement levers").
 
 ## Next steps (in order)
-1. The user tries enhancements: add a config to `CANDIDATES` in `src/nnp/experiments/fakephones.py`, run `uv run poe fakephones`, compare with the baseline row.
+1. The user tries enhancements: add a config to `CANDIDATES` in `src/robust_har/experiments/fakephones.py`, run `uv run poe fakephones`, compare with the baseline row.
 2. Freeze the model, then T-025 (report/HLD/EXP text rewrite with the final numbers).
 3. T-012/T-013 report and submission pack.
 
 ## Notes for next session
-- `poe fakephones` takes ~80 s per candidate (30 phones + LODO); `--quick` is not wired through `poe` (use `uv run nnp-experiments --only fakephones --quick`).
+- `poe fakephones` takes ~80 s per candidate (30 phones + LODO); `--quick` is not wired through `poe` (use `uv run har-experiments --only fakephones --quick`).

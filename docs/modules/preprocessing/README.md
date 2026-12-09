@@ -2,7 +2,7 @@
 
 - **Owner:** TBD
 - **Status:** Implemented
-- **Code:** `src/nnp/preprocessing/` (`domain.py`, `clustering.py`)
+- **Code:** `src/robust_har/preprocessing/` (`domain.py`, `clustering.py`)
 - **Tasks:** T-005
 - **ADRs:** ADR-004
 

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from nnp.preprocessing import OffsetCorrector
+from robust_har.preprocessing import OffsetCorrector
 
 
 def test_offset_corrector_removes_shared_block_offset_per_sample() -> None:

@@ -15,7 +15,7 @@ import numpy.typing as npt
 import pandas as pd
 import pytest
 
-from nnp.config import N_CLASSES, N_FEATURES
+from robust_har.config import N_CLASSES, N_FEATURES
 
 FloatArray = npt.NDArray[np.float64]
 IntArray = npt.NDArray[np.int64]

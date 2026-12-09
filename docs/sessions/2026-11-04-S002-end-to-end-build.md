@@ -1,7 +1,7 @@
 # Session S002 — 2026-11-04/05 — End-to-end build and handoff
 
 - **Tasks touched:** T-002 … T-013 (T-001 in S001)
-- **Branches / PRs:** `claude/modest-allen-w7yhnf` → [3essawyy/NNP#1](https://github.com/3essawyy/NNP/pull/1), squash-merged to `main` as `98a4022`. The branch was then reset onto `main`.
+- **Branches / PRs:** `claude/modest-allen-w7yhnf` → [3essawyy/NNP#1](https://github.com/3essawyy/robust-har/pull/1), squash-merged to `main` as `98a4022`. The branch was then reset onto `main`.
 - **State at handoff:** `main` is green (CI checks + Docker job). The working tree is clean. Every task except T-013/T-014 is Done; those two and the items under "Open items" need the team.
 
 ---
@@ -23,7 +23,7 @@ Code, Docker, CI, Gradio app, LaTeX report (`report/main.pdf`, 6 pages) and the 
 | 3 | Got the data | the Drive connector caps at 10 MB; the user allowed `drive.usercontent.google.com` in the env network policy |
 | 4 | **Inspected the data (facts)** | Device_A **empty**; Device_B 3604 × 561 + target; `eval_data` = 3090 single-row CSVs **with labels**, two devices (files 1–1545 / 1546–3090) |
 | 5 | **Diagnosed the shift** (EXP-001) | per-feature affine calibration offsets (≈ −10 on features 0–250) + a noise-dominated block (~40–239; kNN at chance even in-domain) |
-| 6 | Built `src/nnp/` + tests + CI | per-device z-scoring, probe-feature device clustering, ANOVA filter, 12-model zoo, 3 validation protocols, fast SVM path |
+| 6 | Built `src/robust_har/` + tests + CI | per-device z-scoring, probe-feature device clustering, ANOVA filter, 12-model zoo, 3 validation protocols, fast SVM path |
 | 7 | `infer.py` + Docker + Gradio app | brief §9 contract; amortized timing; Docker verified offline |
 | 8 | Experiments E1–E6 (EXP-001…006) | RBF SVM best; ablation proves both core steps are necessary |
 | 9 | Tuning → C = 100, F > 100 → robustness exposed an outlier weakness → clip ±3 tuned in | 96.7 → **97.31 %**; config is a fixed point of the tuning procedure |
@@ -76,7 +76,7 @@ Code, Docker, CI, Gradio app, LaTeX report (`report/main.pdf`, 6 pages) and the 
 | Per-sample timing | `SVC.predict` ≈ 1 ms/row | exact numpy one-vs-one (`FastRBFSVC`), ≈ 0.3 ms |
 | First experiment run stalled | fast-path verification ran for generic predictors (RF: 500 parallel single-row predicts per fit) | verify only re-implementations |
 | QDA on real data | svd solver needs n > d per class; the shrinkage variant scored 73–84 % | keep reg 0.5; unit test uses top-40 features |
-| `.gitignore` check | `data/` pattern also ignored `src/nnp/data/` (source code!) | anchored to `/data` |
+| `.gitignore` check | `data/` pattern also ignored `src/robust_har/data/` (source code!) | anchored to `/data` |
 | Ablation (E3) | MI selection far worse (81 %), not "similar" as first written; sim-shift CV rates "no selection" 98 % vs 30 % real | ADR-005/006 corrected; blind spot documented |
 | Tuning (E4) | C = 100, F > 100 beats the default | adopted (ADR-007) |
 | Robustness (E5) | adapted pipeline fragile to outlier records | clip × scaling sweep → clip ±3 (97.31 %; 76.6 → 85.3 % at 20 % outliers) |
@@ -91,8 +91,8 @@ Code, Docker, CI, Gradio app, LaTeX report (`report/main.pdf`, 6 pages) and the 
 | Why each choice | [decisions/](../decisions/README.md) (ADR-001…012) |
 | Evidence | [experiments/](../experiments/README.md) (EXP-001…006), `experiments/results/*.json` |
 | Oral-exam prep | each task's **Explain it** ([tasks/](../tasks/README.md)); reading order in [docs/README](../README.md) |
-| Shipped config | `src/nnp/models/final.py` |
-| Graded entry point | `infer.py` → `src/nnp/inference/predictor.py` (timer around `predict_one`) |
+| Shipped config | `src/robust_har/models/final.py` |
+| Graded entry point | `infer.py` → `src/robust_har/inference/predictor.py` (timer around `predict_one`) |
 | Report | `report/main.tex`, `report/sections/*.tex`, `report/main.pdf` |
 | Submission checklist | [SG-005](../SystemGuides/SG-005-submission-checklist.md) |
 
@@ -124,12 +124,12 @@ Code, Docker, CI, Gradio app, LaTeX report (`report/main.pdf`, 6 pages) and the 
 ## 8. Next steps (in order)
 1. **Team:** items 1–4; ask staff 5–8.
 2. **Claude, next session:** R1 (Python-version compatibility test + README note), then R2 (trimmed stats, EXP-007), then R3, each through the feedback loop: test → experiment → ADR → regenerate report → PR.
-3. **Submission (T-013):** `NNP_TEAM=<n> uv run poe package`, re-run TC-013 on the unzipped copy, upload zip + PDF, `git tag submission`.
+3. **Submission (T-013):** `HAR_TEAM=<n> uv run poe package`, re-run TC-013 on the unzipped copy, upload zip + PDF, `git tag submission`.
 4. **Oral prep:** every member reads HLD → EXP-001 → ADR-003/004/006/007 → all Explain-it sections; each owner rehearses their phase.
 
 ## 9. Notes for the next Claude session (environment)
 - **Dataset:** `data/radar_project_data` is a *symlink into this session's scratchpad* and will be broken in a new container. Run `uv run poe data` (cloud: the environment must allow `drive.usercontent.google.com`).
-- **Env:** `uv sync --extra research`. Gradio is tested in a separate venv (adding `--extra app` reinstalls `nnp`; don't do it during a running experiment).
+- **Env:** `uv sync --extra research`. Gradio is tested in a separate venv (adding `--extra app` reinstalls `robust_har`; don't do it during a running experiment).
 - **Docker in a cloud session:** start `dockerd` manually. Build from a scratch copy of the context with the proxy CA injected (`/root/.ccr/ca-bundle.crt`, `--network host`, proxy build args). Never commit the CA. See T-010 log.
 - **Report build:** `apt-get install texlive-latex-recommended texlive-latex-extra texlive-publishers texlive-fonts-recommended latexmk`, then `latexmk -pdf main.tex` in a copy of `report/`.
 - **Runtimes (4 vCPU):** full `poe experiments` ≈ 17 min (compare ≈ 9 min, tuning ≈ 4–5 min); `--only final` ≈ 3 s; `poe check` ≈ 1 min.

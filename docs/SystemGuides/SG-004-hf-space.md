@@ -8,10 +8,10 @@
    ```bash
    uv run python tools/build_space.py
    ```
-2. On huggingface.co: **New Space** → SDK **Gradio** → name e.g. `nnp-har` → public.
+2. On huggingface.co: **New Space** → SDK **Gradio** → name e.g. `robust-har` → public.
 3. Push the folder (needs a write token — keep it out of the repo):
    ```bash
-   cd dist/hf_space && git init && git remote add origin https://huggingface.co/spaces/<user>/nnp-har && git add . && git commit -m "Deploy" && git push -u origin main --force
+   cd dist/hf_space && git init && git remote add origin https://huggingface.co/spaces/<user>/robust-har && git add . && git commit -m "Deploy" && git push -u origin main --force
    ```
    (or upload the files through the web UI).
 4. Wait for the build; upload ≥ 60 CSVs from `data/holdout/data` (`uv run poe holdout`) to test.

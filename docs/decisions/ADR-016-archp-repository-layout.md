@@ -6,7 +6,7 @@
 - **Related:** T-028, T-026, ADR-001, ADR-012
 
 ## Context
-Three different things were called "experiments" (`src/nnp/experiments/` code, `experiments/results/` JSON, `docs/experiments/` records), generated output was split between `experiments/results/` and `report/`, and helper scripts sat in `scripts/` while ARCHP (the sister project with the same docs system) uses `tools/` and keeps reports in `docs/reports/`.
+Three different things were called "experiments" (`src/robust_har/experiments/` code, `experiments/results/` JSON, `docs/experiments/` records), generated output was split between `experiments/results/` and `report/`, and helper scripts sat in `scripts/` while ARCHP (the sister project with the same docs system) uses `tools/` and keeps reports in `docs/reports/`.
 
 ## Decision
 | Before | After | ARCHP equivalent |
@@ -25,5 +25,5 @@ Deliberate differences from ARCHP: `docs/experiments/` (EXP records, ML-specific
 | Fix the `RefrenceDocs` typo | ARCHP has the same name; rename both repos together or neither |
 
 ## Consequences
-- `nnp.config.REPORTS_DIR` is the one root for every generated file; `poe experiments` writes only under `docs/reports/`.
+- `robust_har.config.REPORTS_DIR` is the one root for every generated file; `poe experiments` writes only under `docs/reports/`.
 - The submission zip includes the report and results through `docs/`.

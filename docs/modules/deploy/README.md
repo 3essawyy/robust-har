@@ -12,9 +12,9 @@ Everything that leaves the repository: Docker image, Hugging Face Space, the sub
 ## Interfaces
 | Artefact | Command | Contract |
 |---|---|---|
-| Docker image | `docker build -t nnp-har .` / `docker run --rm -v <data>:/data:ro -v "$PWD/out":/out nnp-har` | results in `/out`; offline-capable; non-root |
-| HF Space folder | `uv run python tools/build_space.py` → `dist/hf_space/` | Gradio app + `nnp` + model + pins |
-| Submission zip | `NNP_TEAM=<n> uv run poe package` → `dist/code_<n>.zip` | `readme.md`, `requirements.txt`, `infer.py`, `models/model.pkl`, `Dockerfile`, source, docs, report |
+| Docker image | `docker build -t robust-har .` / `docker run --rm -v <data>:/data:ro -v "$PWD/out":/out robust-har` | results in `/out`; offline-capable; non-root |
+| HF Space folder | `uv run python tools/build_space.py` → `dist/hf_space/` | Gradio app + `robust_har` + model + pins |
+| Submission zip | `HAR_TEAM=<n> uv run poe package` → `dist/code_<n>.zip` | `readme.md`, `requirements.txt`, `infer.py`, `models/model.pkl`, `Dockerfile`, source, docs, report |
 
 ## Verified
 Docker: built and run in S002 (`--network none`) with the final model: 97.31 % on validation, 0.49 ms/sample (unrounded mean), image 654 MB. CI job builds the image and runs it on synthetic data every PR.

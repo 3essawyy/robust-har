@@ -4,4 +4,4 @@
 !src/
 !models/model.pkl
 **/__pycache__
-src/nnp/experiments
+src/robust_har/experiments

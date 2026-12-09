@@ -16,7 +16,7 @@ Measured on the new release (S005; class-conditional means, so the class mix doe
 
 ## Decision
 1. **Only `Student_Release_v2` is used.** The first release (including its labelled `eval_data`) is dropped from code, tests, tasks and docs, and deleted from disk.
-2. **Validation split:** 20 % of each device, stratified by class, fixed seed (`nnp.data.split`, `VAL_FRACTION`, `SEED`). Used for model selection and tuning; held-out rows never fit the model that scores them.
+2. **Validation split:** 20 % of each device, stratified by class, fixed seed (`robust_har.data.split`, `VAL_FRACTION`, `SEED`). Used for model selection and tuning; held-out rows never fit the model that scores them.
 3. **Headline unseen-device estimate:** leave-one-device-out (fit A → score B, fit B → score A). First measurement with the S004 config: 97.67 % / 97.70 %. `tests/test_dataset.py` guards it with a floor of 96.5 % (measured minus 1 pp; raise it as the model improves, never lower it to pass).
 4. **Shipped model:** trained on all rows of A + B. Its score on the brief-format holdout folder (`poe holdout`) is a contract and timing check only (it has seen those rows).
 5. Whether to align the two training devices to one reference before fitting (vs pooling raw rows) is decided in T-022 on LODO and a random-block stress test.

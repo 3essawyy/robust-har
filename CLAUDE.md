@@ -1,4 +1,4 @@
-# Working agreement for Claude on NNP
+# Working agreement for Claude on Robust HAR
 
 Read this first in every session. It is the operating manual for whoever (Claude or a human) continues the work. Mirrors the GATP repo's system, adapted to an ML project.
 

@@ -1,6 +1,6 @@
-# NNP Documentation
+# Robust HAR Documentation
 
-The single home for everything needed to understand, continue, defend and maintain NNP.
+The single home for everything needed to understand, continue, defend and maintain Robust HAR.
 
 ## Map
 

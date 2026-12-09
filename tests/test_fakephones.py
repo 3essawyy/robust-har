@@ -5,9 +5,9 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from nnp.data import TrainingSet
-from nnp.experiments import fakephones
-from nnp.experiments.common import Data
+from robust_har.data import TrainingSet
+from robust_har.experiments import fakephones
+from robust_har.experiments.common import Data
 from tests.conftest import make_synthetic
 
 

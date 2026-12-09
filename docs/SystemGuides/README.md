@@ -1,6 +1,6 @@
 # System Guides (how-to)
 
-How to set up, run, reproduce and submit NNP. Design internals live in [modules/](../modules/README.md). Every guide records when and where it was last verified. Template: [_TEMPLATE.md](_TEMPLATE.md).
+How to set up, run, reproduce and submit Robust HAR. Design internals live in [modules/](../modules/README.md). Every guide records when and where it was last verified. Template: [_TEMPLATE.md](_TEMPLATE.md).
 
 | ID | Guide | Status |
 |---|---|---|

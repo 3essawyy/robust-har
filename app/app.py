@@ -20,9 +20,9 @@ for candidate in (_ROOT / "src", _ROOT.parent / "src"):
 
 import numpy as np  # noqa: E402
 
-from nnp.config import CLASS_NAMES  # noqa: E402
-from nnp.data.io import read_sample  # noqa: E402
-from nnp.models.bundle import load_bundle  # noqa: E402
+from robust_har.config import CLASS_NAMES  # noqa: E402
+from robust_har.data.io import read_sample  # noqa: E402
+from robust_har.models.bundle import load_bundle  # noqa: E402
 
 MODEL_FILE = next(
     p for p in (_ROOT / "models" / "model.pkl", _ROOT.parent / "models" / "model.pkl") if p.exists()
@@ -70,12 +70,12 @@ def predict_files(files: list[Any] | None) -> tuple[list[list[Any]], str]:
 def build() -> Any:
     import gradio as gr
 
-    with gr.Blocks(title="NNP — robust HAR") as demo:
+    with gr.Blocks(title="Robust HAR") as demo:
         gr.Markdown(
             "# Robust Human Activity Recognition\n"
             "Smartphone inertial features (561) → one of six activities. "
             f"Model: `{META['config']['model']}` on {META['n_selected_features']} features, "
-            "per-device test-time standardization. Source: the NNP repository."
+            "per-device test-time standardization. Source: the Robust HAR repository."
         )
         files = gr.File(file_count="multiple", file_types=[".csv"], label="Sample CSVs")
         run = gr.Button("Predict", variant="primary")

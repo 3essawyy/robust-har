@@ -2,7 +2,7 @@
 
 - **Owner:** TBD
 - **Status:** Implemented
-- **Code:** `src/nnp/inference/` (`predictor.py`, `cli.py`), root `infer.py`
+- **Code:** `src/robust_har/inference/` (`predictor.py`, `cli.py`), root `infer.py`
 - **Tasks:** T-009
 - **ADRs:** ADR-004 (timing), ADR-008
 

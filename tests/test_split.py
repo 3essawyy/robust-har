@@ -7,9 +7,15 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from nnp.config import N_CLASSES, N_FEATURES
-from nnp.data import load_ground_truth, load_samples, split_indices, split_training, write_holdout
-from nnp.data.io import TrainingSet
+from robust_har.config import N_CLASSES, N_FEATURES
+from robust_har.data import (
+    load_ground_truth,
+    load_samples,
+    split_indices,
+    split_training,
+    write_holdout,
+)
+from robust_har.data.io import TrainingSet
 
 
 def _two_devices(n_per: int = 300, seed: int = 0) -> TrainingSet:
