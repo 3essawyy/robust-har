@@ -21,6 +21,7 @@ Never delete or rewrite an accepted ADR. To change a decision, add a new ADR and
 | [ADR-015](ADR-015-dataset-v2-and-validation.md) | Dataset v2 (TA re-release) only; per-device 20 % split + leave-one-device-out; ship on A+B | Accepted | 2026-11-28 |
 | [ADR-016](ADR-016-archp-repository-layout.md) | Repository layout follows ARCHP (docs/reports, tools/) | Accepted | 2026-11-28 |
 | [ADR-017](ADR-017-offset-reference-and-fakephones.md) | Clean device (Device_B) as offset-correction reference; LODO + fake phones as selection criterion | Accepted | 2026-12-08 |
+| [ADR-018](ADR-018-uci-har-provenance.md) | Training data verified as public UCI HAR rows; public dataset unused until the TA approves | Accepted | 2026-12-09 |
 
 ## Open decisions
 | Topic | Decide when |

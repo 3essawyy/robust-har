@@ -32,5 +32,6 @@ Each row is something the current design relies on without confirmation. Evidenc
 | A7 | The grader's Python can install our pinned requirements (Python 3.12-3.13), or they use our Dockerfile | Install failure = zero on the 70 % part | Question 6 above | |
 | A8 | Looking at all unlabeled test files together before predicting is allowed | If each sample must be predicted in isolation we switch the gate off; cost about 0 pp on released-style data | "May infer.py use all test files together, without labels, before predicting?" | |
 | A9 | We must not use the public UCI HAR dataset (the released rows appear to come from it, so it would contain test rows with labels) | If other teams use it and it is tolerated, they can score near 100 % | "Is external data, including the original public dataset, forbidden?" | |
+| A10 | (S007, [ADR-018](../decisions/ADR-018-uci-har-provenance.md)) Every Device_A/B row is a public UCI HAR row; the 3090 public rows we lack match the retired `eval_data` | If the public data is allowed and we skip it, we lose a real evaluation set; if it is forbidden and we use it, integrity problem | "Our training rows are all in the public UCI HAR dataset. May we use the public dataset at all (training, or evaluation only)? Is the hidden test set drawn from it?" | |
 
-Ask first: **A2, A1, A9, A6**, then questions 3 and 4.
+Ask first: **A10, A2, A6**, then questions 3 and 4.
