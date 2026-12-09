@@ -1,6 +1,6 @@
 {
   "model_meta": {
-    "nnp_version": "0.1.0",
+    "har_version": "0.1.0",
     "sklearn_version": "1.9.1",
     "numpy_version": "2.5.4",
     "python": "3.12.16",

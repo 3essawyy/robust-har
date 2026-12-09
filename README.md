@@ -1,4 +1,4 @@
-# NNP — Robust Human Activity Recognition under device shift
+# Robust Human Activity Recognition under device shift
 
 Course project for **Pattern Recognition and Neural Networks** (Cairo University, Computer Engineering). Team `TEAM_NN` — TODO(team): names.
 
@@ -22,7 +22,7 @@ Needs [uv](https://docs.astral.sh/uv/) (it installs Python 3.12). Full guide inc
 uv sync --extra research
 ```
 ```bash
-uv run nnp-download --archive path/to/Student_Release_v2-....zip
+uv run har-download --archive path/to/Student_Release_v2-....zip
 ```
 ```bash
 uv run poe holdout
@@ -47,10 +47,10 @@ Reads `1.csv … N.csv` in numeric order, loads `models/model.pkl` automatically
 
 ### Docker
 ```bash
-docker build -t nnp-har .
+docker build -t robust-har .
 ```
 ```bash
-docker run --rm -v /path/to/data:/data:ro -v "$PWD/out":/out nnp-har
+docker run --rm -v /path/to/data:/data:ro -v "$PWD/out":/out robust-har
 ```
 `results.txt` and `time.txt` appear in `./out/`. The image needs no network at run time.
 
@@ -73,7 +73,7 @@ Rewrites `docs/reports/results/*.json`, `docs/reports/figures/*` and `docs/repor
 ```
 infer.py               submission entry point
 models/model.pkl       trained pipeline (loaded automatically)
-src/nnp/               data · preprocessing · features · models · evaluation · inference · experiments
+src/robust_har/               data · preprocessing · features · models · evaluation · inference · experiments
 tests/                 pytest suite (synthetic data; dataset tests skip without data/)
 app/                   Gradio app for the Hugging Face Space (bonus)
 tools/                 submission zip + Space builder
@@ -88,4 +88,4 @@ Dockerfile             inference image
 ## Data
 **Data usage statement:** only the TA re-release (`Student_Release_v2`, 2026-11-28: `Device_A` + `Device_B`) is used. 20 % of each device (stratified by class) is held out for tuning and reporting; leave-one-device-out (A ↔ B) is the unseen-device estimate; the shipped model is trained on both devices ([ADR-015](docs/decisions/ADR-015-dataset-v2-and-validation.md)). The first release (and its labelled `eval_data`) is not used.
 
-The dataset is **not** in the repository. Download the TA's `Student_Release_v2` zip and run `uv run nnp-download --archive <zip>`; it extracts to `data/Student_Release_v2/`. `uv run poe holdout` writes the validation split as a brief-format folder (`data/holdout/data/1.csv…N.csv` + `ground_truth.txt`) for `poe infer` / `poe score`. The shipped model has seen those rows, so that score checks the contract and timing, not accuracy.
+The dataset is **not** in the repository. Download the TA's `Student_Release_v2` zip and run `uv run har-download --archive <zip>`; it extracts to `data/Student_Release_v2/`. `uv run poe holdout` writes the validation split as a brief-format folder (`data/holdout/data/1.csv…N.csv` + `ground_truth.txt`) for `poe infer` / `poe score`. The shipped model has seen those rows, so that score checks the contract and timing, not accuracy.

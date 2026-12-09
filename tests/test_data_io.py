@@ -5,8 +5,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from nnp.config import N_FEATURES
-from nnp.data.io import (
+from robust_har.config import N_FEATURES
+from robust_har.data.io import (
     DataFormatError,
     list_sample_files,
     load_ground_truth,

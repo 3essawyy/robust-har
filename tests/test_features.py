@@ -3,8 +3,8 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from nnp.features import FeatureSelector, Reducer, ReductionConfig, SelectionConfig
-from nnp.preprocessing import DomainStats
+from robust_har.features import FeatureSelector, Reducer, ReductionConfig, SelectionConfig
+from robust_har.preprocessing import DomainStats
 from tests.conftest import NOISY, Synthetic
 
 

@@ -13,12 +13,12 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from nnp.config import MODEL_PATH, TRAIN_DIR
-from nnp.data import load_training, split_training, write_holdout
-from nnp.data.io import load_ground_truth, load_samples
-from nnp.models import load_bundle
-from nnp.models.final import FINAL_CONFIG
-from nnp.models.pipeline import HARPipeline
+from robust_har.config import MODEL_PATH, TRAIN_DIR
+from robust_har.data import load_training, split_training, write_holdout
+from robust_har.data.io import load_ground_truth, load_samples
+from robust_har.models import load_bundle
+from robust_har.models.final import FINAL_CONFIG
+from robust_har.models.pipeline import HARPipeline
 
 pytestmark = [
     pytest.mark.dataset,

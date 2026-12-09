@@ -1,7 +1,7 @@
 [project]
-name = "nnp"
+name = "robust-har"
 version = "0.1.0"
-description = "NNP: robust Human Activity Recognition under device shift (Cairo University, Pattern Recognition course project)"
+description = "Robust HAR: Human Activity Recognition under device shift (Cairo University, Pattern Recognition course project)"
 readme = "README.md"
 requires-python = ">=3.12,<3.14"
 # Runtime dependencies = what infer.py and the Docker image need.
@@ -25,11 +25,11 @@ research = [
 app = ["gradio>=5.0"]
 
 [project.scripts]
-nnp-infer = "nnp.inference.cli:main"
-nnp-train = "nnp.models.train:main"
-nnp-download = "nnp.data.download:main"
-nnp-holdout = "nnp.data.split:main"
-nnp-experiments = "nnp.experiments.run:main"
+har-infer = "robust_har.inference.cli:main"
+har-train = "robust_har.models.train:main"
+har-download = "robust_har.data.download:main"
+har-holdout = "robust_har.data.split:main"
+har-experiments = "robust_har.experiments.run:main"
 
 [dependency-groups]
 dev = [
@@ -47,7 +47,7 @@ requires = ["hatchling>=1.25"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/nnp"]
+packages = ["src/robust_har"]
 
 [tool.uv]
 default-groups = ["dev"]
@@ -57,15 +57,15 @@ default-groups = ["dev"]
 
 [tool.poe.tasks.data]
 help = "Extract the course dataset into data/ (gitignored); pass --archive <zip>"
-cmd = "nnp-download"
+cmd = "har-download"
 
 [tool.poe.tasks.train]
 help = "Train the final pipeline on data/ and write models/model.pkl"
-cmd = "nnp-train"
+cmd = "har-train"
 
 [tool.poe.tasks.holdout]
 help = "Write the validation split as a brief-format folder: data/holdout/data/1.csv..N.csv + ground_truth.txt"
-cmd = "nnp-holdout"
+cmd = "har-holdout"
 
 [tool.poe.tasks.infer]
 help = "Run infer.py on data/holdout/data (writes results.txt, time.txt); run `poe holdout` first"
@@ -73,15 +73,15 @@ cmd = "python infer.py data/holdout/data"
 
 [tool.poe.tasks.score]
 help = "Score results.txt against data/holdout/ground_truth.txt (contract + timing check: the shipped model has seen these rows)"
-cmd = "python -m nnp.evaluation.score results.txt data/holdout/ground_truth.txt time.txt"
+cmd = "python -m robust_har.evaluation.score results.txt data/holdout/ground_truth.txt time.txt"
 
 [tool.poe.tasks.experiments]
 help = "Run every experiment; writes docs/reports/results/*.json and docs/reports/figures/*"
-cmd = "nnp-experiments"
+cmd = "har-experiments"
 
 [tool.poe.tasks.fakephones]
-help = "Score CANDIDATES in src/nnp/experiments/fakephones.py on LODO + fake phones (EXP-009); add --quick for 10 phones"
-cmd = "nnp-experiments --only fakephones"
+help = "Score CANDIDATES in src/robust_har/experiments/fakephones.py on LODO + fake phones (EXP-009); add --quick for 10 phones"
+cmd = "har-experiments --only fakephones"
 
 [tool.poe.tasks.requirements]
 help = "Export runtime dependencies to requirements.txt (pinned from uv.lock)"
@@ -133,7 +133,7 @@ allowed-confusables = ["×", "σ", "γ", "–", "−", "‖", "≥", "≤"]
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101"]
 # Model bundles are our own pickles, loaded from a fixed path (ADR-008).
-"src/nnp/models/bundle.py" = ["S301"]
+"src/robust_har/models/bundle.py" = ["S301"]
 
 # ---------------------------------------------------------------- mypy
 [tool.mypy]
@@ -158,23 +158,23 @@ markers = ["dataset: needs the real dataset in data/ (skipped when absent)"]
 # ---------------------------------------------------------------- import-linter
 # Mirrors docs/modules/README.md "Dependency direction". Checked by tests/test_architecture.py.
 [tool.importlinter]
-root_package = "nnp"
+root_package = "robust_har"
 include_external_packages = true
 
 [[tool.importlinter.contracts]]
 name = "Layered modules: upper layers may import lower, never the reverse"
 type = "layers"
 layers = [
-    "nnp.experiments",
-    "nnp.inference",
-    "nnp.models",
-    "nnp.features : nnp.preprocessing : nnp.evaluation",
-    "nnp.data",
+    "robust_har.experiments",
+    "robust_har.inference",
+    "robust_har.models",
+    "robust_har.features : robust_har.preprocessing : robust_har.evaluation",
+    "robust_har.data",
 ]
 
 [[tool.importlinter.contracts]]
 name = "Inference never imports research-only code (keeps the Docker image small)"
 type = "forbidden"
-source_modules = ["nnp.inference"]
-forbidden_modules = ["nnp.experiments", "nnp.evaluation", "lightgbm", "matplotlib"]
+source_modules = ["robust_har.inference"]
+forbidden_modules = ["robust_har.experiments", "robust_har.evaluation", "lightgbm", "matplotlib"]
 allow_indirect_imports = true

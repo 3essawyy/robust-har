@@ -2,7 +2,7 @@
 
 - **Owner:** TBD
 - **Status:** Implemented
-- **Code:** `src/nnp/features/` (`selection.py`, `reduction.py`)
+- **Code:** `src/robust_har/features/` (`selection.py`, `reduction.py`)
 - **Tasks:** T-006
 - **ADRs:** ADR-006
 

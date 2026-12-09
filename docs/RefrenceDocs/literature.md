@@ -5,7 +5,7 @@ What each source contributes to **our** design. Full BibTeX: [`docs/reports/refs
 > **Verification status:** every entry below is a well-known publication listed from memory during S001/S002. Before submission a team member must open each one (Google Scholar / IEEE Xplore / EKB) and confirm authors, venue, year and pages in `refs.bib` (T-014). Do not add a citation you have not opened.
 
 ## 1. The HAR feature set and dataset family
-| Key | Source | Takeaway for NNP |
+| Key | Source | Takeaway for Robust HAR |
 |---|---|---|
 | `anguita2013` | Anguita, Ghio, Oneto, Parra, Reyes-Ortiz. *A Public Domain Dataset for Human Activity Recognition Using Smartphones.* ESANN 2013. | Defines the 561 time/frequency features (body/gravity acceleration, jerk, gyro, magnitudes, FFT bands, angles) this data is derived from; features were normalized to [−1, 1] — our training set violates that range in 251 features, which exposed the calibration offset. Classic result: sitting vs standing is the hard pair. |
 | `wang2019deep` | Wang, Chen, Hao, Peng, Hu. *Deep learning for sensor-based activity recognition: A survey.* Pattern Recognition Letters, 2019. | Deep models shine on **raw** windows; on hand-crafted 561-feature vectors classical kernels/linear models are competitive and much cheaper — supports our CPU-only, sub-millisecond choice. |

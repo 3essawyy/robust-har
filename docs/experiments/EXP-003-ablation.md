@@ -1,7 +1,7 @@
 # EXP-003: Ablation of the preprocessing (E3)
 
 - **Date:** 2026-11-04 (S002; final run with the shipped config)
-- **Code:** `src/nnp/experiments/ablation.py`; results `docs/reports/results/ablation.json`; report `tab:ablation`, `fig:ablation`
+- **Code:** `src/robust_har/experiments/ablation.py`; results `docs/reports/results/ablation.json`; report `tab:ablation`, `fig:ablation`
 - **Decisions:** ADR-004, ADR-005, ADR-006 (the last two were corrected after this experiment)
 
 ## Question

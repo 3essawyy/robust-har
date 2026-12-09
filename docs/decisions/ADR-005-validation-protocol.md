@@ -9,9 +9,9 @@
 Only one labelled training device exists; there are no subject IDs, so subject-wise CV is impossible. In-domain CV says nothing about device shift, and the validation set is also used for selection (ADR-003).
 
 ## Decision
-Every candidate is scored three ways (`nnp.models.cv`):
+Every candidate is scored three ways (`robust_har.models.cv`):
 1. **In-domain CV** — stratified 5-fold on Device_B (upper bound).
-2. **Simulated-shift CV** — same folds; each held-out fold is turned into a synthetic new phone (`nnp.evaluation.shift`: offsets 3σ on 50 % of features, log-gain σ = 0.2, per-record noise 0.1σ, 1 % outlier records) before prediction. No validation labels involved.
+2. **Simulated-shift CV** — same folds; each held-out fold is turned into a synthetic new phone (`robust_har.evaluation.shift`: offsets 3σ on 50 % of features, log-gain σ = 0.2, per-record noise 0.1σ, 1 % outlier records) before prediction. No validation labels involved.
 3. **Validation** — released eval_data, overall and per discovered device.
 
 Model/hyperparameter selection rule: highest validation accuracy; ties within 0.2 pp → higher simulated-shift CV → simpler model.

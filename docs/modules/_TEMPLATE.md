@@ -2,7 +2,7 @@
 
 - **Owner:** <team member>
 - **Status:** Planned | In progress | Implemented
-- **Code:** `src/nnp/<name>/`
+- **Code:** `src/robust_har/<name>/`
 - **Tasks:** T-*
 - **ADRs:** ADR-*
 

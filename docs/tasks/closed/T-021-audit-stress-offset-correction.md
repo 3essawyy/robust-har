@@ -21,4 +21,4 @@ Re-audit the data and the S003 approach, build stress scenarios that look like p
 - Absorbed [T-017](T-017-outlier-robust-device-stats.md): 20 % outliers 86 % to 97 %.
 
 ## Explain it (code-defense prep)
-See [ADR-014](../../decisions/ADR-014-per-sample-offset-correction.md) (why) and `src/nnp/preprocessing/offset.py` (how). The numbers above are from the v1 dataset and are re-measured on dataset v2 in [T-022](../open/T-022-retune-lodo-speed.md).
+See [ADR-014](../../decisions/ADR-014-per-sample-offset-correction.md) (why) and `src/robust_har/preprocessing/offset.py` (how). The numbers above are from the v1 dataset and are re-measured on dataset v2 in [T-022](../open/T-022-retune-lodo-speed.md).

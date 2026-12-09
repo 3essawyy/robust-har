@@ -1,6 +1,6 @@
 """Build ``dist/code_<team>.zip`` exactly as brief §5.2 asks.
 
-``uv run poe package`` (team number from ``NNP_TEAM`` env var or ``--team``). The zip holds
+``uv run poe package`` (team number from ``HAR_TEAM`` env var or ``--team``). The zip holds
 the source, ``readme.md`` (copy of README.md, lower-case as the brief names it),
 ``requirements.txt``, ``infer.py``, ``models/model.pkl``, ``Dockerfile`` and the report PDF if
 built. It never includes ``data/``.
@@ -41,7 +41,7 @@ def collect() -> list[tuple[Path, str]]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--team", default=os.environ.get("NNP_TEAM", "TEAM_NN"))
+    parser.add_argument("--team", default=os.environ.get("HAR_TEAM", "TEAM_NN"))
     args = parser.parse_args(argv)
     out = ROOT / "dist" / f"code_{args.team}.zip"
     out.parent.mkdir(parents=True, exist_ok=True)

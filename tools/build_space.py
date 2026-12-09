@@ -17,8 +17,8 @@ def main() -> int:
     shutil.copy2(ROOT / "app" / "README.md", OUT / "README.md")
     shutil.copy2(ROOT / "models" / "model.pkl", OUT / "models" / "model.pkl")
     shutil.copytree(
-        ROOT / "src" / "nnp",
-        OUT / "src" / "nnp",
+        ROOT / "src" / "robust_har",
+        OUT / "src" / "robust_har",
         ignore=shutil.ignore_patterns("__pycache__", "experiments"),
     )
     # The Space installs gradio itself (sdk); we add the pinned runtime deps.

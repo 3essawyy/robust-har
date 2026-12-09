@@ -5,7 +5,7 @@
 
 ## Steps
 1. Data + deps: [SG-001](SG-001-setup-and-run.md) steps 1–2.
-2. Retrain the shipped model (config in `src/nnp/models/final.py`):
+2. Retrain the shipped model (config in `src/robust_har/models/final.py`):
    ```bash
    uv run poe train
    ```
@@ -13,7 +13,7 @@
    ```bash
    uv run poe experiments
    ```
-   Subsets: `uv run nnp-experiments --only eda final`; smoke run: `--quick`.
+   Subsets: `uv run har-experiments --only eda final`; smoke run: `--quick`.
 4. Rebuild the report (`docs/reports/`, see [report module](../modules/report/README.md)).
 
 ## Verify it worked

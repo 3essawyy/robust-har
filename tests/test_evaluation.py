@@ -5,8 +5,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from nnp.evaluation import ShiftSpec, apply_shift, evaluate
-from nnp.evaluation.score import main as score_main
+from robust_har.evaluation import ShiftSpec, apply_shift, evaluate
+from robust_har.evaluation.score import main as score_main
 
 
 def test_evaluate_basic() -> None:
@@ -49,7 +49,7 @@ def test_score_cli(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
 
 def test_block_phones_shift_one_contiguous_block_per_phone() -> None:
     """EXP-009 fake phones: each phone adds one constant to one contiguous block, nothing else."""
-    from nnp.evaluation.shift import BlockPhone, apply_block, random_block_phones
+    from robust_har.evaluation.shift import BlockPhone, apply_block, random_block_phones
 
     phones = random_block_phones(12, n_features=561, seed=3)
     assert len(phones) == 12

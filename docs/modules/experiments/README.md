@@ -2,7 +2,7 @@
 
 - **Owner:** TBD
 - **Status:** Implemented
-- **Code:** `src/nnp/experiments/` (`eda`, `compare`, `ablation`, `tuning`, `robustness`, `final`, `common`, `run`)
+- **Code:** `src/robust_har/experiments/` (`eda`, `compare`, `ablation`, `tuning`, `robustness`, `final`, `common`, `run`)
 - **Tasks:** T-004, T-007, T-008
 - **ADRs:** ADR-005, ADR-007
 

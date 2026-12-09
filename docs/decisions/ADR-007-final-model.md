@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-11-04
 - **Session:** S002
-- **Related:** REQ-M3, REQ-G1, T-007, EXP-002, EXP-003, EXP-004; config in `src/nnp/models/final.py`
+- **Related:** REQ-M3, REQ-G1, T-007, EXP-002, EXP-003, EXP-004; config in `src/robust_har/models/final.py`
 
 ## Context
 - **EXP-002:** with identical preprocessing and default hyperparameters, the RBF SVM is the best family on validation (96.7 %), simulated-shift CV and in-domain CV, at ≈ 0.5 ms/sample.

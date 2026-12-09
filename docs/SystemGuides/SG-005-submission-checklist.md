@@ -11,7 +11,7 @@
 4. [ ] Report: in the course Overleaf template; citations verified (T-014); the data-usage statement is visible in the abstract/setup; PDF exported. If the template has a page limit, cut in this order: robustness figure → clip table → small-N figure → class-balance table (the ablation and confusion matrix carry the argument).
 4b. [ ] Timing check on the slowest team machine (T-019).
 5. [ ] HF Space link in README + report (bonus, optional).
-6. [ ] `NNP_TEAM=<n> uv run poe package` → `dist/code_<n>.zip`; run TC-013 on the unzipped copy.
+6. [ ] `HAR_TEAM=<n> uv run poe package` → `dist/code_<n>.zip`; run TC-013 on the unzipped copy.
 7. [ ] Upload zip + PDF to the course Drive before the deadline.
 8. [ ] `git tag submission && git push origin submission`.
 9. [ ] Every member works through [SG-006](SG-006-oral-exam-study-guide.md) (T-020).

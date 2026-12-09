@@ -13,9 +13,9 @@ Remove the "three experiments folders" confusion and match ARCHP: `report/` → 
 
 ## Acceptance criteria
 - [x] `git mv` only (history kept); no root `report/`, `experiments/`, `scripts/` left
-- [x] `nnp.config` paths, poe tasks, mypy/ruff config, `.gitignore`, submission packer updated
+- [x] `robust_har.config` paths, poe tasks, mypy/ruff config, `.gitignore`, submission packer updated
 - [x] Every relative link resolves (0 broken); `uv run poe check` green
-- [x] `nnp-experiments --only eda --quick` writes under `docs/reports/`; `tools/package_submission.py` builds the zip
+- [x] `har-experiments --only eda --quick` writes under `docs/reports/`; `tools/package_submission.py` builds the zip
 
 ## Explain it
 - **What changed:** locations only. LaTeX uses relative paths (`figures/`, `generated/`), so the report builds unchanged from its new folder.

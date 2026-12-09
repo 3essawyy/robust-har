@@ -39,7 +39,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
       - name: Build image
-        run: docker build -t nnp-har .
+        run: docker build -t robust-har .
       - name: Synthetic evaluation folder
         run: |
           uv sync --locked
@@ -47,7 +47,7 @@ jobs:
       - name: Run container like the graders would
         run: |
           mkdir -p out && chmod 777 out
-          docker run --rm -v "$PWD/ci_eval/data:/data:ro" -v "$PWD/out:/out" nnp-har
+          docker run --rm -v "$PWD/ci_eval/data:/data:ro" -v "$PWD/out:/out" robust-har
           test "$(wc -l < out/results.txt)" -eq 150
           test "$(wc -l < out/time.txt)" -eq 150
           grep -Evq '^[0-5]$' out/results.txt && exit 1 || true

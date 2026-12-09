@@ -16,5 +16,5 @@
 ## Explain it (code-defense prep)
 - **What:** how we measure and explain errors.
 - **Why:** the brief asks for error analysis and failure modes, not just a score.
-- **How:** `evaluate()` → confusion matrix; E6 runs `nnp.inference.predictor.run` (the exact `infer.py` code). E5 applies controlled shifts to a held-out 20 % of Device_B and compares adapted vs global scaler.
+- **How:** `evaluate()` → confusion matrix; E6 runs `robust_har.inference.predictor.run` (the exact `infer.py` code). E5 applies controlled shifts to a held-out 20 % of Device_B and compares adapted vs global scaler.
 - **Likely questions:** *Main failure mode?* → Sitting ↔ Standing (static postures, nearly identical inertial signatures — the classic UCI HAR confusion). *When does the method fail?* → non-affine distortions, strong noise (E5 noise curve), tiny device groups (fallback), class-mix differences between devices.

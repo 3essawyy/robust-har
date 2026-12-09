@@ -5,7 +5,7 @@
 - **Date:** 2026-11-04
 
 ## Steps
-1. `pyproject.toml` (hatchling, `src/nnp`), Python 3.12 via uv, extras `research` and `app`, dev group.
+1. `pyproject.toml` (hatchling, `src/robust_har`), Python 3.12 via uv, extras `research` and `app`, dev group.
 2. Tool config: ruff, mypy strict, pytest, import-linter layers.
 3. poe tasks: data, train, infer, score, experiments, requirements, app, package, lint, fmt, types, test, check.
 4. CI: checks job + Docker job.
@@ -15,7 +15,7 @@
 |---|---|
 | `pyproject.toml`, `uv.lock`, `.python-version`, `requirements.txt` | new |
 | `.github/workflows/ci.yml` | new |
-| `src/nnp/**/__init__.py`, `src/nnp/config.py` | new |
+| `src/robust_har/**/__init__.py`, `src/robust_har/config.py` | new |
 | `tests/test_architecture.py` | import contracts + requirements sync |
 
 ## Risks / open questions

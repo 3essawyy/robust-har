@@ -14,7 +14,7 @@
    ```
 2. Get the dataset into `data/` (gitignored):
    ```bash
-   uv run nnp-download --archive path/to/Student_Release_v2-....zip
+   uv run har-download --archive path/to/Student_Release_v2-....zip
    ```
    Download the zip by hand from the TA's link (2026-11-28 post; there is no stable direct URL). It extracts to `data/Student_Release_v2/Device_A|Device_B`. Use only this release (ADR-015).
    Then write the brief-format validation folder:
@@ -43,8 +43,8 @@ python infer.py /path/to/data
 
 ### Docker
 ```bash
-docker build -t nnp-har .
-docker run --rm -v /path/to/data:/data:ro -v "$PWD/out":/out nnp-har
+docker build -t robust-har .
+docker run --rm -v /path/to/data:/data:ro -v "$PWD/out":/out robust-har
 ```
 Outputs land in `./out/`.
 

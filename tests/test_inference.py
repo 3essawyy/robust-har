@@ -11,9 +11,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from nnp.config import REPO_ROOT
-from nnp.inference.predictor import infer_folder, resolve_data_dir
-from nnp.models import HARPipeline, save_bundle
+from robust_har.config import REPO_ROOT
+from robust_har.inference.predictor import infer_folder, resolve_data_dir
+from robust_har.models import HARPipeline, save_bundle
 from tests.conftest import Synthetic, write_sample_folder
 
 
