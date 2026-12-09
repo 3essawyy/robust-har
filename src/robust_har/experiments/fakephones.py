@@ -33,11 +33,13 @@ import numpy as np
 from robust_har.evaluation.shift import BlockPhone, apply_block, random_block_phones
 from robust_har.experiments.common import Data, FloatArray, IntArray, save_json
 from robust_har.experiments.stress import lodo
-from robust_har.models.final import FINAL_CONFIG
+from robust_har.models.final import FINAL_CONFIG, RELEASES
 from robust_har.models.pipeline import HARPipeline, PipelineConfig
 
 CANDIDATES: dict[str, PipelineConfig] = {
     "baseline": FINAL_CONFIG,
+    # every named release config (R5, fill, ...) is scored next to the shipped one
+    **{name: cfg for name, cfg in RELEASES.items() if cfg != FINAL_CONFIG},
     # add an enhancement here, e.g.  "C=30": dataclasses.replace(FINAL_CONFIG, model_params=...)
 }
 
