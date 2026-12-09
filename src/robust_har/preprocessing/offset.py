@@ -37,6 +37,13 @@ class OffsetConfig:
     min_flagged: int = 5
     max_mad_ratio: float = 0.25
     """Flagged residuals count as one shared offset if MAD <= ratio * |median|."""
+    fill_block: bool = False
+    """Correct the whole span from the first to the last carrier (ADR-019, EXP-010). Device
+    offsets are contiguous blocks, and features with a wide natural spread inside the block
+    are never flagged, so without the fill they keep the offset."""
+    fill_min_density: float = 0.5
+    """Fill only when the carriers already cover at least this share of their span (a block).
+    Scattered carriers (generic or drifting devices) stay as they are (EXP-010)."""
 
 
 class OffsetCorrector:
@@ -71,6 +78,12 @@ class OffsetCorrector:
         if mad > cfg.max_mad_ratio * abs(delta):
             return 0.0, none
         carriers = flagged & (np.abs(r - delta) <= 3.0 * max(mad, 0.05 * abs(delta)))
+        if cfg.fill_block and carriers.any():
+            idx = np.flatnonzero(carriers)
+            span = idx[-1] - idx[0] + 1
+            if idx.size >= cfg.fill_min_density * span:
+                carriers = np.zeros_like(carriers)
+                carriers[idx[0] : idx[-1] + 1] = True
         return delta, carriers
 
     def transform_one(self, x: FloatArray) -> FloatArray:

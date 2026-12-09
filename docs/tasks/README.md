@@ -35,3 +35,4 @@ Milestone: **M1 = submission** (report PDF, `code_<team>.zip`, model, Dockerfile
 | [T-027](closed/T-027-dataset-v2-switch.md) | Switch to dataset v2 (TA re-release); retire eval_data | data, experiments, models | T-026 | S005 | Done |
 | [T-028](closed/T-028-archp-layout.md) | Align repository layout with ARCHP (report → docs/reports, results, scripts → tools) | docs, deploy | T-027 | S005 | Done |
 | [T-029](closed/T-029-rename-robust-har.md) | Rename NNP → Robust HAR (package `robust_har`, CLI `har-*`) | all | T-022 | S007 | Done (R5 retrained, numbers identical) |
+| [T-030](closed/T-030-block-fill.md) | Contiguous block fill in the offset corrector (levers 2 + 4), named release configs | preprocessing, experiments | T-029 | S007 | Done (fill + gate 0.15 = R6 candidate) |
