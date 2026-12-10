@@ -3,7 +3,7 @@
 Read this first in every session. It is the operating manual for whoever (Claude or a human) continues the work. Mirrors the GATP repo's system, adapted to an ML project.
 
 ## Roles
-- Team of 4 (names/team number: see [docs/modules/README.md](docs/modules/README.md) — placeholders until filled). Claude plans, implements, experiments and tests.
+- Team 4, three members (names and module owners: [docs/modules/README.md](docs/modules/README.md)). Claude plans, implements, experiments and tests.
 - No PR review. Claude opens and squash-merges its own PRs.
 - Each module has a component owner (recorded in [docs/modules/README.md](docs/modules/README.md)). Owners prepare for the oral discussion through the task docs' **Explain it** sections.
 
