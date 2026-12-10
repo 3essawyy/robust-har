@@ -11,7 +11,7 @@ from sklearn.metrics import accuracy_score
 
 from src.models import (
     build_baseline_svm_pipeline,
-    build_final_ensemble_pipeline,
+    build_oob_adaptive_ensemble_pipeline,
     load_device_csv,
 )
 
@@ -46,8 +46,8 @@ def train_and_save(
     Xa, ya = load_device_csv(data_root / "Device_A" / "train_data.csv")
     Xb, yb = load_device_csv(data_root / "Device_B" / "train_data.csv")
 
-    builder_fn = build_baseline_svm_pipeline if baseline else build_final_ensemble_pipeline
-    label = "Baseline RBF-SVM(C=50)" if baseline else "Final Ensemble LGB+MLP+SVM(0.5/0.1/0.4)"
+    builder_fn = build_baseline_svm_pipeline if baseline else build_oob_adaptive_ensemble_pipeline
+    label = "Baseline RBF-SVM(C=50)" if baseline else "OOB-Adaptive Ensemble LGB+MLP+SVM"
 
     if not skip_lodo:
         acc_ab, acc_ba = evaluate_lodo(builder_fn, Xa, ya, Xb, yb)

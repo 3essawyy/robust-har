@@ -239,6 +239,87 @@ class WeightedSoftEnsemble(BaseEstimator, ClassifierMixin):
         return self.classes_[np.argmax(probs, axis=1)]
 
 
+class OOBAdaptiveEnsemble(BaseEstimator, ClassifierMixin):
+    """Single-sample OOB-adaptive soft-voting ensemble over 561-feature inputs."""
+
+    def __init__(
+        self,
+        estimators: list[tuple[str, Any, float, float]],
+        oob_thresh: int = 15,
+    ) -> None:
+        # Each tuple: (name, estimator, clean_weight, oob_weight)
+        self.estimators = estimators
+        self.oob_thresh = oob_thresh
+
+    def fit(self, X: np.ndarray, y: np.ndarray) -> OOBAdaptiveEnsemble:
+        self.preprocess_ = RobustHARPreprocessor()
+        Z = self.preprocess_.fit_transform(X)
+        self.classes_ = np.unique(y)
+        self.fitted_estimators_: list[tuple[str, Any, float, float]] = []
+        for name, est, w_clean, w_oob in self.estimators:
+            fitted = est.fit(Z, y)
+            self.fitted_estimators_.append((name, fitted, w_clean, w_oob))
+        return self
+
+    def predict_proba(self, X: np.ndarray) -> np.ndarray:
+        features_360, oob_mask = self.preprocess_._extract_and_mask(X)
+        Z = self.preprocess_.scaler_.transform(features_360)
+        if np.any(oob_mask):
+            Z[oob_mask] = 0.0
+        oob_counts = oob_mask.sum(axis=1)
+        is_oob = (oob_counts >= self.oob_thresh)[:, None]
+
+        clean_total = sum(wc for _, _, wc, _ in self.fitted_estimators_)
+        oob_total = sum(wo for _, _, _, wo in self.fitted_estimators_)
+
+        prob_sum = None
+        for _, est, wc, wo in self.fitted_estimators_:
+            w = np.where(is_oob, wo / oob_total, wc / clean_total)
+            p = est.predict_proba(Z) * w
+            prob_sum = p if prob_sum is None else (prob_sum + p)
+        return prob_sum
+
+    def predict(self, X: np.ndarray) -> np.ndarray:
+        probs = self.predict_proba(X)
+        return self.classes_[np.argmax(probs, axis=1)]
+
+
+def build_oob_adaptive_ensemble_pipeline(oob_thresh: int = 15) -> OOBAdaptiveEnsemble:
+    """Create the OOB-adaptive LGB+MLP+SVM ensemble (shifts to MLP when oob_count >= 15)."""
+    from lightgbm import LGBMClassifier
+
+    return OOBAdaptiveEnsemble(
+        estimators=[
+            (
+                "lgb",
+                LGBMClassifier(
+                    n_estimators=400,
+                    learning_rate=0.05,
+                    num_leaves=23,
+                    colsample_bytree=0.5,
+                    subsample=0.8,
+                    subsample_freq=1,
+                    min_child_samples=20,
+                    reg_lambda=1.0,
+                    random_state=42,
+                    n_jobs=1,
+                    verbose=-1,
+                ),
+                0.50,
+                0.45,
+            ),
+            ("mlp", NumpyResidualMLP(mask_prob=0.30, random_state=42), 0.10, 0.55),
+            (
+                "svm",
+                SVC(C=100.0, kernel="rbf", gamma=0.001, probability=True, random_state=42),
+                0.40,
+                0.00,
+            ),
+        ],
+        oob_thresh=oob_thresh,
+    )
+
+
 def load_device_csv(csv_path: Path) -> tuple[np.ndarray, np.ndarray]:
     """Load a Device_A/Device_B train_data.csv without requiring pandas."""
     with csv_path.open("r", newline="", encoding="utf-8") as f:
