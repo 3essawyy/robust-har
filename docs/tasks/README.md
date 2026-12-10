@@ -17,8 +17,8 @@ Milestone: **M1 = submission** (report PDF, `code_<team>.zip`, model, Dockerfile
 | [T-009](closed/T-009-inference.md) | `infer.py`: ordering, formats, amortized timing, fast SVM path | inference, models | T-007 | W+0 | Done |
 | [T-010](closed/T-010-docker.md) | Dockerfile + CI build-and-run | deploy | T-009 | W+0 | Done |
 | [T-011](open/T-011-hf-space.md) | Bonus: Gradio app + HF Space bundle | deploy | T-009 | W+0 | Done (deploy by team: Todo) |
-| [T-012](open/T-012-report.md) | LaTeX report wired to generated results | report | T-008 | W+0 | Draft compiled — team info + template pending |
-| [T-013](open/T-013-submission-pack.md) | Submission zip, README, final checks, tag | deploy, docs | T-010, T-012 | before deadline | Todo (script + TC-013 verified; needs team number) |
+| [T-012](open/T-012-report.md) | LaTeX report wired to generated results | report | T-008 | W+0 | Draft compiled; team block filled (S007); workload table, course template and T-025 text pending |
+| [T-013](open/T-013-submission-pack.md) | Submission zip, README, final checks, tag | deploy, docs | T-010, T-012 | before deadline | Todo (script + TC-013 verified; team 4: `HAR_TEAM=4`; notebook in the zip) |
 | [T-014](open/T-014-literature-verification.md) | Literature survey: verify every citation, extend related work | report | T-012 | before deadline | Todo (team) |
 | [T-015](closed/T-015-small-test-fallback.md) | Small test sets: LR fallback + lower split/stats minimums (E7) | models, preprocessing, experiments | T-009 | W+0 | Done |
 | [T-016](open/T-016-python-compatibility.md) | Python-version compatibility of the non-Docker path | deploy, inference | T-013 | next session | Todo |

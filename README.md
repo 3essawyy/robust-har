@@ -1,6 +1,6 @@
 # Robust Human Activity Recognition under device shift
 
-Course project for **Pattern Recognition and Neural Networks** (Cairo University, Computer Engineering). Team `TEAM_NN` — TODO(team): names.
+Course project for **Pattern Recognition and Neural Networks** (Cairo University, Computer Engineering). **Team 4**: Yousef Mohamed Elessawy Elnaqieb, Ahmed Sameh Salah Moselhi, Mohamed Ashraf Mohamed Karamallah.
 
 Classifies smartphone inertial telemetry (561 features per record) into six activities — 0 Walking, 1 Upstairs, 2 Downstairs, 3 Sitting, 4 Standing, 5 Laying — on phones **not seen during training**.
 

@@ -1,7 +1,7 @@
 # Session S006 — 2026-12-07/08 — Dataset-v2 baseline: offset reference, fake phones (T-022)
 
 - **Tasks touched:** T-022 (Done)
-- **Branches / PRs:** `feat/T-022-v2-baseline` (local; not pushed at session end)
+- **Branches / PRs:** `feat/T-022-v2-baseline` → PR #11, squash-merged as `ebd87d3` after the session
 
 ## Done
 - Grill-me alignment with the user (decisions below). The grill ledger and blueprint are in `.claude/grill/` and `.claude/plans/` (git-excluded).
