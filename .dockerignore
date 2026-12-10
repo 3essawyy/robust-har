@@ -1,0 +1,13 @@
+.git
+.gitignore
+Device_A
+Device_B
+inspect_dataset
+tests
+*.pdf
+*.zip
+__pycache__
+*.pyc
+results.txt
+time.txt
+plan.txt
