@@ -1,0 +1,214 @@
+## 1. Locked Data Anatomy & Architectural Foundations
+
+All empirical inspections across `Device_A` (`3,604` rows) and `Device_B` (`3,605` rows) are complete. The combined `7,209` rows represent 70% of the pre-shuffled 561-feature UCI HAR dataset (header `'0'`–`'560'` plus `target`, with zero NaNs, Infs, or duplicates and identical subject distributions across both devices).
+
+| Column Indices | Count | Observed Behavior (`Device_A` vs. `Device_B`) | Locked Pipeline Action |
+| --- | --- | --- | --- |
+| **`0–14`** | 15 | Clean `[-1, 1]` on both devices (Adversarial AUC = `0.500`) | **Keep + Single-Sample OOB Guard** |
+| **`15–64`** | 50 | Exact **`+12.5` constant offset** in A, clean in B; holds 7 of the top 10 `Sitting (3)` vs. `Standing (4)` features | **Keep + Single-Sample Row-Centering** (`b - mean(b)`) + OOB/Std Guard |
+| **`65–135`** | 71 | `+12.5` offset in A + zero-mean noise with $\sigma \approx y$ on both devices | **Drop permanently** (spurious label-leaking shortcut) |
+| **`136–265`** | 130 | Zero-mean noise with $\sigma \approx y$ on both devices (`RF` hits `75.7%` on noise alone) | **Drop permanently** (spurious label-leaking shortcut) |
+| **`266–560`** | 295 | Clean `[-1, 1]` on both devices (Adversarial AUC = `0.500`) | **Keep + Single-Sample OOB Guard** |
+
+**Core design rules locked by EDA:**
+
+* **Strictly single-sample inference:** Every preprocessing step and prediction operates independently on one `(1, 561)` vector with zero reliance on test-set batch statistics, ensuring compliance with per-sample timing rules and robustness to mixed-device test sets.
+
+
+* **Reject the $\sigma = y$ shortcut:** Columns `65–265` are dropped unconditionally so nonlinear models cannot memorize synthetic class-dependent noise variances that will fail under unseen test conditions.
+
+
+* **Defend against unseen Device-C shifts:** Because valid UCI HAR features lie strictly in `[-1, 1]`, any out-of-bounds value in a hidden test sample is flagged and neutralized in standardized space (`0.0`), recovering `96.39%` under an unseen `+12.5` 100-column attack that crashes an unguarded SVM to `14.09%`.
+* **Skip unnecessary DG machinery:** Because Adversarial Validation on the 360 kept features is `0.500` (and 2-device LODO provides only one training domain per fold), complex domain-alignment losses (CORAL, DANN, MixStyle) are excluded in favor of well-regularized, fast, diverse models.
+
+---
+
+## 2. Four-Phase Execution Plan
+
+### Phase 1: Repository, Walking Skeleton & Docker Harness (Week 1)
+
+Build the complete end-to-end submission pipeline immediately so formatting, path, or Docker issues are eliminated upfront.
+
+1. **Team & Repo Setup:** Register the 3–4 member team on the course spreadsheet and initialize the Git repository (`git init` + `.gitignore` excluding raw `.csv` datasets and temporary artifacts). Split dependencies into `requirements.txt` (minimal CPU inference libraries pinned to exact local versions: `numpy==2.2.6`, `scipy==1.16.3`, `scikit-learn==1.7.2`, and `lightgbm==4.7.0` if used—no `torch`) and `requirements-dev.txt` (local training/plotting: `torch`, `pandas`, `matplotlib`).
+
+
+2. **Minimal End-to-End Baseline (`src/train.py` + `infer.py`):**
+* Wire up the locked 360-feature preprocessor (`RobustHARPreprocessor`) + baseline `RBF-SVM(C=50)` (already verified at `97.32%` LODO), always importing via `src.*` and running as modules (`python -m src.train`, `python -m src.evaluate`) so `artifacts/model.pkl` stores `src.preprocess.*` / `src.models.*` paths cleanly and unpickles reliably from `infer.py`.
+
+
+* Implement `infer.py` inserting `sys.path.insert(0, str(Path(__file__).resolve().parent))` at the top, accepting the `\data` directory path as a CLI argument, filtering `*.csv` files with `p.stem.isdigit()` and sorting strictly by integer stem (`int(p.stem)`), loading `artifacts/model.pkl` via `Path(__file__).resolve().parent / "artifacts" / "model.pkl"`, reading CSVs via Python's built-in `csv` module *outside* the timer (reading all non-empty rows: if `len(rows) == 1`, parse `rows[0]` as 561 floats; if `len(rows) >= 2`, detect header if any cell fails `float()` or `rows[0][:5] == ['0', '1', '2', '3', '4']`, drop `'target'`/`'Unnamed: 0'` by name, and parse `rows[1]`), running one dummy warmup inference before the loop, timing only preprocessing + `predict` with `time.perf_counter()`, and writing `results.txt` and `time.txt` to the current working directory (`Path.cwd()`).
+
+
+
+
+3. **Container & Mock Grading Suite:**
+* Write a lightweight CPU `Dockerfile` (`python:3.13-slim`, matching local Python 3.13.5 to avoid pickle/Cython mismatches; install `libgomp1` via `apt-get` if LightGBM is included), copy source + `artifacts/model.pkl`, and confirm offline execution with zero runtime downloads.
+
+
+* Build `tests/mock_grade.py` to export 500 single-row CSVs (`1.csv`–`500.csv`, matching the `'0'`–`'560'` header layout), run `infer.py` inside the Docker container, and assert exact line counts (`500`), strict regex compliance (`^[0-5]$` for `results.txt`, `^\d+\.\d{3}$` for `time.txt`), exact accuracy parity, and per-sample CPU latency.
+
+
+
+
+
+---
+
+### Phase 2: Production Preprocessing & Unseen-Shift Stress Harness (Week 1–2)
+
+Implement `src/preprocess.py` as a single Scikit-Learn `BaseEstimator` / `TransformerMixin` so training, cross-validation, and `infer.py` execute identical logic.
+
+1. **Exact Single-Sample Transformation (`transform(X)`):**
+* **Slice:** Extract `X_clean = X[:, clean_310]` (`0–14`, `266–560`) and `X_blk = X[:, 15:65]`. Discard `65–265`.
+* **Sanitize:** Replace any `NaN`/`Inf` entries and record their mask.
+* **Offset-Invariant Recovery (`15–64`):** Compute `blk_centered = X_blk - mean(X_blk, axis=1, keepdims=True)`.
+* **Dual Single-Sample OOB Mask:**
+* Flag any entry in `X_clean` where `|x| > 1.05` (or non-finite).
+* Flag any entry in `blk_centered` where `|x_c| > 2.05`, or flag the entire `15–64` block for that sample if `std(X_blk) > 1.05` (defends against unseen heavy noise inside `15–64`, which row-centering alone cannot fix).
+
+
+* **Scale & Neutralize:** Concatenate `[X_clean, blk_centered]` (`360` features), apply the training-fitted `StandardScaler`, and set all flagged OOB positions to `0.0` in standardized space (equivalent to mean imputation).
+
+
+2. **Three-Gate Evaluation Suite (`src/evaluate.py`):**
+Every modeling experiment is scored automatically against all four benchmarks before being accepted:
+* **Gate A — 2-Fold LODO CV:** Train A $\to$ Eval B and Train B $\to$ Eval A (mean accuracy + macro-F1).
+* **Gate B — Stratified 5-Fold Pooled CV:** All `7,209` rows combined (guards against overfitting to 2 noisy LODO folds and verifies full-data scaling).
+* **Gate C — Simulated Hidden Device-C Stress Suite:** Evaluate every trained model under five synthetic unseen attacks on held-out folds:
+1. `+12.5` constant offset on unseen clean block `300–399`.
+2. `-8.0` constant offset on unseen clean block `400–520`.
+3. $\sigma = 3.0$ Gaussian noise injected into `15–64` (validates the block-std guard).
+4. Combined `+12.5` offset on `300–379` + $\sigma = 2.5$ noise on `450–529`.
+5. Sensitivity-scaling shift (both `1.5×` and `0.7×` multiplicative gain on unseen clean block `300–399`—`1.5×` tests OOB guard activation on larger values while `0.7×` stays mostly inside `[-1, 1]` to test true classifier margin robustness).
+
+
+* **Gate D — Docker Single-Sample Latency:** Measure mean and p95 runtime per sample (target `< 5 ms/sample` on CPU, keeping 3,000 test files well under 15 seconds total).
+
+
+
+
+
+---
+
+### Phase 3: Lean Model Ladder, Error Analysis & Ensembling (Week 2–3)
+
+Focus strictly on four complementary model families (all tiny compared to the 2B parameter ceiling), prioritizing gains on the dominant **`Sitting (3)` vs. `Standing (4)**` error mode (74% of current errors) without losing Device-C stress resilience.
+
+1. **Model 1 — RBF-SVM (Primary Anchor):**
+* Tune `C` $\in \{5, 10, 25, 50, 100\}$ and `gamma` $\in \{\text{scale}, 0.001, 0.002, 0.003, 0.005\}$.
+* Compare `SVC(probability=True)` vs. `CalibratedClassifierCV` for clean probability outputs, and check inference speed (support vector count drives batch-size-1 latency).
+
+
+2. **Model 2 — Regularized L2 Logistic Regression (Fast Linear Baseline):**
+* Tune `C` $\in \{0.5, 1, 2, 5, 10\}$; acts as both an ultra-fast (`< 0.1 ms/sample`) baseline and a low-variance linear anchor in an ensemble.
+
+
+3. **Model 3 — LightGBM (Tree Diversity):**
+* Tune regularized shallow trees (`num_leaves` 15–31, `colsample_bytree` 0.25–0.5, `min_child_samples`, `reg_lambda`). Low feature subsampling forces trees to spread weight across many sensors so masking an attacked block causes minimal accuracy drop.
+
+
+4. **Model 4 — LayerNorm Residual MLP + Block-Masking Augmentation:**
+* Train a compact PyTorch Residual MLP (`360 → 256 → 128 → 6`) using `LayerNorm` (sample-independent), `SiLU`, Dropout (`0.25–0.35`), Weight Decay, Cosine Annealing, and Label Smoothing.
+* **Targeted Training-Time Augmentation (Ablation):** During training only, randomly zero a contiguous slice of `0–60` features in z-space on 30% of mini-batches so the network explicitly learns to classify accurately even when the OOB guard zeroes out an attacked sensor block.
+* **Zero-Bloat Inference:** Export the trained MLP weights to a lightweight `.npz` / NumPy forward pass inside `artifacts/` so Docker does not need a 2 GB PyTorch runtime and batch-size-1 inference runs in `< 0.5 ms/sample`.
+
+
+5. **Targeted Error Analysis (`Sitting` vs. `Standing`) & Feature Ablation:**
+* Inspect per-model confusion matrices on `3` vs. `4`.
+* Run a tight, gated ablation on lightweight single-sample invariant features derived from the top posture discriminators (`41, 50, 53` in `15–64` and `559, 451, 560` in `clean_310`, e.g., pairwise differences inside `15–64` which are mathematically offset-invariant) and keep only if they lift **both** Gate A (LODO) and Gate B (5-fold CV).
+
+
+6. **Final Ensemble Selection & 100% Retrain:**
+* Combine the top 2–3 structurally diverse models (expected: **RBF-SVM + LayerNorm MLP + LightGBM/LogReg**) via OOF-tuned weighted soft probability voting.
+* Promote the ensemble over the best single model **only** if it improves Gate A, Gate B, and Gate C while satisfying Gate D (`< 5 ms/sample`).
+* Lock all preprocessing and model hyperparameters and retrain the final exported artifact on **100% of `Device_A + Device_B` (`7,209` rows)**.
+
+
+
+---
+
+### Phase 4: Final Verification, Report, Bonus & Oral Defense (Week 4)
+
+1. **Final Docker Clean-Room Verification:**
+* Build `code_[team number].zip` containing clean source code, `infer.py`, `artifacts/model.pkl` (plus lightweight NumPy weights if MLP is included), `requirements.txt`, `Dockerfile`, and `readme.md`.
+
+
+* Unzip into a brand-new folder, run `docker build` and `docker run` against a 1,000-file mock `\data` suite (including clean and Device-C-attacked samples), and verify zero errors, exact output schemas, and fast latency.
+
+
+
+
+2. **Formal Overleaf PDF Report (Part of 30% Grade):**
+Structure around the required template sections using your real empirical evidence:
+* **Abstract & Introduction:** Frame multi-device HAR sensor heterogeneity, calibration offsets, and non-stationary noise variance, backed by a concise literature survey from EKB / Google Scholar / IEEE Xplore.
+* **System Overview:** Full end-to-end architecture diagram covering the 561-feature corruption taxonomy, `RobustHARPreprocessor`, OOB guardrails, and final model/ensemble.
+* **Experimental Setup:** 2-Fold LODO + 5-Fold Pooled CV + Device-C Stress Suite, exact hyperparameters, and CPU single-sample benchmarking methodology.
+* **Results & Error Analysis:** Complete ablation progression table (Raw 561 `16.6%` $\to$ Clean-310 `96.42%` $\to$ Row-Centered-360 `97.32%` $\to$ Final Ensemble), proof of the `65–265` $\sigma = y$ shortcut trap (`75.7%` RF accuracy on noise alone), Device-C attack survival (`14.09%` $\to$ `96.39%+`), confusion matrices highlighting `Sitting` vs. `Standing`, and per-sample runtime breakdown.
+* **Conclusion & Workload Distribution:** Strengths, limitations (e.g., vulnerability to subtle *in-bounds* nonlinear distortions), future directions, and transparent per-member task breakdown.
+
+
+
+
+3. **Optional Bonus Deployment:**
+* Deploy a lightweight Gradio/Streamlit app on **Hugging Face Spaces** loading the exact same `artifacts/model.pkl` to classify uploaded CSV records and display predicted class probabilities and runtime; add the live URL to both `readme.md` and the PDF report.
+
+
+
+
+4. **Oral Discussion Walkthrough:**
+* Hold a full-team rehearsal ensuring every member can explain the 4-block dataset anatomy, why `65–265` was rejected, how row-centering and OOB masking work on a single sample, why LODO + Stress Testing was used, and how `infer.py` enforces numerical ordering and pure inference timing.
+
+
+
+
+
+---
+
+## 3. Target Repository Layout & `infer.py` Contract
+
+```text
+code_[team_number]/
+├── artifacts/
+│   └── model.pkl              # Fitted RobustHARPreprocessor + final classifier/ensemble
+├── src/
+│   ├── __init__.py
+│   ├── preprocess.py          # Single-sample 360-feature slice, row-center, OOB guard
+│   ├── models.py              # Model definitions + pure-NumPy MLP inference wrapper
+│   ├── train.py               # Full training script (100% Device_A + Device_B)
+│   └── evaluate.py            # LODO, 5-Fold Pooled CV, Device-C Stress Suite, plots
+├── tests/
+│   └── mock_grade.py          # Generates 1.csv..500.csv & validates results.txt/time.txt
+├── infer.py                   # Entry point: python infer.py /path/to/data
+├── requirements.txt           # Pinned minimal CPU inference libraries (no PyTorch)
+├── requirements-dev.txt       # Local training & plotting dependencies (torch, pandas, matplotlib)
+├── Dockerfile                 # Reproducible offline CPU environment
+└── readme.md                  # Setup, Docker run commands, architecture & bonus URL
+
+```
+
+**Strict `infer.py` compliance checklist:**
+
+* Inserts `sys.path.insert(0, str(Path(__file__).resolve().parent))` at the top so `src.*` unpickles cleanly regardless of caller working directory.
+* Accepts the test directory path via CLI (`python infer.py /path/to/data`).
+* Filters `*.csv` with `p.stem.isdigit()` and sorts CSV files numerically (`key=lambda p: int(p.stem)`), never lexicographically.
+* Loads `artifacts/model.pkl` via `Path(__file__).resolve().parent / "artifacts" / "model.pkl"` once before the loop and runs a dummy warmup call.
+* Parses each `i.csv` into a `(1, 561)` NumPy float array *before* calling `time.perf_counter()` (reads all non-empty rows: `len(rows) == 1` parses directly as 561 floats; `len(rows) >= 2` detects header via non-float cell or `rows[0][:5] == ['0', '1', '2', '3', '4']`, drops `'target'`/`'Unnamed: 0'` by name, and parses `rows[1]`).
+* Stops the timer immediately after obtaining the integer prediction `0`–`5`.
+* Writes `results.txt` (exact $N$ lines, one integer `0`–`5` per line, no headers/indices) and `time.txt` (exact $N$ lines, `f"{dt:.3f}"`, no labels/units) automatically in the current working directory (`Path.cwd()`).
+
+
+
+---
+
+*(For a 3-member team, merge Member 1 and Member 4's engineering infrastructure while keeping Member 2 on Preprocessing + SVM/LogReg/LightGBM and Member 3 on MLP + Ensembling + Error Analysis.)*
+
+**Final Pre-Flight Checklist:**
+
+* [ ] Team registered on the course spreadsheet and all members scheduled for the mandatory oral discussion.
+* [ ] Final model retrained on 100% of `Device_A + Device_B` and saved at `artifacts/model.pkl`.
+* [ ] `code_[team number].zip` built, unzipped cleanly, and verified inside Docker via `tests/mock_grade.py` (`results.txt` and `time.txt` format + latency checks passed).
+* [ ] Formal Overleaf PDF report compiled with all 7 required sections and Workload Distribution.
+* [ ] Optional Hugging Face Spaces live link verified and added to `readme.md` and the PDF report.
+* [ ] Electronic submission uploaded to the designated course Drive link before the deadline.
+
+
+
