@@ -24,6 +24,7 @@ INCLUDE_FILES = [
     "uv.lock",
     ".python-version",
     "models/model.pkl",
+    "notebooks/robust_har_pipeline.ipynb",  # deliverable; the detailed one stays in the repo
 ]
 INCLUDE_DIRS = ["src", "tests", "tools", "app", "docs"]  # docs/ includes reports/ and results/
 EXCLUDE_PARTS = {"__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache"}

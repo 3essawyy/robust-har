@@ -55,3 +55,6 @@ On validation: k = 2, silhouette 0.994, split exactly at file 1546 (ARI = 1 vs t
 
 ## Known limitations
 Assumes similar class mixes across devices; a device whose offset is tiny relative to probe spread is merged with another (then its offset is small anyway).
+
+## Contiguous block fill (R6, ADR-019)
+`OffsetConfig(fill_block=True)` extends a record's carriers to the span between the first and the last one, when they already cover at least `fill_min_density = 0.5` of it. Features with a wide natural spread inside a shifted block never leave the envelope, so without the fill they keep the offset (EXP-010). Scattered carriers (generic or drifting devices) are left alone. Tests: `tests/test_offset.py::test_block_fill_*`.

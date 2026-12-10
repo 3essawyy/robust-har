@@ -2,14 +2,15 @@
 
 Every version of `models/model.pkl` that reached `main`, newest first. Numbers come from the linked experiment records. Each version's code and config can be checked out at its commit.
 
-> **Naming.** Releases are **R1-R5**. Do not confuse them with the two "v1/v2"s used elsewhere:
+> **Naming.** Releases are **R1-R6**. Since S007 each release is also a named config in `src/robust_har/models/final.py` (`RELEASES`) and a git tag (`r5`, `r6`). Do not confuse them with the two "v1/v2"s used elsewhere:
 > - **dataset v1 / v2**: first release (Device_B + `eval_data`) vs `Student_Release_v2` (Device_A + Device_B), [ADR-015](decisions/ADR-015-dataset-v2-and-validation.md);
 > - **model v1 / v2** in [EXP-008](experiments/EXP-008-audit-and-stress.md): batch adaptation (= R2) vs per-sample offset correction (= R3).
 
 ## Summary
 | Release | Date | Commit | Data | What changed | Headline accuracy |
 |---|---|---|---|---|---|
-| **R5** (current) | 2026-12-08 | `ebd87d3` (PR #11) | dataset v2, A + B | Offset-correction reference = Device_B (was A by alphabetical accident) | LODO 97.67 / 97.70 %; fake phones, big offsets: 95.5 % |
+| **R6** (current) | 2026-12-10 | tag `r6` (T-031) | dataset v2, A + B | Contiguous block fill (density ≥ 0.5) + gate 0.15 | LODO 97.72 / 97.70 %; fake phones: small offsets 92.3 %, walking-only big 92.2 % |
+| R5 | 2026-12-08 | `ebd87d3` (PR #11); tag `r5` = `9d4a37c` (same model, renamed package) | dataset v2, A + B | Offset-correction reference = Device_B (was A by alphabetical accident) | LODO 97.67 / 97.70 %; fake phones, big offsets: 95.5 % |
 | R4 | 2026-11-28 | `6e21bbf` (PR #8) | dataset v2, A + B | Same config as R3, retrained on the TA re-release | LODO 97.67 / 97.70 % |
 | R3 | 2026-11-16 | `93ca39d` (PR #4) | dataset v1, Device_B | Per-sample offset correction + gate 0.1; SVM fallback | validation 97.38 %; skewed folders 93-100 % |
 | R2 | 2026-11-05 | `c753f30` (PR #3), tag `v1-webchat-baseline` | dataset v1, Device_B | Small-test fallback (logistic regression), smaller cluster/stats minimums | validation 97.31 %; small folders 85-95 % |
@@ -19,7 +20,19 @@ Unchanged in every release: z-score scaling, clip ±3, ANOVA-F selection (F ≥ 
 
 ---
 
-## R5: clean offset reference (current)
+## R6: contiguous block fill + gate 0.15 (current)
+- **Session / task:** S007, [T-030](tasks/closed/T-030-block-fill.md), [T-031](tasks/closed/T-031-release-r6.md). **Decision:** [ADR-019](decisions/ADR-019-block-fill-and-gate.md). **Evidence:** [EXP-010](experiments/EXP-010-levers-and-block-fill.md)
+- **Config change vs R5:** `offset=OffsetConfig(fill_block=True)` (density ≥ 0.5), `gate=0.15`. Named `FILL_G15_CONFIG`.
+- **Why:** features with a wide natural spread inside a shifted block were never corrected, which hurt small offsets most (fixed by the fill). On one-activity folders the leftover shift opened the gate and the folder collapsed (fixed by gate 0.15; the fill removes its side effect on small offsets).
+- **Results:**
+  - LODO 97.72 / 97.70 % (R5 97.67 / 97.70).
+  - Fake phones, small offsets: natural 88.9 → 92.3 %, static 83.7 → 89.6 %, walking 84.6 → 91.0 %. Big offsets: walking-only 84.7 → 92.2 %, natural 95.5 → 95.8 %. Controls unchanged.
+  - Stress suite: block +5 on 0-100 77.4 → 97.6 %; worst cell −0.4 pp (generic affine 2 sd).
+  - Speed unchanged (1.10-1.16 vs 1.07-1.13 ms/sample, same laptop).
+- **Rejected in the same push:** Sit/Stand second stage, class-conditional correction, augmentation (EXP-010).
+- **Fallback:** `FINAL_CONFIG = R5_CONFIG` + `uv run poe train`, or check out tag `r5`.
+
+## R5: clean offset reference
 - **Session / task:** [S006](sessions/2026-12-08-S006-v2-baseline-fakephones.md), [T-022](tasks/closed/T-022-retune-lodo-speed.md). **Decision:** [ADR-017](decisions/ADR-017-offset-reference-and-fakephones.md). **Evidence:** [EXP-009](experiments/EXP-009-v2-baseline-fakephones.md)
 - **Config change vs R4:** `offset_reference="Device_B"`.
 - **Why:** the corrector compares each record with a reference device. R4 used Device_A, which carries +12.5 on features 15-135. A new device with a second shifted block then showed two offset levels, and the correction was rejected.

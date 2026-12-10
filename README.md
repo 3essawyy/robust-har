@@ -66,6 +66,8 @@ uv run poe experiments
 ```
 Rewrites `docs/reports/results/*.json`, `docs/reports/figures/*` and `docs/reports/generated/*.tex`. The report pulls every number from there ([SG-003](docs/SystemGuides/SG-003-reproduce-experiments.md)).
 
+**Notebook walkthrough:** [`notebooks/robust_har_pipeline.ipynb`](notebooks/robust_har_pipeline.ipynb) runs the whole pipeline end to end (data → shift → offset correction → selection → SVM → validation → leave-one-device-out → `infer.py` contract), about 1 minute. Needs `pip install matplotlib jupyter` on top of `requirements.txt`.
+
 ## Development
 `uv run poe check` runs lint, strict types and tests, like CI. See [SG-002](docs/SystemGuides/SG-002-developer-workflow.md) and [CLAUDE.md](CLAUDE.md).
 
@@ -73,7 +75,8 @@ Rewrites `docs/reports/results/*.json`, `docs/reports/figures/*` and `docs/repor
 ```
 infer.py               submission entry point
 models/model.pkl       trained pipeline (loaded automatically)
-src/robust_har/               data · preprocessing · features · models · evaluation · inference · experiments
+src/robust_har/        data · preprocessing · features · models · evaluation · inference · experiments
+notebooks/             end-to-end pipeline notebook (deliverable) + detailed team walkthrough
 tests/                 pytest suite (synthetic data; dataset tests skip without data/)
 app/                   Gradio app for the Hugging Face Space (bonus)
 tools/                 submission zip + Space builder
