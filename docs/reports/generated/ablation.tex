@@ -8,15 +8,15 @@
 \toprule
 Variant & Val. dev.\,0 & Val. dev.\,1 & Val. overall & Sim.-shift CV \\
 \midrule
-Shipped pipeline & 97.4 & 98.2 & 97.8 & 75.6 \\
+Shipped pipeline & 97.4 & 98.3 & 97.9 & 76.0 \\
 No per-device adaptation (global scaler) & -- & -- & 97.7 & 14.1 \\
-No feature selection (all 561) & 98.6 & 99.2 & 98.9 & 86.9 \\
+No feature selection (all 561) & 98.6 & 99.2 & 98.9 & 85.3 \\
 No adaptation and no selection & -- & -- & 98.9 & 18.8 \\
-No outlier clipping & 96.7 & 97.5 & 97.1 & 75.0 \\
-Robust scaling (median/IQR) & 98.2 & 98.1 & 98.1 & 73.1 \\
-Mutual-information top-330 & 97.5 & 98.2 & 97.9 & 84.7 \\
-+ PCA (95\% variance) & 96.7 & 98.2 & 97.4 & 72.0 \\
-+ LDA projection (5-D) & 96.7 & 96.5 & 96.6 & 54.7 \\
+No outlier clipping & 96.5 & 97.6 & 97.1 & 73.9 \\
+Robust scaling (median/IQR) & 98.2 & 98.1 & 98.1 & 71.3 \\
+Mutual-information top-330 & 97.2 & 98.3 & 97.8 & 80.5 \\
++ PCA (95\% variance) & 97.1 & 98.1 & 97.6 & 74.1 \\
++ LDA projection (5-D) & 97.0 & 96.7 & 96.8 & 49.8 \\
 \bottomrule
 \end{tabular}
 \end{table*}

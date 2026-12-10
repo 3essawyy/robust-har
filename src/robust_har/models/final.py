@@ -47,5 +47,5 @@ RELEASES: dict[str, PipelineConfig] = {
     "fill-g15": FILL_G15_CONFIG,
 }
 
-FINAL_CONFIG = R5_CONFIG
+FINAL_CONFIG = FILL_G15_CONFIG
 """The shipped configuration (models/model.pkl is trained from it)."""

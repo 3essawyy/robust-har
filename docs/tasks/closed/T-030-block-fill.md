@@ -23,7 +23,10 @@ On every failing walking-only phone the block lay in the high-index features (~2
 |---|---|---|---|
 | R5 | 97.68 | 95.5 / 84.7 | 88.9 / 83.7 / 84.6 |
 | fill | 97.71 | 95.8 / 86.4 | 92.3 / 89.6 / 91.0 |
+| R5 + gate 0.15 (no fill) | 97.68 | 95.5 / 92.0 | 88.9 / 83.7 / 83.9 |
 | fill + gate 0.15 | 97.71 | 95.8 / 92.2 | 92.3 / 89.6 / 91.0 |
+
+Attribution: the gate fixes big-offset walking folders; the fill fixes small offsets and the gate's side effect on small-offset walking folders (EXP-010).
 
 Stress suite (EXP-008 scenarios): block +5 on 0-100 77.4 → 97.6; drift 1 sd 86.1 → 90.7; worst cell −0.4 pp (generic affine, 2 sd). Rejected levers (Sit/Stand stage 2, class-conditional corrector, augmentation): EXP-010. Prototype scripts: `docs/experiments/prototypes/`.
 

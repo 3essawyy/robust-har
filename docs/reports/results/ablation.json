@@ -2,13 +2,13 @@
   "variants": [
     {
       "variant": "Shipped pipeline",
-      "validation": 0.9778393351800554,
+      "validation": 0.9785318559556787,
       "validation_per_device": [
         0.9736842105263158,
-        0.981994459833795
+        0.9833795013850416
       ],
       "n_devices": 2,
-      "shifted_cv": 0.7562879444926279
+      "shifted_cv": 0.7597571552471811
     },
     {
       "variant": "No per-device adaptation (global scaler)",
@@ -27,7 +27,7 @@
         0.9916897506925207
       ],
       "n_devices": 2,
-      "shifted_cv": 0.8690372940156113
+      "shifted_cv": 0.852558542931483
     },
     {
       "variant": "No adaptation and no selection",
@@ -42,11 +42,11 @@
       "variant": "No outlier clipping",
       "validation": 0.9709141274238227,
       "validation_per_device": [
-        0.9667590027700831,
-        0.9750692520775623
+        0.9653739612188366,
+        0.9764542936288089
       ],
       "n_devices": 2,
-      "shifted_cv": 0.7495229835212489
+      "shifted_cv": 0.7394622723330442
     },
     {
       "variant": "Robust scaling (median/IQR)",
@@ -56,37 +56,37 @@
         0.9806094182825484
       ],
       "n_devices": 2,
-      "shifted_cv": 0.7314830875975715
+      "shifted_cv": 0.7127493495229835
     },
     {
       "variant": "Mutual-information top-330",
-      "validation": 0.9785318559556787,
+      "validation": 0.9778393351800554,
       "validation_per_device": [
-        0.9750692520775623,
-        0.981994459833795
+        0.9722991689750693,
+        0.9833795013850416
       ],
       "n_devices": 2,
-      "shifted_cv": 0.8471812662619254
+      "shifted_cv": 0.80520381613183
     },
     {
       "variant": "+ PCA (95\\% variance)",
-      "validation": 0.974376731301939,
+      "validation": 0.9757617728531855,
       "validation_per_device": [
-        0.9667590027700831,
-        0.981994459833795
+        0.9709141274238227,
+        0.9806094182825484
       ],
       "n_devices": 2,
-      "shifted_cv": 0.7203816131830008
+      "shifted_cv": 0.7408499566348656
     },
     {
       "variant": "+ LDA projection (5-D)",
-      "validation": 0.9660664819944599,
+      "validation": 0.9681440443213296,
       "validation_per_device": [
-        0.9667590027700831,
-        0.9653739612188366
+        0.9695290858725761,
+        0.9667590027700831
       ],
       "n_devices": 2,
-      "shifted_cv": 0.5467476149176063
+      "shifted_cv": 0.49817866435385944
     }
   ]
 }
