@@ -27,6 +27,7 @@ def export_mock_dataset(
     out_dir: Path,
     n_samples: int = 500,
     seed: int = 42,
+    include_stress: bool = False,
 ) -> np.ndarray:
     """Export n_samples single-row CSVs (1.csv..N.csv) with '0'..'560' headers."""
     Xa, ya = load_device_csv(PROJECT_ROOT / "Device_A" / "train_data.csv")
@@ -40,8 +41,14 @@ def export_mock_dataset(
     X_eval = np.vstack([Xa[idx_a], Xb[idx_b]])
     y_eval = np.concatenate([ya[idx_a], yb[idx_b]])
     perm = rng.permutation(n_samples)
-    X_eval = X_eval[perm]
+    X_eval = X_eval[perm].copy()
     y_eval = y_eval[perm]
+
+    if include_stress:
+        # Inject unseen Device-C attacks on 40% of samples (20% +12.5 offset, 20% 1.5x scale)
+        n_off = n_samples // 5
+        X_eval[:n_off, 300:400] += 12.5
+        X_eval[n_off : 2 * n_off, 300:400] *= 1.5
 
     header = [str(i) for i in range(561)]
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -107,6 +114,7 @@ def run_mock_grade(
     n_samples: int = 500,
     use_docker: bool = False,
     docker_image: str = "robust-har:latest",
+    include_stress: bool = False,
 ) -> None:
     with tempfile.TemporaryDirectory() as tmp:
         tmp_path = Path(tmp)
@@ -114,7 +122,9 @@ def run_mock_grade(
         out_dir = tmp_path / "out"
         out_dir.mkdir(parents=True, exist_ok=True)
 
-        y_true = export_mock_dataset(data_dir, n_samples=n_samples)
+        y_true = export_mock_dataset(
+            data_dir, n_samples=n_samples, include_stress=include_stress
+        )
 
         t0 = time.perf_counter()
         if use_docker:
@@ -157,11 +167,13 @@ def main() -> None:
     parser.add_argument("--n-samples", type=int, default=500)
     parser.add_argument("--docker", action="store_true")
     parser.add_argument("--image", type=str, default="robust-har:latest")
+    parser.add_argument("--stress", action="store_true")
     args = parser.parse_args()
     run_mock_grade(
         n_samples=args.n_samples,
         use_docker=args.docker,
         docker_image=args.image,
+        include_stress=args.stress,
     )
 
 

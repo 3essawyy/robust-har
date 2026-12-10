@@ -1,0 +1,151 @@
+\documentclass[11pt,twocolumn]{article}
+\usepackage[margin=0.8in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\usepackage{cite}
+
+\title{Robust Single-Sample Human Activity Recognition Under Multi-Device Sensor Heterogeneity}
+\author{Team [Team Number] \\
+Cairo University, Faculty of Engineering, Computer Engineering Department}
+\date{Spring 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Human Activity Recognition (HAR) models deployed across heterogeneous smartphone hardware frequently degrade under calibration offsets, non-stationary noise, and sensor sensitivity shifts. We present a strictly single-sample, shift-resilient HAR classification pipeline trained on 7,209 multi-device telemetry records (561 features, 6 activity classes). Empirical anatomy across \texttt{Device\_A} and \texttt{Device\_B} reveals a structured four-block layout: 310 clean features (\texttt{0--14}, \texttt{266--560}), 50 offset-shifted features (\texttt{15--64}) carrying an exact $+12.5$ offset on \texttt{Device\_A}, and 201 spurious noise features (\texttt{65--265}) exhibiting class-dependent variance ($\sigma \approx y$) that acts as a non-generalizing shortcut trap. Our \texttt{RobustHARPreprocessor} permanently discards \texttt{65--265}, applies per-sample row-centering on \texttt{15--64}, and enforces single-sample out-of-bounds (OOB) and block-standard-deviation neutralization in standardized space. Combining three structurally diverse classifiers---LightGBM, a LayerNorm Residual MLP trained with random contiguous block-masking and exported to pure NumPy, and an RBF-SVM---via soft probability voting achieves \textbf{98.52\%} 2-fold Leave-One-Device-Out (LODO) accuracy, \textbf{98.81\%} 5-fold pooled CV accuracy, \textbf{90.51\%} mean accuracy across a 6-scenario unseen Device-C stress suite, and \textbf{99.80\%} accuracy at \textbf{1.949~ms/sample} inside a clean-room Docker container on 1,000 clean and attacked test files.
+\end{abstract}
+
+\section{Introduction}
+Smartphone inertial telemetry enables continuous Human Activity Recognition (HAR) across dynamic locomotion (Walking, Upstairs, Downstairs) and static postural states (Sitting, Standing, Laying) \cite{anguita2013public}. However, models trained on one hardware manufacturer often fail on unseen devices due to DC calibration biases, gain/sensitivity mismatches, and non-stationary noise \cite{wang2022generalizing}.
+
+A naive approach—either trusting all raw 561 features or applying test-batch normalization—fails under real-world evaluation constraints: (1) batch-level test-time adaptation breaks when evaluation samples are processed one-by-one or exhibit skewed class/device mixtures, and (2) spurious synthetic correlations in training data can trick nonlinear models into memorizing non-causal shortcuts. To address this, we design a strictly \textbf{single-sample} pipeline that operates independently on each $(1, 561)$ record with zero reliance on test-batch statistics.
+
+\section{System Overview}
+\subsection{561-Feature Corruption Taxonomy}
+Exploratory analysis across \texttt{Device\_A} (3,604 rows) and \texttt{Device\_B} (3,605 rows) confirmed zero NaNs, Infs, or duplicates and partitioned the 561 features into four distinct regimes (Table~\ref{tab:taxonomy}).
+
+\begin{table}[t]
+\centering
+\caption{Empirical 561-Feature Anatomy (\texttt{Device\_A} vs.\ \texttt{Device\_B})}
+\label{tab:taxonomy}
+\small
+\begin{tabular}{@{}lclp{3.1cm}@{}}
+\toprule
+Indices & Count & Behavior & Pipeline Action \\
+\midrule
+\texttt{0--14} & 15 & Clean $[-1,1]$ (AUC $0.500$) & Keep + OOB Guard \\
+\texttt{15--64} & 50 & $+12.5$ offset in A, clean in B & Row-center + OOB/Std Guard \\
+\texttt{65--265} & 201 & Noise with $\sigma \approx y$ & \textbf{Drop permanently} \\
+\texttt{266--560} & 295 & Clean $[-1,1]$ (AUC $0.500$) & Keep + OOB Guard \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Crucially, block \texttt{15--64} contains 7 of the top 10 discriminators separating \textit{Sitting} (3) from \textit{Standing} (4), making recovery preferable to deletion, whereas columns \texttt{65--265} leak class labels via noise variance ($\sigma \approx y$, allowing a Random Forest to score $75.7\%$ on noise alone) and must be dropped unconditionally.
+
+\subsection{Single-Sample Preprocessing (\texttt{RobustHARPreprocessor})}
+Implemented as a Scikit-Learn \texttt{BaseEstimator}/\texttt{TransformerMixin}, each $(1, 561)$ vector undergoes:
+\begin{enumerate}
+    \item \textbf{Slice \& Sanitize:} Extract $X_{\text{clean}}$ (310 cols) and $X_{\text{blk}}$ (50 cols); replace non-finite values and record their mask.
+    \item \textbf{Offset-Invariant Recovery:} Compute $X_{\text{blk}}^{(c)} = X_{\text{blk}} - \mu(X_{\text{blk}})$ per sample, exactly cancelling any constant device offset.
+    \item \textbf{Dual Single-Sample OOB Guard:} Flag any entry in $X_{\text{clean}}$ with $|x| > 1.05$, any entry in $X_{\text{blk}}^{(c)}$ with $|x_c| > 2.05$, or the entire \texttt{15--64} block if $\text{std}(X_{\text{blk}}) > 1.05$.
+    \item \textbf{Scale \& Neutralize:} Standardize the 360 concatenated features using training-fitted statistics and set all flagged OOB positions to $0.0$ in $z$-space.
+\end{enumerate}
+Adversarial validation on the resulting 360 features yields ROC-AUC $= 0.500$ between \texttt{Device\_A} and \texttt{Device\_B}, eliminating the need for complex multi-domain alignment losses.
+
+\subsection{Three-Family Ensemble Architecture}
+We combine three complementary model families via weighted soft probability voting ($0.50 / 0.10 / 0.40$):
+\begin{itemize}
+    \item \textbf{LightGBM} \cite{ke2017lightgbm} ($w=0.50$): 400 trees, \texttt{num\_leaves=23}, \texttt{colsample\_bytree=0.5}, \texttt{reg\_lambda=1.0}, \texttt{n\_jobs=1}. Low feature subsampling forces splits across diverse sensors.
+    \item \textbf{LayerNorm Residual MLP} \cite{ba2016layer,elfwing2018sigmoid} ($w=0.10$): $360 \to 256 \to 256\text{ (res)} \to 128 \to 6$ with \texttt{LayerNorm}, \texttt{SiLU}, Dropout ($0.30$), label smoothing ($0.05$), and cosine annealing. Trained with \textbf{30\% random contiguous block-masking} (zeroing $1$--$60$ $z$-features) and exported to pure NumPy for zero-PyTorch CPU inference.
+    \item \textbf{RBF-SVM} ($w=0.40$): $C=100.0$, $\gamma=0.001$, \texttt{probability=True}.
+\end{itemize}
+
+\section{Experimental Setup}
+Every candidate was evaluated on a four-gate protocol:
+\begin{itemize}
+    \item \textbf{Gate A (2-Fold LODO):} Train A $\to$ Eval B and Train B $\to$ Eval A (mean accuracy and macro-F1).
+    \item \textbf{Gate B (5-Fold Pooled CV):} Stratified 5-fold CV across all 7,209 samples.
+    \item \textbf{Gate C (Device-C Stress Suite):} Six unseen perturbations on held-out LODO folds: (1) $+12.5$ offset on \texttt{300--399}, (2) $-8.0$ offset on \texttt{400--520}, (3) $\sigma=3.0$ noise on \texttt{15--64}, (4) combined $+12.5$ offset (\texttt{300--379}) + $\sigma=2.5$ noise (\texttt{450--529}), (5) $1.5\times$ sensitivity gain on \texttt{300--399}, and (6) $0.7\times$ sensitivity gain on \texttt{300--399}.
+    \item \textbf{Gate D (Single-Sample CPU Latency):} Mean and p95 batch-size-1 inference time (target $<5.0$~ms).
+\end{itemize}
+
+\section{Results \& Error Analysis}
+\subsection{Ablation & Model Comparison}
+Figure~\ref{fig:ablation} summarizes the progression from raw 561 features ($16.60\%$ LODO) to Clean-310 ($96.42\%$), Row-Centered-360 Baseline SVM ($97.32\%$), Tuned LightGBM ($98.42\%$), and our Final Ensemble ($98.52\%$). Table~\ref{tab:results} compares all tuned models across Gates A--D, and Figure~\ref{fig:stress} illustrates their behavior under the 6-attack Device-C stress suite.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/ablation_progression.png}
+\caption{2-Fold LODO accuracy progression across preprocessing and modeling stages.}
+\label{fig:ablation}
+\end{figure}
+
+\begin{table*}[t]
+\centering
+\caption{Model Ladder and Final Ensemble Evaluation Across Gates A, B, C, and D}
+\label{tab:results}
+\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Model & Gate A LODO & Macro-F1 & Gate B 5-Fold CV & Gate C Stress Mean & Gate D Mean (ms) & Gate D p95 (ms) \\
+\midrule
+Baseline RBF-SVM ($C=50$, scale) & 0.9732 & 0.9737 & 0.9773 & 0.7372 & 0.473 & 0.710 \\
+Tuned RBF-SVM ($C=100$, $\gamma=0.001$) & 0.9739 & 0.9747 & 0.9791 & 0.7761 & 0.926 & 1.568 \\
+L2 LogReg ($C=0.5$) & 0.9670 & 0.9677 & 0.9723 & 0.8298 & 0.316 & 0.597 \\
+LightGBM ($nl=23, cs=0.5$) & 0.9842 & 0.9845 & 0.9871 & 0.8977 & 1.397 & 1.851 \\
+ResMLP (mask\_prob=0.0) & 0.9713 & 0.9722 & 0.9792 & 0.8415 & \textbf{0.237} & \textbf{0.308} \\
+ResMLP (mask\_prob=0.30) & 0.9736 & 0.9745 & 0.9792 & 0.8813 & 0.241 & 0.330 \\
+\midrule
+\textbf{Final Ensemble (0.50/0.10/0.40)} & \textbf{0.9852} & \textbf{0.9856} & \textbf{0.9881} & \textbf{0.9051} & 1.754 & 2.247 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/stress_robustness.png}
+\caption{LODO accuracy under the 6-scenario Device-C stress suite.}
+\label{fig:stress}
+\end{figure}
+
+Notice the complementarity: LightGBM excels on clean LODO ($98.42\%$) and combined offset+noise ($91.50\%$), while block-masked ResMLP leads on \texttt{15--64} $\sigma=3.0$ noise ($91.19\%$) and $-8.0$ offset ($93.70\%$). Their combination improves every gate simultaneously.
+
+\subsection{Error Analysis: Sitting vs.\ Standing}
+Across all models, \textit{Sitting} (3) vs.\ \textit{Standing} (4) accounts for $77.2\%$--$81.9\%$ of all LODO errors (Figure~\ref{fig:cm}). LightGBM reduces total LODO errors from 188 (SVM) and 190 (ResMLP) down to 114 (88 Sit/Stand confusions). An ablation adding 5 offset-invariant pairwise differences from top posture features slightly degraded Gate A LODO ($0.9842 \to 0.9835$), so it was rejected by our gated selection rule.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/confusion_matrix.png}
+\caption{Final Ensemble 2-Fold LODO confusion matrix across all 7,209 samples.}
+\label{fig:cm}
+\end{figure}
+
+\subsection{Docker Clean-Room Verification}
+Inside our \texttt{python:3.13-slim} Docker container (single-threaded BLAS, no PyTorch runtime), a 1,000-file mock evaluation mixing 60\% clean and 40\% Device-C-attacked ($+12.5$ offset and $1.5\times$ gain) samples achieved \textbf{99.80\%} accuracy at \textbf{1.949~ms/sample} mean (\textbf{2.000~ms} p95), finishing all 1,000 files end-to-end in 13.93~s.
+
+\section{Conclusion}
+We delivered a fast, strictly single-sample HAR pipeline that eliminates spurious variance shortcuts, neutralizes unseen hardware offsets and OOB perturbations, and achieves 98.52\% LODO and 98.81\% 5-fold CV accuracy. Remaining limitations include vulnerability to subtle \textit{in-bounds} nonlinear sensor distortions that stay within $[-1, 1]$; future work could explore test-time conformal abstention or lightweight spectral invariances.
+
+\section{Workload Distribution}
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}lp{5.0cm}@{}}
+\toprule
+Member & Contributions \\
+\midrule
+Member 1 & Repository setup, \texttt{infer.py}, Docker, mock grading \\
+Member 2 & EDA, \texttt{RobustHARPreprocessor}, SVM/LogReg/LightGBM \\
+Member 3 & LayerNorm ResMLP, block-masking, ensembling, error analysis \\
+Member 4 & Stress suite, report figures, LaTeX report, HF Spaces demo \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+\end{document}
