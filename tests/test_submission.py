@@ -19,7 +19,8 @@ GHOSTS = re.compile(
     r"|\bREQ-[A-Z]?\d+\b"  # requirement IDs
     r"|\bT-\d{3}\b"  # tasks
     r"|\bS0\d{2}\b"  # sessions (S001...; ruff's S1xx-S7xx rule codes do not match)
-    r"|\bR[1-7]\b"  # release nicknames
+    r"|(?<![A-Za-z0-9])[Rr][1-7](?![A-Za-z0-9])"  # release nicknames, also in snake_case names
+    r"|\bpipe[1-7]\b|Gate-C"
     r"|\bE\d{1,2} —"  # experiment-stage prefixes
     r"|docs/(?:ws|lld|decisions|experiments|reports|sessions)\b"
     r"|CLAUDE\.md|\btools/"

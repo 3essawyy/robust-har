@@ -33,6 +33,8 @@ IntArray = npt.NDArray[np.int64]
 
 CLEAN_310_IDX = np.r_[0:15, 266:561]
 BLOCK_50_IDX = np.r_[15:65]
+TRIGGERS = ("count", "block")
+"""When the OOB-adaptive ensemble switches weights (see :class:`LeanEnsemble`)."""
 
 
 class LeanPreprocessor(BaseEstimator, TransformerMixin):  # type: ignore[misc]
@@ -287,9 +289,13 @@ class SoftVote(BaseEstimator, ClassifierMixin):  # type: ignore[misc]
 class LeanEnsemble:
     """Preprocessor + soft vote of the named members.
 
-    ``weights`` are the clean-record weights; with ``oob_weights`` set, records with at least
-    ``oob_thresh`` OOB entries use those instead (the OOB-adaptive variant; without them it
-    is a static weighted soft vote). Members with zero weight in both are not trained.
+    ``weights`` are the clean-record weights; with ``oob_weights`` set, records the trigger
+    flags use those instead (the OOB-adaptive variant; without them it is a static weighted soft
+    vote). Members with zero weight in both are not trained. ``trigger``:
+
+    * ``"count"``: at least ``oob_thresh`` OOB entries anywhere in the record;
+    * ``"block"``: the whole row-centred block 15-64 is masked (its spread exceeded the guard),
+      so offsets on the clean features alone never shift the weights.
     The ``devices`` argument of :meth:`fit` is accepted for the experiment harness and ignored.
     """
 
@@ -302,7 +308,11 @@ class LeanEnsemble:
         mlp_seed: int | None = None,
         offset_correction: bool = False,
         offset_reference: str = "Device_B",
+        trigger: str = "count",
     ) -> None:
+        if trigger not in TRIGGERS:
+            raise ValueError(f"trigger must be one of {TRIGGERS}, got {trigger!r}")
+        self.trigger = trigger
         self.weights = weights
         self.oob_weights = oob_weights
         self.oob_thresh = oob_thresh
@@ -335,15 +345,15 @@ class LeanEnsemble:
             self.members_[name] = MEMBERS[name](seed).fit(Z, y)
         return self
 
-    def member_proba(self, X: FloatArray) -> tuple[dict[str, FloatArray], IntArray]:
-        """Each member's class probabilities and each record's OOB count."""
+    def member_proba(self, X: FloatArray) -> tuple[dict[str, FloatArray], npt.NDArray[np.bool_]]:
+        """Each member's class probabilities and each record's OOB mask (360 columns)."""
         if self.corrector_ is not None:
             X = self.corrector_.transform(X)
         Z, oob = self.pre_.transform_with_mask(X)
         probs = {
             n: np.asarray(m.predict_proba(Z), dtype=np.float64) for n, m in self.members_.items()
         }
-        return probs, oob.sum(axis=1)
+        return probs, oob
 
     @staticmethod
     def _vote(probs: dict[str, FloatArray], w: dict[str, float]) -> FloatArray:
@@ -352,13 +362,22 @@ class LeanEnsemble:
         return np.asarray(out, dtype=np.float64)
 
     def predict_proba(self, X: FloatArray) -> FloatArray:
-        probs, oob_count = self.member_proba(X)
+        probs, oob = self.member_proba(X)
         p = self._vote(probs, self.weights)
         if self.oob_weights is not None:
-            is_oob = oob_count >= self.oob_thresh
+            is_oob = self.shifted(oob)
             if is_oob.any():
                 p[is_oob] = self._vote(probs, self.oob_weights)[is_oob]
         return p
+
+    def shifted(self, oob: npt.NDArray[np.bool_]) -> npt.NDArray[np.bool_]:
+        """Records that get the OOB weights, from their 360-column OOB mask."""
+        # bundles pickled before the trigger option existed have no attribute: "count"
+        if getattr(self, "trigger", "count") == "block":
+            out: npt.NDArray[np.bool_] = oob[:, len(CLEAN_310_IDX) :].all(axis=1)
+        else:
+            out = oob.sum(axis=1) >= self.oob_thresh
+        return out
 
     def predict(self, X: FloatArray, adaptation: LeanAdaptation | None = None) -> IntArray:
         out: IntArray = self.classes_[np.argmax(self.predict_proba(X), axis=1)]
@@ -377,6 +396,7 @@ class LeanEnsemble:
             seed=config.seed,
             offset_correction=config.offset_correction,
             offset_reference=config.offset_reference,
+            trigger=config.trigger,
         )
 
     @property
@@ -388,6 +408,7 @@ class LeanEnsemble:
             seed=self.seed,
             offset_correction=self.offset_correction,
             offset_reference=self.offset_reference,
+            trigger=getattr(self, "trigger", "count"),
         )
 
     @property
@@ -426,6 +447,7 @@ class LeanConfig:
     seed: int = 42
     offset_correction: bool = True
     offset_reference: str = "Device_B"
+    trigger: str = "count"
 
     @property
     def needs_torch(self) -> bool:
@@ -442,6 +464,7 @@ class LeanConfig:
             "seed": self.seed,
             "offset_correction": self.offset_correction,
             "offset_reference": self.offset_reference,
+            "trigger": self.trigger,
         }
 
 

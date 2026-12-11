@@ -46,12 +46,21 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--only", nargs="+", choices=list(STAGES), default=DEFAULT_STAGES)
     parser.add_argument("--quick", action="store_true", help="fewer folds (smoke run)")
+    parser.add_argument(
+        "--candidates",
+        nargs="+",
+        choices=list(assessment.CANDIDATES),
+        help="assessment only: score these candidates and merge them into the stored results",
+    )
     args = parser.parse_args(argv)
     data = load_data()
     for name in args.only:
         t = time.perf_counter()
         print(f"[{name}]")
-        STAGES[name](data, args.quick)
+        if name == "assessment" and args.candidates:
+            assessment.run(data, args.quick, only=args.candidates)
+        else:
+            STAGES[name](data, args.quick)
         print(f"[{name}] done in {time.perf_counter() - t:.1f}s")
     return 0
 
