@@ -159,7 +159,7 @@ class NumpyResidualMLP(BaseEstimator, ClassifierMixin):  # type: ignore[misc]
         n_classes, in_dim = len(self.classes_), X_arr.shape[1]
         h1, h2, p = self.hidden1, self.hidden2, self.dropout
 
-        class _ResMLP(nn.Module):
+        class _ResMLP(nn.Module):  # type: ignore[misc,unused-ignore]  # Any without torch (CI)
             def __init__(self) -> None:
                 super().__init__()
                 self.fc1, self.ln1, self.drop1 = (

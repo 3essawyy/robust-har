@@ -149,7 +149,7 @@ mypy_path = "src"
 [[tool.mypy.overrides]]
 module = [
     "sklearn.*", "joblib.*", "lightgbm.*", "matplotlib.*", "py7zr.*", "gradio.*",
-    "importlinter.*", "grimp.*",
+    "importlinter.*", "grimp.*", "torch.*",
 ]
 ignore_missing_imports = true
 
