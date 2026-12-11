@@ -41,7 +41,7 @@ def data() -> tuple[np.ndarray, np.ndarray, np.ndarray]:
 
 
 @pytest.fixture(scope="module")
-def r7(data: tuple[np.ndarray, np.ndarray, np.ndarray]) -> LeanEnsemble:
+def shipped(data: tuple[np.ndarray, np.ndarray, np.ndarray]) -> LeanEnsemble:
     X, y, devices = data
     model = build(LEAN_CONFIG)
     assert isinstance(model, LeanEnsemble)
@@ -68,12 +68,12 @@ def test_row_centering_cancels_a_constant_offset_on_15_64() -> None:
     np.testing.assert_allclose(pre.transform(X), pre.transform(shifted), atol=1e-9)
 
 
-def test_non_finite_records_still_get_a_label(r7: LeanEnsemble) -> None:
+def test_non_finite_records_still_get_a_label(shipped: LeanEnsemble) -> None:
     x = np.full(N_FEATURES, np.nan)
-    assert 0 <= r7.predict_one(x) < N_CLASSES
+    assert 0 <= shipped.predict_one(x) < N_CLASSES
 
 
-def test_r7_is_shipped_lgb_svm_without_torch() -> None:
+def test_shipped_config_is_lgb_svm_without_torch() -> None:
     assert SHIPPED_CONFIG == LEAN_CONFIG
     assert dict(LEAN_CONFIG.weights) == LGB_SVM
     assert LEAN_CONFIG.offset_correction
@@ -82,27 +82,27 @@ def test_r7_is_shipped_lgb_svm_without_torch() -> None:
     assert isinstance(build(ADAPTIVE_SVM_CONFIG), HARPipeline)
 
 
-def test_config_round_trip(r7: LeanEnsemble) -> None:
-    assert r7.config == LEAN_CONFIG
-    assert LeanEnsemble.from_config(r7.config).config == LEAN_CONFIG
+def test_config_round_trip(shipped: LeanEnsemble) -> None:
+    assert shipped.config == LEAN_CONFIG
+    assert LeanEnsemble.from_config(shipped.config).config == LEAN_CONFIG
 
 
-def test_corrector_is_fitted_on_the_reference_device(r7: LeanEnsemble) -> None:
-    assert r7.corrector_ is not None
+def test_corrector_is_fitted_on_the_reference_device(shipped: LeanEnsemble) -> None:
+    assert shipped.corrector_ is not None
 
 
 def test_predict_one_matches_predict(
-    r7: LeanEnsemble, data: tuple[np.ndarray, np.ndarray, np.ndarray]
+    shipped: LeanEnsemble, data: tuple[np.ndarray, np.ndarray, np.ndarray]
 ) -> None:
     X, y, _ = data
-    batch = r7.predict(X[:40])
-    one = np.array([r7.predict_one(x, r7.adapt(X)) for x in X[:40]])
+    batch = shipped.predict(X[:40])
+    one = np.array([shipped.predict_one(x, shipped.adapt(X)) for x in X[:40]])
     np.testing.assert_array_equal(batch, one)
     assert (batch == y[:40]).mean() > 0.9
 
 
-def test_bundle_round_trip_and_inference_path(r7: LeanEnsemble, tmp_path: Path) -> None:
-    path = save_bundle(r7, tmp_path / "model.pkl")
+def test_bundle_round_trip_and_inference_path(shipped: LeanEnsemble, tmp_path: Path) -> None:
+    path = save_bundle(shipped, tmp_path / "model.pkl")
     loaded, meta = load_bundle(path)
     assert isinstance(loaded, LeanEnsemble)
     assert meta["config"]["model"] == "lean"
@@ -114,8 +114,8 @@ def test_bundle_round_trip_and_inference_path(r7: LeanEnsemble, tmp_path: Path) 
     assert res.n_devices == 1
 
 
-def test_infer_cli_with_lean_bundle(r7: LeanEnsemble, tmp_path: Path) -> None:
-    model = save_bundle(r7, tmp_path / "model.pkl")
+def test_infer_cli_with_lean_bundle(shipped: LeanEnsemble, tmp_path: Path) -> None:
+    model = save_bundle(shipped, tmp_path / "model.pkl")
     X, _ = unit_range(12, 4)
     data_dir = write_sample_folder(tmp_path / "data", X)
     out = tmp_path / "out"
@@ -131,5 +131,5 @@ def test_infer_cli_with_lean_bundle(r7: LeanEnsemble, tmp_path: Path) -> None:
     )
     assert proc.returncode == 0, proc.stderr
     labels = (out / "results.txt").read_text().splitlines()
-    assert labels == [str(int(p)) for p in r7.predict(X)]
+    assert labels == [str(int(p)) for p in shipped.predict(X)]
     assert all(len(t.split(".")[1]) == 3 for t in (out / "time.txt").read_text().splitlines())

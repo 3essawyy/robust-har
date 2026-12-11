@@ -102,7 +102,7 @@ def phones(quick: bool, n_features: int) -> list[BlockPhone]:
 
 
 def attacks(seed: int = 42) -> dict[str, Callable[[FloatArray], FloatArray]]:
-    """The lean branch's six Gate-C attacks (verbatim) + ours."""
+    """The lean pipeline's six original stress attacks + ours."""
 
     def add(lo: int, hi: int, v: float) -> Callable[[FloatArray], FloatArray]:
         def f(X: FloatArray) -> FloatArray:
