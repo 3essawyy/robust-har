@@ -15,6 +15,7 @@ One record per question that changed (or confirmed) a design decision. Raw outpu
 | [EXP-009](experiments.md#exp-009) | Dataset v2: pool vs align, offset reference, gate; how does the shipped model do on fake phones? | E9 | ref B > ref A on every folder shape; pool-raw 31 % walking-only; LODO 97.67/97.70; big-offset phones 95.5 % natural | ADR-017 |
 | [EXP-010](experiments.md#exp-010) | Four enhancement levers; why walking-only folders failed; contiguous block fill | E10 | Sit/Stand, class-conditional, augmentation rejected; fill + gate 0.15: small natural 88.9 → 92.3, big walking 84.7 → 92.2, LODO 97.71 | ADR-019 |
 | [EXP-011](experiments.md#exp-011) | Does the team member's lean single-sample pipeline reproduce and beat R6? Hybrids? | E11 (`--only assessment`) | reproduced 98.49 %; + R6 corrector wins LODO and all 24 fake-phone cells; loses one tiny-offset attack; R7 = LGB+SVM + corrector, LODO 98.46, phones mean 88.0 → 96.5 | ADR-020 |
+| [EXP-012](experiments.md#exp-012) | Does a block-masked trigger (switch to MLP-heavy weights only when block 15-64 is masked) fix the OOB-adaptive ensemble's combined-attack regression, and does it beat R7? | E11 (`--only assessment --candidates …`) | running | T-036 |
 
 
 <a id="exp-001"></a>
@@ -637,3 +638,17 @@ Result: **R7 = lean LGB+SVM (0.65/0.35) + R6 offset corrector**. It has the high
 - **Tiny-stratum worst phone, small30 folder:** 43.3 % (R6 53.3 %), though the stratum mean is better.
 - LODO advantage partly built in (hard-coded blocks, see Q1).
 - Per record 2.34 ms (R6 1.26 ms), Docker 2.4 ms mean. Within the 5 ms budget; accuracy ranks first.
+
+## EXP-012: Block-masked trigger for the OOB-adaptive ensemble
+
+- **Date:** 2026-12-11 (S009)
+- **Code:** `LeanEnsemble(trigger="block")` in `src/robust_har/models/lean.py`; candidates `lean-oob-block`, `lean-oob-block+corr` in `src/robust_har/experiments/assessment.py`; run `uv run har-experiments --only assessment --candidates lean-oob-block lean-oob-block+corr` (merged into `assessment.json`; clean-Device_B attacks into `assessment_attacks_clean_b.json`, now produced by `attacks_clean()` instead of an ad hoc script: it reproduces the stored `lean-lgbsvm+corr` row exactly).
+- **Task:** [T-036](tasks.md#t-036)
+
+### Question
+A team member proposed (outside this repo, on `feat/oob-adaptive`) to fire the OOB weight switch only when the whole row-centred block 15-64 is masked (`oob_mask[:, 310:].sum(1) == 50`), instead of at >= 15 OOB entries anywhere. Claim: it keeps the noise-attack gain and removes the combined-attack loss (mean of his six attacks 95.68 %). A scratch re-run on his branch (his harness, LODO-fold attacks) gave 94.10 % (current trigger 92.65 %, static 90.53 %): combo 77.6 → 91.8 %, noise kept at 92.0 %, but -8 on 400-520 lost 6.7 pp (93.7 → 86.9 %). Behind our corrector the -8 offset is corrected before the guard, so the loss may vanish. Does the block trigger help on our harness, with and without the corrector, and does it beat R7?
+
+### Protocol and decision rule (locked before the run)
+- Same harness as EXP-011 (LODO, fake phones with the tiny stratum, LODO-fold and clean-Device_B attacks, latency); weights unchanged (`STATIC_3` clean, `OOB_CODE` shifted), only the trigger differs from `lean-oob-code(+corr)`.
+- **Adoption rule = EXP-011 second round:** among candidates with LODO >= 98.21 %, take the highest fake-phones mean; within 0.5 pp of the best, prefer fewer training dependencies (no PyTorch), then lower latency. R7 (`lean-lgbsvm+corr`, 96.49 %, no PyTorch) is replaced only if a block-trigger candidate reaches a fake-phones mean > 96.99 %.
+- Attack cells are reported, not used to decide (as amended in EXP-011 §5).

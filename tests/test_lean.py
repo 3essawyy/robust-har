@@ -133,3 +133,42 @@ def test_infer_cli_with_lean_bundle(shipped: LeanEnsemble, tmp_path: Path) -> No
     labels = (out / "results.txt").read_text().splitlines()
     assert labels == [str(int(p)) for p in shipped.predict(X)]
     assert all(len(t.split(".")[1]) == 3 for t in (out / "time.txt").read_text().splitlines())
+
+
+def test_block_trigger_fires_on_block_noise_not_on_clean_offsets(
+    data: tuple[np.ndarray, np.ndarray, np.ndarray],
+) -> None:
+    """The count trigger shifts weights on any heavy masking; the block trigger only when the
+    whole row-centred block 15-64 is masked (its spread exceeds the guard)."""
+    X, y, _ = data
+    rng = np.random.default_rng(1)
+    noisy = X[:20].copy()
+    noisy[:, 15:65] += rng.normal(0.0, 3.0, size=(20, 50))
+    offset = X[:20].copy()
+    offset[:, 300:400] += 5.0  # 100 clean features out of bounds
+    count = LeanEnsemble({"svm": 1.0}, oob_weights={"svm": 1.0}).fit(X, y)
+    block = LeanEnsemble({"svm": 1.0}, oob_weights={"svm": 1.0}, trigger="block").fit(X, y)
+    for model, fires_on_offset in ((count, True), (block, False)):
+        _, oob_noise = model.member_proba(noisy)
+        _, oob_offset = model.member_proba(offset)
+        _, oob_clean = model.member_proba(X[:20])
+        assert model.shifted(oob_noise).all()
+        assert model.shifted(oob_offset).all() == fires_on_offset
+        assert not model.shifted(oob_clean).any()
+
+
+def test_trigger_round_trips_and_old_bundles_default_to_count(
+    data: tuple[np.ndarray, np.ndarray, np.ndarray],
+) -> None:
+    X, y, _ = data
+    model = LeanEnsemble({"svm": 1.0}, oob_weights={"svm": 1.0}, trigger="block").fit(X, y)
+    assert LeanEnsemble.from_config(model.config).trigger == "block"
+    assert model.config.describe()["trigger"] == "block"
+    del model.trigger  # a bundle pickled before the option existed
+    assert model.config.trigger == "count"
+    assert model.predict(X[:5]).shape == (5,)
+
+
+def test_unknown_trigger_is_rejected() -> None:
+    with pytest.raises(ValueError, match="trigger"):
+        LeanEnsemble({"svm": 1.0}, trigger="sometimes")

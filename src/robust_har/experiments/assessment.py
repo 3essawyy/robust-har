@@ -79,10 +79,19 @@ CANDIDATES: dict[str, Factory] = {
     "lean-oob-code+corr": lambda: lean.LeanEnsemble(
         lean.STATIC_3, oob_weights=lean.OOB_CODE, offset_correction=True
     ),
+    # third round: the OOB switch fires only when the whole block 15-64 is masked
+    "lean-oob-block": lambda: lean.LeanEnsemble(
+        lean.STATIC_3, oob_weights=lean.OOB_CODE, trigger="block"
+    ),
+    "lean-oob-block+corr": lambda: lean.LeanEnsemble(
+        lean.STATIC_3, oob_weights=lean.OOB_CODE, offset_correction=True, trigger="block"
+    ),
 }
 
 TINY = 1.0
 BIG = 5.0
+CLEAN_ATTACKS = "assessment_attacks_clean_b"
+"""Results file of :func:`attacks_clean` (one entry per candidate, merged across runs)."""
 
 
 def stratum(ph: BlockPhone) -> str:
@@ -176,6 +185,19 @@ def score_attacks(folds: list[tuple[Model, FloatArray, IntArray]]) -> dict[str, 
         name: float(np.mean([_acc(m.predict(atk(X)), y) for m, X, y in folds]))
         for name, atk in attacks().items()
     }
+
+
+def attacks_clean(data: Data, make: Factory) -> dict[str, float]:
+    """The attacks on clean ``BASE_DEVICE`` validation rows, scored by a model fitted on the
+    training split (the fake-phones setup). Unlike the LODO-fold attacks, the scored rows carry
+    no device offset of their own, so an attack adds one shift, not two."""
+    clean = data.val_devices == BASE_DEVICE
+    X, y = data.X_val[clean], data.y_val[clean]
+    m = make()
+    m.fit(data.train.X, data.train.y, data.train.devices)
+    out = {name: _acc(m.predict(atk(X)), y) for name, atk in attacks().items()}
+    out["(no attack)"] = _acc(m.predict(X), y)
+    return out
 
 
 def score_phones(data: Data, make: Factory, quick: bool) -> dict[str, Any]:
@@ -295,6 +317,11 @@ def run(data: Data, quick: bool = False, only: list[str] | None = None) -> dict[
             "latency_ms": latency_ms(data, make),
         }
         out["candidates"][name] = res
+        clean_attacks: dict[str, Any] = {}
+        with contextlib.suppress(FileNotFoundError):
+            clean_attacks = load_json(CLEAN_ATTACKS)
+        clean_attacks[name] = attacks_clean(data, make)
+        save_json(CLEAN_ATTACKS, clean_attacks)
         s = res["fakephones"]["summary"]
         print(
             f"  {name:18s} LODO {100 * lo['mean']:.2f} | phones natural "
