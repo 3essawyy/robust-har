@@ -11,7 +11,7 @@ concurrency:
 
 jobs:
   checks:
-    name: Python (ruff, mypy, pytest, import contracts)
+    name: Python (ruff, mypy, pytest)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -43,7 +43,7 @@ jobs:
       - name: Synthetic evaluation folder
         run: |
           uv sync --locked
-          uv run python -c "from pathlib import Path; from tests.conftest import make_synthetic, write_sample_folder; write_sample_folder(Path('ci_eval/data'), make_synthetic().X_shift[:150])"
+          uv run python -c "from pathlib import Path; from tests.conftest import unit_range, write_sample_folder; write_sample_folder(Path('ci_eval/data'), unit_range(150, 7)[0])"
       - name: Run container like the graders would
         run: |
           mkdir -p out && chmod 777 out
