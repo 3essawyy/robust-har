@@ -39,7 +39,8 @@ VAL_FRACTION: Final = 0.2
 
 MODEL_PATH: Final = REPO_ROOT / "models" / "model.pkl"
 REPORTS_DIR: Final = REPO_ROOT / "docs" / "ws" / "report"
-"""LaTeX report sources + everything `poe experiments` writes; the built PDF is copied to docs/Report.pdf."""
+"""LaTeX report sources + everything `poe experiments` writes; the built PDF is copied to
+docs/Report.pdf."""
 RESULTS_DIR: Final = REPORTS_DIR / "results"
 FIGURES_DIR: Final = REPORTS_DIR / "figures"
 GENERATED_TEX_DIR: Final = REPORTS_DIR / "generated"

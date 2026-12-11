@@ -2,12 +2,13 @@
 
     uv run poe design          # = uv run python tools/build_design_report.py
 
-Sources: ``docs/ws/design/main.tex`` plus the chapter files in ``hld/`` and ``lld/``; diagrams are the
-PNG exports of ``docs/ws/design/diagrams/*.drawio``. Output: ``docs/ws/design/main.pdf``, copied to
-``docs/Design.pdf``.
+Sources: ``docs/ws/design/main.tex`` plus the chapter files in ``hld/`` and ``lld/``; diagrams
+are the PNG exports of ``docs/ws/design/diagrams/*.drawio``. Output: ``docs/ws/design/main.pdf``,
+copied to ``docs/Design.pdf``.
 
 Needs Docker (image ``pandoc/latex``, which ships pdflatex), so no local LaTeX install is required.
-Report mode adds a bibtex pass (needs the IEEEtran class in the image; use --image to override). Two passes resolve the table of contents and references.
+Report mode adds a bibtex pass (needs the IEEEtran class in the image; use --image to override).
+Two passes resolve the table of contents and references.
 """
 
 from __future__ import annotations
@@ -30,15 +31,21 @@ PDFLATEX = "pdflatex -interaction=nonstopmode -halt-on-error main.tex"
 
 
 def build(image: str, folder: Path = DESIGN, bib: bool = False) -> None:
-    script = PDFLATEX + " >/dev/null && " + ("(bibtex main >/dev/null || true) && " + PDFLATEX + " >/dev/null && " if bib else "") + PDFLATEX
-    cmd = ["docker", "run", "--rm", "-v", f"{folder}:/data", "-w", "/data", "--entrypoint", "sh", image, "-c", script]
+    bib_pass = f"(bibtex main >/dev/null || true) && {PDFLATEX} >/dev/null && " if bib else ""
+    script = f"{PDFLATEX} >/dev/null && {bib_pass}{PDFLATEX}"
+    cmd = ["docker", "run", "--rm", "-v", f"{folder}:/data", "-w", "/data"]
+    cmd += ["--entrypoint", "sh", image, "-c", script]
     subprocess.run(cmd, check=True)  # noqa: S603 (fixed image, our own files)
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--report", action="store_true", help="build docs/Report.pdf instead of docs/Design.pdf")
-    ap.add_argument("--image", default=IMAGE, help="Docker image with pdflatex (default: %(default)s)")
+    ap.add_argument(
+        "--report", action="store_true", help="build docs/Report.pdf instead of docs/Design.pdf"
+    )
+    ap.add_argument(
+        "--image", default=IMAGE, help="Docker image with pdflatex (default: %(default)s)"
+    )
     args = ap.parse_args(argv)
     folder, target = (REPORT, REPORT_OUT) if args.report else (DESIGN, OUT)
     build(args.image, folder, bib=args.report)
