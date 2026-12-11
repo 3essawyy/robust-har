@@ -17,6 +17,6 @@ This part describes how each module is built at release R7. Every module chapter
 \item \textbf{Mohamed Karamallah}: evaluation and delivery (evaluation, inference and timing, deploy); author of the lean pipeline that became R7.
 \end{itemize}
 
-\paragraph{Dependency direction.} \code{experiments} $\to$ \code{inference} $\to$ \code{models} $\to$ \{\code{features}, \code{preprocessing}, \code{evaluation}\} $\to$ \code{data}. Lower layers never import upper layers; \code{inference} never imports \code{experiments}, \code{evaluation}, \code{lightgbm} or \code{matplotlib} directly. The rule is an import-linter contract in \code{pyproject.toml}, checked by \code{tests/test_architecture.py}.
+\paragraph{Dependency direction.} \code{evaluate} $\to$ \{\code{train}, \code{infer}\} $\to$ \code{model} $\to$ \code{preprocess}, all on \code{data} and \code{config}. \code{infer} never imports \code{evaluate} or \code{matplotlib}, checked by \code{tests/test_infer.py}.
 
-\paragraph{Source layout.} All code is in \code{src/robust_har/<module>/}; \code{infer.py} at the repository root only prepends \code{src/} to the import path and calls the inference module.
+\paragraph{Source layout.} All code is in eight modules, \code{src/robust_har/<module>.py}; \code{infer.py} at the repository root only prepends \code{src/} to the import path and calls the inference module.

@@ -15,11 +15,11 @@ Measure and explain performance, and simulate new phones: accuracy, macro-F1, pe
 \toprule
 Symbol & File & Test / contract \\
 \midrule
-\code{evaluate(y_true, y_pred)} $\to$ \code{Evaluation} & \code{evaluation/metrics.py} & accuracy, macro-F1, per class, confusion (rows are true classes), top confusions (\code{test_evaluation.py}) \\
+\code{evaluate(y_true, y_pred)} $\to$ \code{Evaluation} & \code{evaluate.py} & accuracy, macro-F1, per class, confusion (rows are true classes), top confusions (\code{test_evaluate.py}) \\
 \code{random_block_phones(n, n_features, seed=123, width=(20,250), magnitude=(1,15))} & \code{evaluation/shift.py} & one offset per phone on one random block (\code{test_fakephones.py}) \\
 \code{apply_block(X, phone)} & \code{evaluation/shift.py} & adds the offset to the block \\
 \code{apply_shift(X, ShiftSpec, rng)} & \code{evaluation/shift.py} & offset, gain, noise, outliers \\
-\code{python -m robust_har.evaluation.score} & \code{evaluation/score.py} & JSON summary; exit 1 on a length mismatch \\
+\code{python -m robust_har.evaluate score} & \code{evaluate.py} & JSON summary; exit 1 on a length mismatch \\
 \bottomrule
 \end{tabularx}
 

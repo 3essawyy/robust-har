@@ -1,9 +1,7 @@
 """Gradio demo of the HAR model (bonus). Run locally: ``uv run poe app``.
 
-Upload one or more sample CSVs (the ``1.csv … N.csv`` format of the brief). The same
-pipeline as ``infer.py`` runs: with enough samples (≥ 60) the set is clustered into devices
-and each device is standardized with its own statistics; with fewer samples the training
-reference statistics are used (documented limitation — adaptation needs a batch).
+Upload one or more sample CSVs (the ``1.csv … N.csv`` format of the brief). The same model
+and timing as ``infer.py``: every record is predicted on its own, so one file is enough.
 """
 
 from __future__ import annotations
@@ -21,13 +19,13 @@ for candidate in (_ROOT / "src", _ROOT.parent / "src"):
 import numpy as np  # noqa: E402
 
 from robust_har.config import CLASS_NAMES  # noqa: E402
-from robust_har.data.io import read_sample  # noqa: E402
-from robust_har.models.bundle import load_bundle  # noqa: E402
+from robust_har.data import read_sample  # noqa: E402
+from robust_har.model import load  # noqa: E402
 
 MODEL_FILE = next(
     p for p in (_ROOT / "models" / "model.pkl", _ROOT.parent / "models" / "model.pkl") if p.exists()
 )
-PIPELINE, META = load_bundle(MODEL_FILE)
+MODEL, META = load(MODEL_FILE)
 
 
 def _sort_key(path: Path) -> tuple[int, str]:
@@ -51,21 +49,14 @@ def predict_files(files: list[Any] | None) -> tuple[list[list[Any]], str]:
         return rows, "No readable sample."
     Xa = np.vstack(X)
     t0 = time.perf_counter()
-    # HARPipeline: clusters + statistics; LeanEnsemble (shipped): nothing to adapt
-    adaptation: Any = PIPELINE.adapt(Xa)
-    PIPELINE.predict_one(Xa[0], adaptation)  # warm-up (builds the fast path), charged below
-    adapt_s = time.perf_counter() - t0
+    MODEL.predict_one(Xa[0])  # warm-up, charged to every line below
+    warmup_s = time.perf_counter() - t0
     for p, x in zip(ok, Xa, strict=True):
         t = time.perf_counter()
-        label = PIPELINE.predict_one(x, adaptation)
-        ms = (time.perf_counter() - t + adapt_s / len(Xa)) * 1000
+        label = MODEL.predict_one(x)
+        ms = (time.perf_counter() - t + warmup_s / len(Xa)) * 1000
         rows.append([p.name, label, CLASS_NAMES[label], f"{ms:.2f}"])
-    note = f"{len(Xa)} sample(s); {adaptation.n_devices} device(s) discovered" + (
-        " — using training reference statistics (upload ≥ 60 samples to adapt)."
-        if any(getattr(adaptation, "fallback", []))
-        else "."
-    )
-    return rows, note
+    return rows, f"{len(Xa)} sample(s) predicted."
 
 
 def build() -> Any:
@@ -76,7 +67,7 @@ def build() -> Any:
             "# Robust Human Activity Recognition\n"
             "Smartphone inertial features (561) → one of six activities. "
             f"Model: `{META['config']['model']}` on {META['n_selected_features']} features, "
-            "per-device test-time standardization. Source: the Robust HAR repository."
+            "per-sample offset correction. Source: the Robust HAR repository."
         )
         files = gr.File(file_count="multiple", file_types=[".csv"], label="Sample CSVs")
         run = gr.Button("Predict", variant="primary")

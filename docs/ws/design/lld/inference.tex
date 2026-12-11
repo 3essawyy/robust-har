@@ -19,9 +19,9 @@ The order of work, and the reason for each step, is the one in the grading flow 
 \toprule
 Symbol & File & Test / contract \\
 \midrule
-\code{infer.py DATA_DIR [--model PATH] [--out-dir DIR] [-q]} & \code{infer.py}, \code{inference/cli.py} & default model \code{models/model.pkl} next to \code{infer.py}; default output is the current directory; accepts the \code{data} folder or its parent (\code{test_inference.py}) \\
-\code{infer_folder(data_dir, model_path, out_dir)} $\to$ \code{InferenceRun} & \code{inference/predictor.py} & used by the final experiment and the web demo \\
-\code{run(pipeline, X, files)}, \code{write_outputs} & \code{inference/predictor.py} & amortised timing, formats \\
+\code{infer.py DATA_DIR [--model PATH] [--out-dir DIR] [-q]} & \code{infer.py}, \code{robust_har/infer.py} & default model \code{models/model.pkl} next to \code{infer.py}; default output is the current directory; accepts the \code{data} folder or its parent (\code{test_infer.py}) \\
+\code{infer_folder(data_dir, model_path, out_dir)} $\to$ \code{InferenceRun} & \code{robust_har/infer.py} & used by the final experiment and the web demo \\
+\code{run(pipeline, X, files)}, \code{write_outputs} & \code{robust_har/infer.py} & amortised timing, formats \\
 \bottomrule
 \end{tabularx}
 

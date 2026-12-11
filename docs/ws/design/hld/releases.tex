@@ -1,6 +1,6 @@
 \section{Releases and fallback}
 
-The model went through named releases, each tagged in git so any of them can be rebuilt. The last three are configurations in \code{src/robust_har/models/final.py}: R5 is \code{SVM_CORRECTED_CONFIG}, R6 is \code{ADAPTIVE_SVM_CONFIG} and R7, the shipped model, is \code{LEAN_CONFIG}. The code and the notebooks use these descriptive names only.
+The model went through named releases, each tagged in git so any of them can be rebuilt. The last three are configurations in \code{src/robust_har/model.py}: R5 is \code{SVM_CORRECTED_CONFIG}, R6 is \code{ADAPTIVE_SVM_CONFIG} and R7, the shipped model, is \code{LEAN_CONFIG}. The code and the notebooks use these descriptive names only.
 
 \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.09\linewidth}>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}p{0.30\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}Y}
 \toprule
@@ -25,6 +25,6 @@ Artefact & Built by & Contract \\
 \midrule
 \code{code_4.zip} & \code{HAR_TEAM=4 uv run poe package} & readme, requirements, \code{infer.py}, the model bundle, source, Dockerfile, documentation and the deliverable notebook \\
 Docker image & \code{docker build -t robust-har .} & runs \code{infer.py} offline as a non-root user on a mounted folder \\
-Web demo (bonus) & \code{tools/build_space.py} & upload CSV files, receive predictions; not yet deployed \\
+Web demo (bonus) & \code{tools/tasks.py space} & upload CSV files, receive predictions; not yet deployed \\
 \bottomrule
 \end{tabularx}

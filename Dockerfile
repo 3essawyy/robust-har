@@ -30,8 +30,8 @@ COPY models/model.pkl ./models/model.pkl
 
 # Fail the build if the model cannot be loaded (catches version drift early).
 RUN python -c "import sys; sys.path.insert(0, 'src'); \
-from robust_har.models.bundle import load_bundle; from pathlib import Path; \
-load_bundle(Path('models/model.pkl')); print('model OK')"
+from robust_har.model import load; from pathlib import Path; \
+load(Path('models/model.pkl')); print('model OK')"
 
 RUN useradd --create-home --uid 1000 runner && mkdir /out && chown runner /out
 USER runner

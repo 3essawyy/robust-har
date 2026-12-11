@@ -1,7 +1,7 @@
-"""Train the final pipeline on all training devices and write ``models/model.pkl``.
+"""Train the shipped model on every labelled record of both devices -> ``models/model.pkl``.
 
-``uv run poe train`` (or ``har-train --train-dir … --out …``). Uses only the training
-device folders: validation labels never enter training.
+``uv run poe train`` (or ``har-train --train-dir … --out …``). Accuracy is estimated elsewhere
+(``robust_har.evaluate``) on rows the scored model never saw.
 """
 
 from __future__ import annotations
@@ -13,16 +13,15 @@ from pathlib import Path
 
 from robust_har.config import MODEL_PATH, TRAIN_DIR
 from robust_har.data import load_training
-from robust_har.models.bundle import Pipeline, save_bundle
-from robust_har.models.final import SHIPPED_CONFIG, ModelConfig, build
+from robust_har.model import LeanEnsemble, save
 
 log = logging.getLogger(__name__)
 
 
-def train(train_dir: Path, config: ModelConfig = SHIPPED_CONFIG) -> Pipeline:
+def train(train_dir: Path = TRAIN_DIR) -> LeanEnsemble:
     ts = load_training(train_dir)
     log.info("training on %d records from devices %s", ts.X.shape[0], ts.device_names)
-    return build(config).fit(ts.X, ts.y, ts.devices)
+    return LeanEnsemble().fit(ts.X, ts.y, ts.devices)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -32,11 +31,10 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     t0 = time.perf_counter()
-    pipeline = train(args.train_dir)
+    model = train(args.train_dir)
     seconds = time.perf_counter() - t0
-    save_bundle(pipeline, args.out, {"train_seconds": round(seconds, 2)})
-    size_mb = args.out.stat().st_size / 1e6
-    log.info("saved %s (%.2f MB) in %.1fs", args.out, size_mb, seconds)
+    save(model, args.out, {"train_seconds": round(seconds, 2)})
+    log.info("saved %s (%.2f MB) in %.1fs", args.out, args.out.stat().st_size / 1e6, seconds)
     return 0
 
 

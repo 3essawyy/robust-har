@@ -1,13 +1,7 @@
-"""Synthetic HAR-like data so the suite runs without the (gitignored) course dataset.
-
-The generator mimics the structure found in the real data:
-informative features, a block of heavy-noise features with weak class signal, and a second
-"device" that applies a calibration offset + gain to a subset of features.
-"""
+"""Synthetic data and file writers so the suite runs without the (gitignored) course dataset."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
@@ -16,44 +10,36 @@ import pandas as pd
 import pytest
 
 from robust_har.config import N_CLASSES, N_FEATURES
+from robust_har.model import LeanEnsemble
 
 FloatArray = npt.NDArray[np.float64]
 IntArray = npt.NDArray[np.int64]
 
-NOISY = np.arange(40, 240)
 
+def unit_range(n: int, seed: int) -> tuple[FloatArray, IntArray]:
+    """Records shaped like the real features: class-separable and inside [-1, 1].
 
-@dataclass(frozen=True)
-class Synthetic:
-    X: FloatArray
-    y: IntArray
-    X_shift: FloatArray
-    y_shift: IntArray
-
-
-def make_synthetic(n: int = 600, n_shift: int = 300, seed: int = 0) -> Synthetic:
+    The class means depend on ``seed``, so records of one task must come from one call.
+    """
     rng = np.random.default_rng(seed)
-    means = rng.normal(0, 1.0, size=(N_CLASSES, N_FEATURES))
-    means[:, NOISY] *= 0.05  # weak signal …
-    noise_sd = np.ones(N_FEATURES) * 0.6
-    noise_sd[NOISY] = 3.0  # … buried in heavy noise
-
-    def sample(m: int) -> tuple[FloatArray, IntArray]:
-        y = rng.integers(0, N_CLASSES, size=m).astype(np.int64)
-        X = means[y] + rng.normal(size=(m, N_FEATURES)) * noise_sd
-        return X.astype(np.float64), y
-
-    X, y = sample(n)
-    X = X + 10.0 * (np.arange(N_FEATURES) < 250)  # source device calibration offset
-    Xs, ys = sample(n_shift)
-    gain = np.exp(rng.normal(0, 0.2, size=N_FEATURES))
-    Xs = Xs * gain + 3.0 * (np.arange(N_FEATURES) < 120)  # different offset + gain
-    return Synthetic(X, y, Xs, ys)
+    means = rng.uniform(-0.6, 0.6, size=(N_CLASSES, N_FEATURES))
+    y = rng.integers(0, N_CLASSES, size=n).astype(np.int64)
+    X = np.clip(means[y] + rng.normal(0, 0.15, size=(n, N_FEATURES)), -1, 1)
+    return X, y
 
 
 @pytest.fixture(scope="session")
-def synthetic() -> Synthetic:
-    return make_synthetic()
+def records() -> tuple[FloatArray, IntArray, npt.NDArray[np.str_]]:
+    """540 records of two devices (A: first 270); the last 120 are never used for fitting."""
+    X, y = unit_range(540, 0)
+    devices = np.where(np.arange(len(y)) < 270, "Device_A", "Device_B")
+    return X, y, devices
+
+
+@pytest.fixture(scope="session")
+def fitted(records: tuple[FloatArray, IntArray, npt.NDArray[np.str_]]) -> LeanEnsemble:
+    X, y, devices = records
+    return LeanEnsemble().fit(X[:420], y[:420], devices[:420])
 
 
 def write_device_folder(root: Path, name: str, X: FloatArray, y: IntArray) -> Path:

@@ -48,12 +48,12 @@ fill\_min\_density & 0.5 & scattered carriers (measured density 0.07 or below) a
 \toprule
 Symbol & File & Test \\
 \midrule
-\code{OffsetCorrector(OffsetConfig).fit(X_ref)} & \code{preprocessing/offset.py} & \code{test_offset.py}: offset found and removed \\
-\code{.offset_of(x)} $\to$ (delta, carriers) & \code{preprocessing/offset.py} & scattered offsets ignored \\
-\code{.transform_one(x)}, \code{.transform(X)} & \code{preprocessing/offset.py} & row by row, no batch statistics; \code{test_block_fill_*} \\
+\code{OffsetCorrector(OffsetConfig).fit(X_ref)} & \code{preprocess.py} & \code{test_model.py}: offset found and removed \\
+\code{.offset_of(x)} $\to$ (delta, carriers) & \code{preprocess.py} & scattered offsets ignored \\
+\code{.transform_one(x)}, \code{.transform(X)} & \code{preprocess.py} & row by row, no batch statistics; \code{test_block_fill_*} \\
 \code{DomainStats.fit(X, scaling).transform(X, clip)} & \code{preprocessing/domain.py} & \code{test_preprocessing.py}: affine calibration cancels \\
 \code{DeviceClusterer(ClusterConfig).fit(X, y).partition(X_test)} & \code{preprocessing/clustering.py} & one device gives $k=1$ \\
-End to end & \code{models/lean.py} & \code{test_pipeline.py}, \code{test_lean.py} \\
+End to end & \code{model.py} & \code{test_pipeline.py}, \code{test_model.py} \\
 \bottomrule
 \end{tabularx}
 

@@ -110,17 +110,17 @@ docs/reports/            LaTeX report; figures/, generated/ and results/ (JSON) 
 |---|---|
 | Everything CI runs | `uv run poe check` |
 | Auto-fix lint + format | `uv run poe fmt` |
-| One test | `uv run pytest tests/test_inference.py -k order` |
+| One test | `uv run pytest tests/test_infer.py -k order` |
 | Dataset-backed tests | `uv run pytest -m dataset` |
-| Module boundaries only | `uv run lint-imports` |
+| Module boundaries only | `uv run pytest tests/test_infer.py -k research` |
 | Add a runtime dependency | `uv add <pkg>` then `uv run poe requirements`; commit `pyproject.toml`, `uv.lock`, `requirements.txt` |
 | Add a research-only dependency | `uv add --optional research <pkg>` |
 
 ### The feedback loop (user rule)
-After any change to preprocessing/features/models: `uv run poe check`, then `uv run poe train && uv run poe holdout && uv run poe infer && uv run poe score` and compare with `docs/reports/results/final.json`. A drop is a finding — record it in the task log, don't paper over it.
+After any change to preprocessing/features/models: `uv run poe check`, then `uv run poe train && uv run poe holdout && uv run poe infer && uv run poe score` and compare with `docs/ws/report/results/final.json`. A drop is a finding — record it in the task log, don't paper over it.
 
 ### Module boundaries
-`experiments → inference → models → {features, preprocessing, evaluation} → data`; inference must not import experiments/evaluation/matplotlib/lightgbm. A broken contract fails `tests/test_architecture.py`. Fix the design (or write an ADR), don't add ignores.
+`evaluate → train/infer → model → preprocess`, all on `data` and `config`; `infer` must never import `evaluate` or matplotlib (checked by `tests/test_infer.py`). Fix the design (or write an ADR), don't add ignores.
 
 ### CI
 `.github/workflows/ci.yml`: **checks** (uv sync --locked, requirements freshness, ruff, mypy, pytest) and **docker** (build, generate 150 synthetic samples, run the container, validate both files).
@@ -137,7 +137,7 @@ After any change to preprocessing/features/models: `uv run poe check`, then `uv 
 
 ### Steps
 1. Data + deps: [SG-001](guides.md#sg-001) steps 1–2.
-2. Retrain the shipped model (config in `src/robust_har/models/final.py`):
+2. Retrain the shipped model (config in `src/robust_har/model.py`):
    ```bash
    uv run poe train
    ```
@@ -170,7 +170,7 @@ After any change to preprocessing/features/models: `uv run poe check`, then `uv 
 ### Steps
 1. Build the folder:
    ```bash
-   uv run python tools/build_space.py
+   uv run poe space
    ```
 2. On huggingface.co: **New Space** → SDK **Gradio** → name e.g. `robust-har` → public.
 3. Push the folder (needs a write token — keep it out of the repo):
@@ -236,16 +236,16 @@ The discussion grades **every member on every phase** (REQ-G2): problem & design
 | 1 | Why is per-device standardization *exact* for calibration offsets and gains? | `(a·x + b − (a·μ + b)) / (a·σ) = (x − μ)/σ`: the device's own mean/std absorb `a` and `b`. A scaler fitted on another phone can't ([report §II-B](../report/sections/system.tex)). |
 | 2 | How do you know which file came from which phone, without labels? Why not cluster on all features? | k-means on *probe* features, i.e. the lowest training ANOVA F, which are activity-independent; accepted only if silhouette ≥ 0.8 and clusters are large enough. Clustering on all features would find *activities* (static vs dynamic) and erase them (ADR-004). |
 | 3 | Why drop ~246 features, and why not mutual information? | Features ~40–239 are noise-dominated: kNN is at chance on them even within Device_B. Kept, they dominate RBF distances after z-scoring (30.1 % vs 97.3 %). MI keeps 32 of them (81.0 %) because it detects non-linear dependence that doesn't transfer (EXP-003). |
-| 4 | Where is the timer, and why is adaptation spread over every line? | Around `pipeline.predict_one` in `src/robust_har/inference/predictor.py::run`, after the CSV is in memory. The one-off device discovery + statistics is real compute, so it is divided by N and added to every line (ADR-004). File I/O is untimed, per the brief. |
+| 4 | Where is the timer, and why is adaptation spread over every line? | Around `pipeline.predict_one` in `src/robust_har/infer.py::run`, after the CSV is in memory. The one-off device discovery + statistics is real compute, so it is divided by N and added to every line (ADR-004). File I/O is untimed, per the brief. |
 | 5 | What would you do with Device_A data / what are the limitations? | `poe data → poe train → poe experiments`, plus leave-one-device-out CV. Limitations: first-order (affine) correction only; class-mix (prior) shift; outlier-heavy devices (EXP-005); ≈ 10-file mixed folders (EXP-007); validation used for selection. |
 
 ### Phase deep-dives (owner + backup)
 | Phase | Must explain | Docs | Code to walk through |
 |---|---|---|---|
-| Problem & design | requirements, data facts, pipeline, timing contract | REQ, HLD, ADR-003/004, T-003, T-009 | `infer.py`, `inference/predictor.py`, `data/io.py::list_sample_files` |
+| Problem & design | requirements, data facts, pipeline, timing contract | REQ, HLD, ADR-003/004, T-003, T-009 | `infer.py`, `robust_har/infer.py`, `data.py::list_sample_files` |
 | Preprocessing & features | affine proof, device discovery, clipping, ANOVA vs MI/PCA | ADR-004/006, EXP-001/003, T-005/T-006 | `preprocessing/domain.py`, `preprocessing/clustering.py`, `features/selection.py` |
 | Model selection & training | 12 families, 3 protocols, tuning rule, fast SVM, fallback | ADR-005/007/013, EXP-002/004/007, T-007/T-015 | `models/pipeline.py`, `models/cv.py`, `models/fast.py`, `models/final.py` |
-| Evaluation & analysis | ablation, robustness, Sit/Stand errors, sim-shift blind spot, selection bias | EXP-003/005/006, T-008 | `evaluation/metrics.py`, `evaluation/shift.py`, `experiments/*` |
+| Evaluation & analysis | ablation, robustness, Sit/Stand errors, sim-shift blind spot, selection bias | EXP-003/005/006, T-008 | `evaluate.py`, `evaluation/shift.py`, `experiments/*` |
 
 ### Traps examiners like
 - *"You used the validation labels: isn't that cheating?"* → Selection/tuning only, never training (ADR-003); stated in the report; simulated-shift CV reported alongside; we estimate ≈ 0.5 pp optimism.
