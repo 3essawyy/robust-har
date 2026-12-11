@@ -35,5 +35,10 @@
 4. Possible R8 lever: the OOB-adaptive switch fixes noise on 15-64 (72 → 95 %) but costs the combined attack (EXP-011).
 
 ## Notes for next session
+- **Where things are now (ADR-021):** start at `docs/START-HERE.md`; design = `docs/hld.md` + `docs/lld/`; status = `docs/tasks/README.md`; old tasks/plans/v1 HLD = `docs/archive/`. Done tasks move to `docs/archive/tasks-closed/`; plans go in the task file's Plan section.
+- After any edit to `hld.md` or `lld/*.md`: `uv run poe design` (needs Docker running) rebuilds `docs/reports/design/design.{tex,pdf}`; commit both. `poe check` includes the link checker (`tests/test_docs.py`).
+- PR #17 holds T-032, T-033, T-034 (commits up to `df8ea73`); at session end the Docker CI job passed and the Python job was still running: check `gh pr checks 17` first.
+- An empty `docs/RefrenceDocs/` folder may remain locally (it was held open by another program); it is untracked; delete it.
+- Rebuild `dist/code_4.zip` (`HAR_TEAM=4 uv run poe package`) only after T-025 updates the report text.
 - `har-experiments --only assessment` takes about 55 min (9 candidates) and needs the `research` and `assessment` extras (PyTorch). `--only` runs merge into the existing `assessment.json`.
 - `FINAL_CONFIG` still means R6 (the HARPipeline reference); the shipped config is `SHIPPED_CONFIG`.
