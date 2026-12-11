@@ -1,0 +1,61 @@
+\section{Module: preprocess}
+
+\subsection{Purpose}
+Make records from different phones comparable before classification, one record at a time: the \textbf{offset corrector} removes a shared calibration offset, and the \textbf{lean preprocessor} turns 561 raw values into 360 scaled, guarded features. Nothing here reads statistics of the test folder.
+
+\subsection{Approach: the offset corrector}
+\figwide{offset-corrector}{The offset corrector for one record. The top lane runs once when the model is trained; the bottom lane runs for every record.}{fig:corrector}
+
+\paragraph{Fit} on the reference device (Device\_B, the clean one): the \emph{centre} is the per-feature median, and the \emph{tolerance} is $1.5\times$ the 99.9th percentile of $|x-\text{centre}|$ plus $10^{-6}$. A feature is ``outside anything seen'' when its residual exceeds that tolerance.
+
+\paragraph{For one record $x$}
+\begin{enumerate}
+\item Residual $r = x - \text{centre}$ (non-finite entries count as 0).
+\item Flag features with $|r|>\text{tolerance}$. Fewer than \code{min_flagged} (5) flagged features means no offset.
+\item $\delta$ is the median of the flagged residuals. Their median absolute deviation (MAD) must be at most \code{max_mad_ratio} (0.25) times $|\delta|$: the flagged features must \emph{agree} on one offset, otherwise the record is left unchanged.
+\item The carriers are the flagged features within three MADs of $\delta$.
+\item \textbf{Block fill}: if the carriers cover at least \code{fill_min_density} (0.5) of the span between the first and the last carrier, every feature in that span becomes a carrier. Features with a wide natural spread never leave the envelope, yet they belong to a shifted block.
+\item Subtract $\delta$ from the carriers.
+\end{enumerate}
+
+\paragraph{Why per record.} A test folder can be one activity, so any statistic of the folder confuses a different activity with a different phone. A single record carries enough evidence for a block offset on its own, because dozens of features shift together.
+
+\paragraph{Why the agreement test.} Scattered or drifting offsets have no single $\delta$. Subtracting a wrong value would damage a record that was only mildly unusual, so the safe action is to leave it alone.
+
+\subsection{Approach: the lean preprocessor}
+\begin{itemize}
+\item \emph{Clean part}: features 0--14 and 266--560, used as they are; non-finite entries become 0.
+\item \emph{Block part}: features 15--64 minus the record's own block mean (row-centring), which cancels any constant offset on the block with no reference; non-finite entries are left out of the mean.
+\item \emph{Dropped}: features 65--265, a block whose class signal is weak relative to its noise.
+\item \emph{Out-of-range mask}: a clean value with $|x|>1.05$; a block value with $|x-\text{mean}|>2.05$, or a whole block whose standard deviation exceeds 1.05; any non-finite entry.
+\item The 360 values are z-scored with training statistics, then every masked entry is set to 0, the training mean: a value no training phone produced becomes ``no information''.
+\end{itemize}
+The block indices and thresholds come from analysing both devices: raw features lie in $[-1,1]$ and Device\_A's offset sits on 15--135.
+
+\subsection{Code map}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}p{0.17\linewidth}Y}
+\toprule
+Symbol & File & Test \\
+\midrule
+\code{OffsetCorrector(OffsetConfig).fit(X_ref)} & \code{preprocess.py} & \code{test_model.py}: shared block offset removed per record \\
+\code{.offset_of(x)} $\to$ (delta, carriers) & \code{preprocess.py} & isolated spikes are not an offset \\
+\code{.transform_one(x)}, \code{.transform(X)} & \code{preprocess.py} & block fill corrects wide features; scattered carriers left alone \\
+\code{LeanPreprocessor.fit}, \code{.transform_with_mask} & \code{preprocess.py} & 360 features, masked entries are 0; row-centring cancels an offset on 15--64 \\
+\code{CLEAN_310_IDX}, \code{BLOCK_50_IDX} & \code{preprocess.py} & the kept feature blocks \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Failure modes}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.38\linewidth}Y}
+\toprule
+Input & Behaviour \\
+\midrule
+Scattered or drifting offsets (no agreement) & the record is left unchanged by the corrector; the mask absorbs large values \\
+Offset smaller than the envelope & neither corrected nor masked: the model's known weak spot \\
+Noise on the row-centred block & the block's spread exceeds the guard and the whole block is masked \\
+NaN or infinite entries & ignored by the corrector, masked by the preprocessor \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Limits}
+One shared offset per record: two blocks shifted by different amounts on one phone are not both corrected. The envelope is learned from a single reference device, and the block indices assume the brief's 561-feature layout.

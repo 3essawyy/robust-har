@@ -1,6 +1,6 @@
 \section{Releases and fallback}
 
-The model went through named releases, each tagged in git so any of them can be rebuilt. The last three are configurations in \code{src/robust_har/model.py}: R5 is \code{SVM_CORRECTED_CONFIG}, R6 is \code{ADAPTIVE_SVM_CONFIG} and R7, the shipped model, is \code{LEAN_CONFIG}. The code and the notebooks use these descriptive names only.
+The model went through named releases, each tagged in git so any of them can be rebuilt. Only the shipped release (R7) is in the current code; the earlier families live in git history. The code and the notebooks use descriptive names only.
 
 \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.09\linewidth}>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}p{0.30\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}Y}
 \toprule
@@ -15,7 +15,7 @@ R6 & HARPipeline & corrector with block fill, gate 0.15 & ANOVA + RBF SVM & 97.7
 
 \paragraph{Why the front end changed.} R1--R2 standardised each discovered device with its own statistics. That assumes a device in the test folder has a normal class mix; on a folder dominated by one activity it collapsed to 12--65\,\%. Correcting an offset per record instead needs no assumption about the folder, which is why every later release does so.
 
-\paragraph{Fallback.} To return to R6, set \code{SHIPPED_CONFIG = ADAPTIVE_SVM_CONFIG} in \code{final.py} and run \code{uv run poe train}, or check out the \code{r6} tag.
+\paragraph{Fallback.} To return to R6, check out the \code{r6} tag and run \code{uv run poe train} there.
 
 \section{Deployment artefacts}
 

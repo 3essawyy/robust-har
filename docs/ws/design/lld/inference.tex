@@ -7,12 +7,12 @@ Implement the brief's contract: \code{python infer.py <data_dir>} writes \code{r
 The order of work, and the reason for each step, is the one in the grading flow (Figure~\ref{fig:grading}):
 \begin{enumerate}
 \item \textbf{Untimed input.} List \code{<int>.csv} numerically, read every row. An unreadable file becomes an all-NaN row (logged), so line $i$ still matches \code{i.csv}.
-\item \textbf{Timed one-off step.} \code{pipeline.adapt(X)} plus one warm-up \code{predict_one}, giving $T_{\text{adapt}}$. For R7 this is about 4\,ms in total.
-\item \textbf{Timed loop.} \code{perf_counter} just before \code{predict_one(x)} and just after. The charged time of record $i$ is $t_i + T_{\text{adapt}}/N$.
+\item \textbf{Timed one-off step.} One warm-up \code{predict_one}, giving $T_{\text{warm}}$ (a few ms: it loads the models' code paths). The model uses no folder statistics, so there is nothing else to compute.
+\item \textbf{Timed loop.} \code{perf_counter} just before \code{predict_one(x)} and just after. The charged time of record $i$ is $t_i + T_{\text{warm}}/N$.
 \item \textbf{Output.} the integer label on one line of \code{results.txt}, and the charged time with three decimals on one line of \code{time.txt}, per record.
 \end{enumerate}
 
-\code{infer.py} prepends \code{src/} to the import path, so it runs from a plain checkout or an unzipped submission without installing the package. The import contract keeps \code{experiments}, \code{evaluation} and plotting out of this module, so the graded path loads only what it needs.
+\code{infer.py} prepends \code{src/} to the import path, so it runs from a plain checkout or an unzipped submission without installing the package. It never imports \code{evaluate} or plotting (\code{test_infer.py} checks this), so the graded path loads only \code{config}, \code{data}, \code{preprocess} and \code{model}.
 
 \subsection{Code map}
 \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.38\linewidth}>{\raggedright\arraybackslash}p{0.2\linewidth}Y}
@@ -20,8 +20,8 @@ The order of work, and the reason for each step, is the one in the grading flow 
 Symbol & File & Test / contract \\
 \midrule
 \code{infer.py DATA_DIR [--model PATH] [--out-dir DIR] [-q]} & \code{infer.py}, \code{robust_har/infer.py} & default model \code{models/model.pkl} next to \code{infer.py}; default output is the current directory; accepts the \code{data} folder or its parent (\code{test_infer.py}) \\
-\code{infer_folder(data_dir, model_path, out_dir)} $\to$ \code{InferenceRun} & \code{robust_har/infer.py} & used by the final experiment and the web demo \\
-\code{run(pipeline, X, files)}, \code{write_outputs} & \code{robust_har/infer.py} & amortised timing, formats \\
+\code{infer_folder(data_dir, model_path, out_dir)} $\to$ \code{InferenceRun} & \code{robust_har/infer.py} & used by the evaluation (timing), the notebooks and the web demo \\
+\code{run(model, X, files)}, \code{write_outputs} & \code{robust_har/infer.py} & amortised timing, formats \\
 \bottomrule
 \end{tabularx}
 
@@ -33,9 +33,9 @@ Input & Behaviour \\
 Missing model & \code{FileNotFoundError} naming the training command \\
 Empty folder & empty output files \\
 Non-numeric \code{.csv} name & \code{DataFormatError} \\
-NaN values in a record & handled by the model (R7: out-of-range mask) \\
+NaN values in a record & handled by the model (out-of-range mask) \\
 \bottomrule
 \end{tabularx}
 
 \subsection{Measured}
-On the 1444-file holdout, R7 takes about 2\,ms per record locally and 2.4\,ms in Docker. The holdout score is a contract check only, because the shipped model has seen those rows.
+On the 1444-file holdout, the shipped model takes about 2\,ms per record locally and 2.4\,ms in Docker. The holdout score is a contract check only, because the shipped model has seen those rows.

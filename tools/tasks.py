@@ -69,6 +69,8 @@ def package(team: str) -> Path:
 # ----------------------------------------------------------------------------- design/report
 IMAGE = "pandoc/latex:latest"
 PDFLATEX = "pdflatex -interaction=nonstopmode -halt-on-error main.tex"
+TEX_PACKAGES = "ieeetran cleveref subcaption times courier helvetic psnfss"
+"""Missing from the slim pandoc/latex image; the report's IEEE class and fonts need them."""
 
 
 def build_pdf(report: bool, image: str = IMAGE) -> Path:
@@ -77,7 +79,9 @@ def build_pdf(report: bool, image: str = IMAGE) -> Path:
     target = ROOT / "docs" / ("Report.pdf" if report else "Design.pdf")
     bib = f"(bibtex main >/dev/null || true) && {PDFLATEX} >/dev/null && " if report else ""
     cmd = ["docker", "run", "--rm", "-v", f"{folder}:/data", "-w", "/data"]
-    cmd += ["--entrypoint", "sh", image, "-c", f"{PDFLATEX} >/dev/null && {bib}{PDFLATEX}"]
+    setup = f"(tlmgr install {TEX_PACKAGES} && updmap-sys) >/dev/null 2>&1; " if report else ""
+    script = f"{setup}{PDFLATEX} >/dev/null && {bib}{PDFLATEX}"
+    cmd += ["--entrypoint", "sh", image, "-c", script]
     subprocess.run(cmd, check=True)  # noqa: S603 (fixed image, our own files)
     for ext in ("aux", "toc", "log", "out", "bbl", "blg"):
         (folder / f"main.{ext}").unlink(missing_ok=True)

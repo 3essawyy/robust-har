@@ -6,7 +6,7 @@ Everything that leaves the repository: the Docker image, the web demo and the su
 \subsection{Approach}
 \begin{itemize}
 \item \textbf{Image.} \code{python:3.12-slim}, \code{pip install -r requirements.txt}, then a symlink of scikit-learn's bundled OpenMP runtime to \code{/usr/lib/libgomp.so.1}. LightGBM needs OpenMP, and a package-manager install is not reachable from every network, so the image reuses the copy scikit-learn ships. A load check runs at build time so a broken image fails the build, not the grader. The container runs offline and as a non-root user.
-\item \textbf{Requirements.} \code{requirements.txt} mirrors the runtime dependencies of \code{pyproject.toml} (checked by \code{tests/test_infer.py}). \code{lightgbm} is a runtime dependency since R7; PyTorch is not, because only the optional assessment extra trains the neural member.
+\item \textbf{Requirements.} \code{requirements.txt} mirrors the runtime dependencies of \code{pyproject.toml} (checked by \code{tests/test_infer.py}). \code{lightgbm} is a runtime dependency; matplotlib is research-only and not in the image.
 \item \textbf{Archive.} The submission zip holds only what the brief lists, built by one script, so it can be rebuilt identically.
 \end{itemize}
 
@@ -26,8 +26,8 @@ Submission archive (\code{tools/tasks.py package}) & \code{HAR_TEAM=4 uv run poe
 \toprule
 Check & Result \\
 \midrule
-Docker build and run on the holdout (R7) & 1444 lines, 2.4\,ms mean per record \\
-Zip unpacked in a fresh pip environment (R7) & \code{infer.py} runs, 1.9\,ms mean \\
+Docker build and run on the holdout & 1444 lines, 2.4\,ms mean per record \\
+Zip unpacked in a fresh pip environment & \code{infer.py} gives identical predictions; shipped tests pass \\
 Continuous integration & builds the image and runs it on synthetic data on every change \\
 \bottomrule
 \end{tabularx}
