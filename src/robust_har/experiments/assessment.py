@@ -23,6 +23,7 @@ Writes ``docs/reports/results/assessment.json``; it never touches the R6 result 
 
 from __future__ import annotations
 
+import contextlib
 import dataclasses
 import itertools
 import time
@@ -33,7 +34,7 @@ import numpy as np
 from sklearn.model_selection import train_test_split
 
 from robust_har.evaluation.shift import BlockPhone, apply_block, random_block_phones
-from robust_har.experiments.common import Data, FloatArray, IntArray, save_json
+from robust_har.experiments.common import Data, FloatArray, IntArray, load_json, save_json
 from robust_har.experiments.fakephones import BASE_DEVICE, shapes
 from robust_har.models import lean
 from robust_har.models.final import FINAL_CONFIG, R5_CONFIG
@@ -72,6 +73,12 @@ CANDIDATES: dict[str, Factory] = {
     "lean-oob-json": lambda: lean.LeanEnsemble(lean.STATIC_3, oob_weights=lean.OOB_JSON),
     "lean-static3+corr": lambda: lean.LeanEnsemble(lean.STATIC_3, offset_correction=True),
     "R6+soft3": _pipe(_r6_with("soft_vote", {"weights": lean.STATIC_3})),
+    # second round (after the rule amendment, EXP-011 §5): no MLP (nested tuning gave it weight
+    # 0 in both folds; the mean of the two folds' weights), and the OOB switch + corrector
+    "lean-lgbsvm+corr": lambda: lean.LeanEnsemble(lean.LGB_SVM, offset_correction=True),
+    "lean-oob-code+corr": lambda: lean.LeanEnsemble(
+        lean.STATIC_3, oob_weights=lean.OOB_CODE, offset_correction=True
+    ),
 }
 
 TINY = 1.0
@@ -273,6 +280,9 @@ def seeds(data: Data, n: int = 3) -> dict[str, Any]:
 
 def run(data: Data, quick: bool = False, only: list[str] | None = None) -> dict[str, Any]:
     out: dict[str, Any] = {"candidates": {}, "tiny_threshold": TINY, "big_threshold": BIG}
+    if only:  # add to the last full run instead of replacing it
+        with contextlib.suppress(FileNotFoundError):
+            out = load_json("assessment")
     for name, make in CANDIDATES.items():
         if only and name not in only:
             continue

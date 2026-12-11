@@ -1,4 +1,5 @@
-"""The configuration of the shipped model (chosen by experiments E4 — see ADR-007, EXP-004).
+"""Release configurations; the shipped one is ``SHIPPED_CONFIG`` (R7 since EXP-011 / ADR-020;
+R1-R6 were HARPipeline configs chosen by experiments E4-E10, ADR-007 ... ADR-019).
 
 Change this only together with a new experiments run and an ADR update: the report, the
 committed ``models/model.pkl`` and this file must agree.
@@ -9,7 +10,8 @@ from __future__ import annotations
 import dataclasses
 
 from robust_har.features import SelectionConfig
-from robust_har.models.pipeline import PipelineConfig
+from robust_har.models.lean import LGB_SVM, LeanConfig, LeanEnsemble
+from robust_har.models.pipeline import HARPipeline, PipelineConfig
 from robust_har.preprocessing import ClusterConfig, OffsetConfig
 
 R5_CONFIG = PipelineConfig(
@@ -41,11 +43,34 @@ FILL_CONFIG = dataclasses.replace(R5_CONFIG, offset=OffsetConfig(fill_block=True
 FILL_G15_CONFIG = dataclasses.replace(FILL_CONFIG, gate=0.15)
 """FILL_CONFIG with a looser gate: walking-only folders keep the reference statistics."""
 
+R6_CONFIG = FILL_G15_CONFIG
+"""R6 (ADR-019): the last HARPipeline release; fallback of R7."""
+
 RELEASES: dict[str, PipelineConfig] = {
     "R5": R5_CONFIG,
     "fill": FILL_CONFIG,
     "fill-g15": FILL_G15_CONFIG,
 }
+"""HARPipeline release configs (the fake-phones harness scores each of them)."""
 
-FINAL_CONFIG = FILL_G15_CONFIG
-"""The shipped configuration (models/model.pkl is trained from it)."""
+FINAL_CONFIG = R6_CONFIG
+"""The final **HARPipeline** configuration (R6). It is the reference of every HARPipeline-family
+experiment (compare, ablation, tuning, stress, fake phones, notebooks). Since R7 the shipped model
+is :data:`SHIPPED_CONFIG`, a different pipeline family."""
+
+R7_CONFIG = LeanConfig(weights=LGB_SVM, offset_correction=True, offset_reference="Device_B")
+"""R7 (ADR-020, EXP-011): the lean single-sample pipeline (feat/lean-pipeline, Mohamed Ashraf)
+with LightGBM + RBF SVM (0.65 / 0.35, no MLP) behind R6's per-sample offset corrector."""
+
+ReleaseConfig = PipelineConfig | LeanConfig
+
+SHIPPED_CONFIG: ReleaseConfig = R7_CONFIG
+"""The shipped configuration (models/model.pkl is trained from it). Fallback to R6: set this to
+``R6_CONFIG`` and run ``uv run poe train`` (or check out tag ``r6``)."""
+
+
+def build(config: ReleaseConfig) -> HARPipeline | LeanEnsemble:
+    """An unfitted pipeline for a release config of either family."""
+    if isinstance(config, LeanConfig):
+        return LeanEnsemble.from_config(config)
+    return HARPipeline(config)

@@ -51,7 +51,8 @@ def predict_files(files: list[Any] | None) -> tuple[list[list[Any]], str]:
         return rows, "No readable sample."
     Xa = np.vstack(X)
     t0 = time.perf_counter()
-    adaptation = PIPELINE.adapt(Xa)
+    # HARPipeline (R1-R6): clusters + statistics; LeanEnsemble (R7): nothing to adapt
+    adaptation: Any = PIPELINE.adapt(Xa)
     PIPELINE.predict_one(Xa[0], adaptation)  # warm-up (builds the fast path), charged below
     adapt_s = time.perf_counter() - t0
     for p, x in zip(ok, Xa, strict=True):
@@ -61,7 +62,7 @@ def predict_files(files: list[Any] | None) -> tuple[list[list[Any]], str]:
         rows.append([p.name, label, CLASS_NAMES[label], f"{ms:.2f}"])
     note = f"{len(Xa)} sample(s); {adaptation.n_devices} device(s) discovered" + (
         " — using training reference statistics (upload ≥ 60 samples to adapt)."
-        if any(adaptation.fallback)
+        if any(getattr(adaptation, "fallback", []))
         else "."
     )
     return rows, note

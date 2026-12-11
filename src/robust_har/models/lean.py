@@ -18,7 +18,8 @@ NumPy, so inference needs only NumPy, scikit-learn and LightGBM.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping
+from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
@@ -319,7 +320,7 @@ class LeanEnsemble:
         both = dict(self.weights) | (self.oob_weights or {})
         return [n for n in MEMBERS if both.get(n, 0.0) > 0.0 or self.weights.get(n, 0.0) > 0.0]
 
-    def fit(self, X: FloatArray, y: IntArray, devices: Sequence[str] | None = None) -> LeanEnsemble:
+    def fit(self, X: FloatArray, y: IntArray, devices: npt.ArrayLike | None = None) -> LeanEnsemble:
         self.corrector_: OffsetCorrector | None = None
         if self.offset_correction:
             dev = np.asarray(devices) if devices is not None else np.full(len(X), "train")
@@ -327,6 +328,7 @@ class LeanEnsemble:
             ref = self.offset_reference if self.offset_reference in names else names[0]
             self.corrector_ = OffsetCorrector(OffsetConfig(fill_block=True)).fit(X[dev == ref])
             X = self.corrector_.transform(X)
+        self.n_train_seen_ = int(X.shape[0])
         self.pre_ = LeanPreprocessor().fit(X)
         Z = self.pre_.transform(X)
         self.classes_ = np.unique(y)
@@ -361,15 +363,97 @@ class LeanEnsemble:
                 p[is_oob] = self._vote(probs, self.oob_weights)[is_oob]
         return p
 
-    def predict(self, X: FloatArray) -> IntArray:
+    def predict(self, X: FloatArray, adaptation: LeanAdaptation | None = None) -> IntArray:
         out: IntArray = self.classes_[np.argmax(self.predict_proba(X), axis=1)]
         return out
+
+    # ---------------------------------------------------- shipped-model interface (ADR-020)
+    # The inference path (inference/predictor.py, infer.py, app.py) drives a pipeline through
+    # adapt() once per folder and predict_one() per record, as for HARPipeline. This model
+    # needs no folder statistics, so adapt() only records the folder size.
+    @classmethod
+    def from_config(cls, config: LeanConfig) -> LeanEnsemble:
+        return cls(
+            dict(config.weights),
+            oob_weights=dict(config.oob_weights) if config.oob_weights else None,
+            oob_thresh=config.oob_thresh,
+            seed=config.seed,
+            offset_correction=config.offset_correction,
+            offset_reference=config.offset_reference,
+        )
+
+    @property
+    def config(self) -> LeanConfig:
+        return LeanConfig(
+            weights=dict(self.weights),
+            oob_weights=dict(self.oob_weights) if self.oob_weights else None,
+            oob_thresh=self.oob_thresh,
+            seed=self.seed,
+            offset_correction=self.offset_correction,
+            offset_reference=self.offset_reference,
+        )
+
+    @property
+    def n_train_(self) -> int:
+        return int(getattr(self, "n_train_seen_", 0))
+
+    @property
+    def support(self) -> npt.NDArray[np.intp]:
+        """The 360 raw features the model reads (0-14, 15-64 row-centred, 266-560)."""
+        idx: npt.NDArray[np.intp] = np.sort(np.r_[CLEAN_310_IDX, BLOCK_50_IDX]).astype(np.intp)
+        return idx
+
+    def adapt(self, X: FloatArray) -> LeanAdaptation:
+        return LeanAdaptation(n_records=int(np.asarray(X).shape[0]))
+
+    def predict_one(self, x: FloatArray, adaptation: Any = None) -> int:
+        """Predict one raw ``(561,)`` record (what ``infer.py`` times)."""
+        return int(self.predict(np.asarray(x, dtype=np.float64)[None, :])[0])
+
+
+@dataclass(frozen=True)
+class LeanAdaptation:
+    """Folder-level state for the inference loop: none is needed (single-sample model)."""
+
+    n_records: int
+    n_devices: int = 1
+
+
+@dataclass(frozen=True)
+class LeanConfig:
+    """A named, reproducible LeanEnsemble configuration (release configs, models/final.py)."""
+
+    weights: Mapping[str, float]
+    oob_weights: Mapping[str, float] | None = None
+    oob_thresh: int = 15
+    seed: int = 42
+    offset_correction: bool = True
+    offset_reference: str = "Device_B"
+
+    @property
+    def needs_torch(self) -> bool:
+        """True when the MLP is a member (PyTorch is needed to *train*, not to predict)."""
+        w = dict(self.weights) | dict(self.oob_weights or {})
+        return w.get("mlp", 0.0) > 0.0
+
+    def describe(self) -> dict[str, Any]:
+        return {
+            "model": "lean",
+            "weights": dict(self.weights),
+            "oob_weights": dict(self.oob_weights) if self.oob_weights else None,
+            "oob_thresh": self.oob_thresh,
+            "seed": self.seed,
+            "offset_correction": self.offset_correction,
+            "offset_reference": self.offset_reference,
+        }
 
 
 # His named configurations (feat/oob-adaptive @ 360df9f)
 STATIC_3 = {"lgb": 0.50, "mlp": 0.10, "svm": 0.40}
 """His promoted 'final ensemble' (tuned on LODO out-of-fold probabilities)."""
 LGB_MLP_55 = {"lgb": 0.55, "mlp": 0.45}
+LGB_SVM = {"lgb": 0.65, "svm": 0.35}
+"""No MLP: EXP-011 nested tuning (inside the training device) chose lgb/svm 0.7/0.3 and 0.6/0.4."""
 OOB_CODE = {"lgb": 0.45, "mlp": 0.55, "svm": 0.00}
 """OOB weights in the committed code."""
 OOB_JSON = {"lgb": 0.20, "mlp": 0.70, "svm": 0.10}

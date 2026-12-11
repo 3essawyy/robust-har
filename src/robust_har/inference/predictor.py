@@ -6,7 +6,8 @@ Order of work:
    read every sample. A file that cannot be parsed becomes an all-NaN row (logged), so the
    output still has exactly one line per input file; NaNs are imputed as the domain location.
 2. **One-off adaptation (timed):** cluster the test set into devices and estimate their
-   statistics, plus one warm-up prediction. Its wall time ``T_fit`` is *amortized*: every
+   statistics (R1-R6; the single-sample R7 model has nothing to adapt), plus one warm-up
+   prediction. Its wall time ``T_fit`` is *amortized*: every
    sample is charged ``T_fit / N``.
 3. **Per-sample loop (timed):** timer starts right after the sample is in memory and stops
    right after its label is produced. ``time_i = t_i + T_fit / N``, rounded to 3 decimals.
@@ -18,14 +19,14 @@ import logging
 import time
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import numpy.typing as npt
 
 from robust_har.config import N_FEATURES
 from robust_har.data.io import DataFormatError, list_sample_files, read_sample
-from robust_har.models.bundle import load_bundle
-from robust_har.models.pipeline import HARPipeline
+from robust_har.models.bundle import Pipeline, load_bundle
 
 log = logging.getLogger(__name__)
 
@@ -60,12 +61,13 @@ def read_all(files: list[Path]) -> FloatArray:
     return np.vstack(rows) if rows else np.empty((0, N_FEATURES))
 
 
-def run(pipeline: HARPipeline, X: FloatArray, files: list[Path]) -> InferenceRun:
+def run(pipeline: Pipeline, X: FloatArray, files: list[Path]) -> InferenceRun:
     n = X.shape[0]
     if n == 0:
         return InferenceRun([], [], 0.0, 0, files)
     t0 = time.perf_counter()
-    adaptation = pipeline.adapt(X)
+    # HARPipeline -> Adaptation (clusters + statistics); LeanEnsemble -> LeanAdaptation (none)
+    adaptation: Any = pipeline.adapt(X)
     pipeline.predict_one(X[0], adaptation)  # warm-up, charged to the amortized cost
     adapt_seconds = time.perf_counter() - t0
     share = adapt_seconds / n

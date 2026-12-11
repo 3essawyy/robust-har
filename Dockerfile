@@ -17,6 +17,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install -r requirements.txt
+# LightGBM (R7 model member, ADR-020) loads the system OpenMP runtime libgomp.so.1, absent from
+# the slim image. scikit-learn's wheel ships a libgomp; expose that one instead of apt-get, so the
+# build needs no Debian mirror and the process loads a single OpenMP runtime.
+RUN ln -s "$(python -c "import glob, os, sklearn; \
+print(glob.glob(os.path.join(os.path.dirname(sklearn.__file__), os.pardir, 'scikit_learn.libs', 'libgomp*'))[0])")" \
+    /usr/lib/libgomp.so.1
 
 COPY infer.py ./
 COPY src ./src

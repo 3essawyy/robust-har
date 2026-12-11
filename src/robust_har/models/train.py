@@ -13,17 +13,16 @@ from pathlib import Path
 
 from robust_har.config import MODEL_PATH, TRAIN_DIR
 from robust_har.data import load_training
-from robust_har.models.bundle import save_bundle
-from robust_har.models.final import FINAL_CONFIG
-from robust_har.models.pipeline import HARPipeline, PipelineConfig
+from robust_har.models.bundle import Pipeline, save_bundle
+from robust_har.models.final import SHIPPED_CONFIG, ReleaseConfig, build
 
 log = logging.getLogger(__name__)
 
 
-def train(train_dir: Path, config: PipelineConfig = FINAL_CONFIG) -> HARPipeline:
+def train(train_dir: Path, config: ReleaseConfig = SHIPPED_CONFIG) -> Pipeline:
     ts = load_training(train_dir)
     log.info("training on %d records from devices %s", ts.X.shape[0], ts.device_names)
-    return HARPipeline(config).fit(ts.X, ts.y, ts.devices)
+    return build(config).fit(ts.X, ts.y, ts.devices)
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -34,7 +34,7 @@ These prove the system meets the brief. Definitions: [acceptance.md](acceptance.
 | TC-007 | Adaptation beats global scaler; batch = single; fast SVM exact; every family trains | Automated (`tests/test_pipeline.py`) | Pass (2026-11-04) |
 | TC-008 | Metrics, shifts, score CLI | Automated (`tests/test_evaluation.py`) | Pass (2026-11-04) |
 | TC-009 | `infer.py` writes brief-format files in CWD, numeric order, amortized timing, robust to bad files | Automated (`tests/test_inference.py`) | Pass (2026-11-04) |
-| TC-010 | Docker image builds and runs offline; outputs correct | Automated (CI docker job) + Manual | Pass (2026-11-04, manual in session; CI on PR) |
+| TC-010 | Docker image builds and runs offline; outputs correct | Automated (CI docker job) + Manual | Pass (2026-11-04, manual in session; CI on PR). Re-run 2026-12-11 with R7 (T-032): image builds, model loads, holdout folder → 1444 lines, 2.4 ms mean |
 | TC-011 | HF Space serves predictions | Manual | Partial: app tested end-to-end locally via `gradio_client` (80 files → 2 devices); public deploy TODO(team) |
 | TC-012 | Report contains every brief section; numbers generated | Manual | Partial: compiles (6 pages, no undefined refs); team sections + course template TODO |
 | TC-013 | Submission zip contents | Manual | Pass (2026-11-04, `HAR_TEAM=TEST`: 179 files, 4.1 MB; unzipped `infer.py` in a plain-pip venv → 97.31 %); re-run with the real team number |

@@ -12,12 +12,12 @@ dependencies = [
     "scikit-learn>=1.5",
     "scipy>=1.13",
     "joblib>=1.4",
+    "lightgbm>=4.5",
 ]
 
 [project.optional-dependencies]
 # Research-only: experiments, figures, the extra model families compared in the report.
 research = [
-    "lightgbm>=4.5",
     "matplotlib>=3.9",
     "py7zr>=0.22",
     "torch>=2.4",

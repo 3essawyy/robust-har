@@ -17,7 +17,8 @@ from robust_har.config import MODEL_PATH, TRAIN_DIR
 from robust_har.data import load_training, split_training, write_holdout
 from robust_har.data.io import load_ground_truth, load_samples
 from robust_har.models import load_bundle
-from robust_har.models.final import FINAL_CONFIG
+from robust_har.models.final import FINAL_CONFIG, SHIPPED_CONFIG, build
+from robust_har.models.lean import LeanEnsemble
 from robust_har.models.pipeline import HARPipeline
 
 pytestmark = [
@@ -28,6 +29,10 @@ pytestmark = [
 LODO_FLOOR = 0.965
 """Measured 0.9767 (held-out A) / 0.9770 (held-out B) on 2026-11-28 with FINAL_CONFIG,
 minus 1 pp (ADR-015). Raise it when the model improves; never lower it to make a change pass."""
+
+SHIPPED_LODO_FLOOR = 0.974
+"""R7 (ADR-020): measured 0.9853 (held-out A) / 0.9839 (held-out B) on 2026-12-11 (EXP-011),
+minus 1 pp. Same rule: raise it when the shipped model improves, never lower it."""
 
 
 def test_both_devices_present() -> None:
@@ -45,6 +50,14 @@ def test_leave_one_device_out_accuracy(held: str) -> None:
     assert (pipe.predict(ts.X[te]) == ts.y[te]).mean() >= LODO_FLOOR
 
 
+@pytest.mark.parametrize("held", ["Device_A", "Device_B"])
+def test_shipped_config_leave_one_device_out_accuracy(held: str) -> None:
+    ts = load_training(TRAIN_DIR)
+    tr, te = ts.devices != held, ts.devices == held
+    pipe = build(SHIPPED_CONFIG).fit(ts.X[tr], ts.y[tr], ts.devices[tr])
+    assert (pipe.predict(ts.X[te]) == ts.y[te]).mean() >= SHIPPED_LODO_FLOOR
+
+
 def test_shipped_model_on_holdout_folder(tmp_path: Path) -> None:
     _, val = split_training(load_training(TRAIN_DIR))
     write_holdout(val, tmp_path)
@@ -53,5 +66,9 @@ def test_shipped_model_on_holdout_folder(tmp_path: Path) -> None:
     pipeline, _ = load_bundle(MODEL_PATH)
     pred = pipeline.predict(X)
     assert (pred == y).mean() >= 0.95  # seen rows: a sanity check, not an accuracy estimate
-    assert pipeline.adapt(X).n_devices == 2
+    if isinstance(pipeline, HARPipeline):
+        assert pipeline.adapt(X).n_devices == 2  # R1-R6 discover both devices
+    else:
+        assert isinstance(pipeline, LeanEnsemble)
+        assert pipeline.adapt(X).n_devices == 1  # R7 is single-sample: nothing to discover
     assert np.bincount(pred, minlength=6).min() > 0

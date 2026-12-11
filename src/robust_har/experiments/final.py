@@ -29,16 +29,25 @@ from robust_har.inference.predictor import run as infer_run
 from robust_har.models.bundle import load_bundle
 
 
+def _n_support_vectors(pipeline: Any) -> str:
+    """Support vectors of the (main) SVM, if the shipped model has one."""
+    svm: Any = getattr(pipeline, "model", None)
+    if svm is None:  # R7: the SVM is a member of the lean ensemble
+        svm = getattr(pipeline, "members_", {}).get("svm")
+    return str(int(svm.support_vectors_.shape[0])) if hasattr(svm, "support_vectors_") else "--"
+
+
 def run(data: Data, quick: bool = False) -> dict[str, Any]:
     pipeline, meta = load_bundle(MODEL_PATH)
     files = [Path(f"{i + 1}.csv") for i in range(data.X_val.shape[0])]
     res = infer_run(pipeline, data.X_val, files)
     pred = np.array(res.predictions, dtype=np.int64)
     ev = evaluate(data.y_val, pred)
-    ad = pipeline.adapt(data.X_val)
-    dev = ad.assignment.labels
+    # per real device (validation rows of Device_A, then Device_B); R1-R6 used the discovered
+    # clusters, which equal the devices on this data (EXP-008), and R7 discovers none (ADR-020)
     per_device = [
-        evaluate(data.y_val[dev == c], pred[dev == c]).accuracy for c in range(ad.n_devices)
+        evaluate(data.y_val[data.val_devices == d], pred[data.val_devices == d]).accuracy
+        for d in dict.fromkeys(data.val_devices)
     ]
     secs = np.array(res.seconds)
     rounded = np.round(secs, 3)
@@ -125,9 +134,7 @@ def run(data: Data, quick: bool = False) -> dict[str, Any]:
             "SitStand": str(int(cm[3, 4] + cm[4, 3])),
             "NSelected": str(int(pipeline.support.size)),
             "ModelMB": f"{MODEL_PATH.stat().st_size / 1e6:.1f}",
-            "NSV": str(int(pipeline.model.support_vectors_.shape[0]))
-            if hasattr(pipeline.model, "support_vectors_")
-            else "--",
+            "NSV": _n_support_vectors(pipeline),
         }
     )
     names = dict(enumerate(CLASS_NAMES))

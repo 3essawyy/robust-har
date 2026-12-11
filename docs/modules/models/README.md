@@ -2,7 +2,8 @@
 
 - **Owner:** TBD
 - **Status:** Implemented
-- **Code:** `src/robust_har/models/` (`pipeline.py`, `zoo.py`, `cv.py`, `final.py`, `train.py`, `bundle.py`, `fast.py`)
+- **Code:** `src/robust_har/models/` (`pipeline.py`, `lean.py`, `zoo.py`, `cv.py`, `final.py`, `train.py`, `bundle.py`, `fast.py`)
+- **Since R7 (ADR-020):** the shipped model is `LeanEnsemble` (`lean.py`, config `SHIPPED_CONFIG = R7_CONFIG` in `final.py`, built by `final.build`); `HARPipeline` + `FINAL_CONFIG` (R6) remain the reference of the HARPipeline-family experiments. Both expose `adapt` / `predict_one` / `predict`, which is all `inference` uses. The text below still describes the HARPipeline (rewrite: T-025).
 - **Tasks:** T-007, T-009
 - **ADRs:** ADR-005, ADR-007, ADR-008
 

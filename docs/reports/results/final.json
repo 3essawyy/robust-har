@@ -4,66 +4,28 @@
     "sklearn_version": "1.9.1",
     "numpy_version": "2.5.4",
     "python": "3.12.16",
-    "created_utc": "2026-12-09T23:10:58Z",
+    "created_utc": "2026-12-11T13:55:57Z",
     "n_train": 7209,
-    "n_selected_features": 339,
+    "n_selected_features": 360,
     "config": {
-      "scaling": "zscore",
-      "clip": 3.0,
-      "adapt": true,
-      "selection": {
-        "method": "anova",
-        "threshold": 100.0,
-        "k": null,
-        "min_variance": 1e-08,
-        "seed": 0
+      "model": "lean",
+      "weights": {
+        "lgb": 0.65,
+        "svm": 0.35
       },
-      "reduction": {
-        "method": "none",
-        "n_components": null,
-        "seed": 0
-      },
-      "model": "svc_rbf",
-      "model_params": {
-        "C": 100.0,
-        "gamma": "scale"
-      },
-      "cluster": {
-        "probe_quantile": 0.25,
-        "n_components": 2,
-        "k_max": 4,
-        "min_silhouette": 0.8,
-        "min_fraction": 0.05,
-        "min_size": 5,
-        "silhouette_sample": 2000,
-        "seed": 0
-      },
-      "min_stats_size": 12,
-      "fallback_model": "svc_rbf",
-      "fallback_params": {
-        "C": 100.0,
-        "gamma": "scale"
-      },
+      "oob_weights": null,
+      "oob_thresh": 15,
+      "seed": 42,
       "offset_correction": true,
-      "offset_reference": "Device_B",
-      "offset": {
-        "envelope_factor": 1.5,
-        "envelope_percentile": 99.9,
-        "min_flagged": 5,
-        "max_mad_ratio": 0.25,
-        "fill_block": true,
-        "fill_min_density": 0.5
-      },
-      "gate": 0.15,
-      "seed": 0
+      "offset_reference": "Device_B"
     },
-    "train_seconds": 7.5
+    "train_seconds": 28.01
   },
-  "accuracy": 0.9993074792243767,
-  "macro_f1": 0.9993473243491445,
+  "accuracy": 1.0,
+  "macro_f1": 1.0,
   "per_device_accuracy": [
     1.0,
-    0.9986149584487535
+    1.0
   ],
   "per_class": [
     {
@@ -93,17 +55,17 @@
     {
       "label": 3,
       "name": "Sitting",
-      "precision": 0.996,
+      "precision": 1.0,
       "recall": 1.0,
-      "f1": 0.9979959919839679,
+      "f1": 1.0,
       "support": 249
     },
     {
       "label": 4,
       "name": "Standing",
       "precision": 1.0,
-      "recall": 0.9961832061068703,
-      "f1": 0.9980879541108987,
+      "recall": 1.0,
+      "f1": 1.0,
       "support": 262
     },
     {
@@ -152,8 +114,8 @@
       0,
       0,
       0,
-      1,
-      261,
+      0,
+      262,
       0
     ],
     [
@@ -165,18 +127,12 @@
       272
     ]
   ],
-  "top_confusions": [
-    [
-      "Standing",
-      "Sitting",
-      1
-    ]
-  ],
-  "adapt_seconds": 0.24961740000071586,
-  "time_mean_ms": 0.7712596260744676,
-  "time_p95_ms": 1.0144352347413788,
-  "time_max_ms": 1.784865235480377,
-  "time_total_s": 1.1136989000515312,
-  "time_rounded_total_s": 1.4460000000000004,
-  "n_devices": 2
+  "top_confusions": [],
+  "adapt_seconds": 0.028418999980203807,
+  "time_mean_ms": 2.2064777697166273,
+  "time_p95_ms": 3.558215746278597,
+  "time_max_ms": 7.1126807699047045,
+  "time_total_s": 3.18615389947081,
+  "time_rounded_total_s": 3.2410000000000005,
+  "n_devices": 1
 }

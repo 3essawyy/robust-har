@@ -1755,6 +1755,7 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "joblib" },
+    { name = "lightgbm" },
     { name = "numpy" },
     { name = "pandas" },
     { name = "scikit-learn" },
@@ -1766,7 +1767,6 @@ app = [
     { name = "gradio" },
 ]
 research = [
-    { name = "lightgbm" },
     { name = "matplotlib" },
     { name = "py7zr" },
     { name = "torch" },
@@ -1787,7 +1787,7 @@ dev = [
 requires-dist = [
     { name = "gradio", marker = "extra == 'app'", specifier = ">=5.0" },
     { name = "joblib", specifier = ">=1.4" },
-    { name = "lightgbm", marker = "extra == 'research'", specifier = ">=4.5" },
+    { name = "lightgbm", specifier = ">=4.5" },
     { name = "matplotlib", marker = "extra == 'research'", specifier = ">=3.9" },
     { name = "numpy", specifier = ">=2.0" },
     { name = "pandas", specifier = ">=2.2" },

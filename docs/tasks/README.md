@@ -37,3 +37,5 @@ Milestone: **M1 = submission** (report PDF, `code_<team>.zip`, model, Dockerfile
 | [T-029](closed/T-029-rename-robust-har.md) | Rename NNP → Robust HAR (package `robust_har`, CLI `har-*`) | all | T-022 | S007 | Done (R5 retrained, numbers identical) |
 | [T-030](closed/T-030-block-fill.md) | Contiguous block fill in the offset corrector (levers 2 + 4), named release configs | preprocessing, experiments | T-029 | S007 | Done (fill + gate 0.15 = R6 candidate) |
 | [T-031](closed/T-031-release-r6.md) | Release R6: ship fill + gate 0.15, retrain, full experiments, tags r5/r6 | models, experiments, docs | T-030 | S007 | Done |
+| [T-032](open/T-032-lean-assessment-r7.md) | Assess the lean pipeline (feat/oob-adaptive) vs R6 on one harness; release R7 (lean LGB+SVM + R6 corrector) | models, experiments, inference, deploy | T-031 | S008 | In review (PR open) |
+| [T-033](open/T-033-notebooks-r7.md) | Update both notebooks for R7 | notebooks, docs | T-032 | before submission | Todo |

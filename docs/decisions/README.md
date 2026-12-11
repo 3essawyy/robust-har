@@ -23,6 +23,7 @@ Never delete or rewrite an accepted ADR. To change a decision, add a new ADR and
 | [ADR-017](ADR-017-offset-reference-and-fakephones.md) | Clean device (Device_B) as offset-correction reference; LODO + fake phones as selection criterion | Accepted | 2026-12-08 |
 | [ADR-018](ADR-018-uci-har-provenance.md) | Training data verified as public UCI HAR rows; public dataset unused until the TA approves | Accepted | 2026-12-09 |
 | [ADR-019](ADR-019-block-fill-and-gate.md) | Contiguous block fill (density ≥ 0.5) and gate 0.15: R6 | Accepted | 2026-12-10 |
+| [ADR-020](ADR-020-ship-lean-corrector-r7.md) | Ship the lean single-sample pipeline (LightGBM + SVM) behind R6's offset corrector: R7; LightGBM becomes a runtime dependency | Proposed (PR open) | 2026-12-11 |
 
 ## Open decisions
 | Topic | Decide when |
