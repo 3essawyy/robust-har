@@ -5,10 +5,9 @@ Order of work:
 1. **I/O (not timed, as the brief requires):** list ``<int>.csv`` files in numeric order and
    read every sample. A file that cannot be parsed becomes an all-NaN row (logged), so the
    output still has exactly one line per input file; NaNs are imputed as the domain location.
-2. **One-off adaptation (timed):** cluster the test set into devices and estimate their
-   statistics (R1-R6; the single-sample R7 model has nothing to adapt), plus one warm-up
-   prediction. Its wall time ``T_fit`` is *amortized*: every
-   sample is charged ``T_fit / N``.
+2. **One-off adaptation (timed, R1-R6):** cluster the test set into devices and estimate
+   their statistics. Its wall time is amortized over every sample. R7 reads and predicts
+   each CSV individually and needs no folder statistics.
 3. **Per-sample loop (timed):** timer starts right after the sample is in memory and stops
    right after its label is produced. ``time_i = t_i + T_fit / N``, rounded to 3 decimals.
 """
@@ -27,6 +26,7 @@ import numpy.typing as npt
 from robust_har.config import N_FEATURES
 from robust_har.data.io import DataFormatError, list_sample_files, read_sample
 from robust_har.models.bundle import Pipeline, load_bundle
+from robust_har.models.lean import LeanEnsemble
 
 log = logging.getLogger(__name__)
 
@@ -68,7 +68,6 @@ def run(pipeline: Pipeline, X: FloatArray, files: list[Path]) -> InferenceRun:
     t0 = time.perf_counter()
     # HARPipeline -> Adaptation (clusters + statistics); LeanEnsemble -> LeanAdaptation (none)
     adaptation: Any = pipeline.adapt(X)
-    pipeline.predict_one(X[0], adaptation)  # warm-up, charged to the amortized cost
     adapt_seconds = time.perf_counter() - t0
     share = adapt_seconds / n
 
@@ -97,8 +96,20 @@ def infer_folder(data_dir: Path, model_path: Path, out_dir: Path) -> InferenceRu
     pipeline, meta = load_bundle(model_path)
     log.info("model: %s (%s features)", meta["config"]["model"], meta["n_selected_features"])
     files = list_sample_files(resolve_data_dir(data_dir))
-    X = read_all(files)
-    result = run(pipeline, X, files)
+    if isinstance(pipeline, LeanEnsemble):
+        predictions: list[int] = []
+        seconds: list[float] = []
+        for file in files:
+            x = read_all([file])[0]
+            start = time.perf_counter()
+            label = pipeline.predict_one(x)
+            elapsed = time.perf_counter() - start
+            predictions.append(label)
+            seconds.append(elapsed)
+        result = InferenceRun(predictions, seconds, 0.0, int(bool(files)), files)
+    else:
+        X = read_all(files)
+        result = run(pipeline, X, files)
     write_outputs(result, out_dir)
     log.info(
         "%d samples, %d discovered device(s), adapt %.3fs, mean %.3f ms/sample",

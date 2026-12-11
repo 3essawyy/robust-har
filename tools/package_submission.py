@@ -31,8 +31,15 @@ EXCLUDE_PARTS = {"__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache"}
 
 
 def collect() -> list[tuple[Path, str]]:
-    items: list[tuple[Path, str]] = [(ROOT / "README.md", "readme.md")]
-    items += [(ROOT / f, f) for f in INCLUDE_FILES if (ROOT / f).exists()]
+    required = ["README.md", *INCLUDE_FILES]
+    missing = [f for f in required if not (ROOT / f).is_file()]
+    if missing:
+        raise FileNotFoundError(f"required submission files missing: {missing}")
+    items: list[tuple[Path, str]] = [
+        (ROOT / "README.md", "readme.md"),
+        (ROOT / "README.md", "README.md"),
+    ]
+    items += [(ROOT / f, f) for f in INCLUDE_FILES]
     for d in INCLUDE_DIRS:
         for p in sorted((ROOT / d).rglob("*")):
             if p.is_file() and not EXCLUDE_PARTS & set(p.parts):
@@ -42,11 +49,13 @@ def collect() -> list[tuple[Path, str]]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--team", default=os.environ.get("HAR_TEAM", "TEAM_NN"))
+    parser.add_argument("--team", type=int, default=os.environ.get("HAR_TEAM", "4"))
     args = parser.parse_args(argv)
+    if args.team < 1:
+        parser.error("--team must be a positive integer")
+    items = collect()
     out = ROOT / "dist" / f"code_{args.team}.zip"
     out.parent.mkdir(parents=True, exist_ok=True)
-    items = collect()
     with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED) as z:
         for src, arc in items:
             z.write(src, arc)

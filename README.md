@@ -46,7 +46,7 @@ python infer.py /path/to/data
 ```
 Reads `1.csv … N.csv` in numeric order, loads `models/model.pkl` automatically, and writes `results.txt` (one label 0–5 per line) and `time.txt` (seconds per sample, 3 decimals) to the **current working directory**. Options: `--model PATH`, `--out-dir DIR`, `-q`.
 
-**Timing rule:** files are read first (disk I/O is untimed, per the brief). Any one-off step before the loop (for R7 only a warm-up prediction, a few ms) is timed and divided equally over all lines. Each line = that record's preprocessing + prediction time + its share of the one-off step ([ADR-004](docs/decisions/ADR-004-unlabeled-test-time-adaptation.md)).
+**Timing rule:** R7 reads each CSV, starts the timer, predicts once, and stops the timer. Each line includes that record's preprocessing and inference. Historical R1-R6 pipelines still charge their batch adaptation across all samples.
 
 ### Docker
 ```bash

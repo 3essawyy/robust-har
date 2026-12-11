@@ -6,6 +6,7 @@ Milestone: **M1 = submission** (report PDF, `code_<team>.zip`, model, Dockerfile
 
 | ID | Title | Modules | Depends on | Target | Status |
 |---|---|---|---|---|---|
+| [T-036](open/T-036-audit-corrections.md) | Correct evaluation provenance, fallback routing, timing and packaging | experiments, inference, tools | T-032 | submission | In progress; regression checks added, real-data runs pending |
 | [T-001](../archive/tasks-closed/T-001-docs-scaffold.md) | Docs scaffold, REQs, HLD, ADRs, task breakdown | docs | — | W+0 | Done |
 | [T-002](../archive/tasks-closed/T-002-repo-skeleton-ci.md) | Repo skeleton, tooling, CI | all | T-001 | W+0 | Done |
 | [T-003](../archive/tasks-closed/T-003-data-module.md) | Data module: loaders, numeric ordering, download | data | T-002 | W+0 | Done |

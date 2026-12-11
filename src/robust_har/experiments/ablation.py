@@ -29,7 +29,7 @@ def variants(n_selected: int) -> list[tuple[str, PipelineConfig]]:
     f = FINAL_CONFIG
     r = dataclasses.replace
     return [
-        ("Shipped pipeline", f),
+        ("R6 reference pipeline", f),
         ("No per-device adaptation (global scaler)", r(f, adapt=False)),
         ("No feature selection (all 561)", r(f, selection=SelectionConfig(method="none"))),
         ("No adaptation and no selection", r(f, adapt=False, selection=SelectionConfig("none"))),

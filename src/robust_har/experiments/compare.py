@@ -59,7 +59,9 @@ def run(data: Data, quick: bool = False) -> dict[str, Any]:
     k = 3 if quick else 5
     results: list[dict[str, Any]] = []
     for name in MODEL_NAMES:
-        cfg = dataclasses.replace(FINAL_CONFIG, model=name, model_params={})
+        cfg = dataclasses.replace(
+            FINAL_CONFIG, model=name, model_params={}, fallback_model=name, fallback_params={}
+        )
         t0 = time.perf_counter()
         cv = in_domain_cv(cfg, tr.X, tr.y, tr.devices, k=k)
         sh = shifted_cv(cfg, tr.X, tr.y, tr.devices, SIM_SHIFT, k=k)
@@ -118,8 +120,9 @@ def run(data: Data, quick: bool = False) -> dict[str, Any]:
         rows,
         "Model families with the same preprocessing (ANOVA "
         f"$F>{FINAL_CONFIG.selection.threshold:g}$,"
-        f" clip $\\pm{FINAL_CONFIG.clip:g}$). Accuracy in \\%; {k}-fold CV on Device\\_B; "
-        "validation = released eval\\_data (never trained on).",
+        f" clip $\\pm{FINAL_CONFIG.clip:g}$). Accuracy in \\%; {k}-fold CV on the training "
+        "split of Device\\_A and Device\\_B; validation is the held-out split. "
+        "Both main and fallback classifiers use the named model family.",
         "tab:compare",
         wide=True,
     )

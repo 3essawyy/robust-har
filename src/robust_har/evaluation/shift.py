@@ -80,7 +80,7 @@ def random_block_phones(
     phones: list[BlockPhone] = []
     for _ in range(n):
         w = int(rng.integers(width[0], width[1]))
-        s = int(rng.integers(0, n_features - w))
+        s = int(rng.integers(0, n_features - w + 1))
         d = float(rng.choice([-1.0, 1.0]) * rng.uniform(*magnitude))
         phones.append(BlockPhone(s, w, d))
     return phones

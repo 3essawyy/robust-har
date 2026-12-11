@@ -46,6 +46,7 @@ def run(data: Data, quick: bool = False) -> dict[str, Any]:
                 FINAL_CONFIG,
                 selection=SelectionConfig("anova", threshold=thr),
                 model_params={"C": C, "gamma": "scale"},
+                fallback_params={"C": C, "gamma": "scale"},
             )
             val = validate(cfg, tr.X, tr.y, tr.devices, data.X_val, data.y_val)
             sh = (
@@ -74,7 +75,9 @@ def run(data: Data, quick: bool = False) -> dict[str, Any]:
         p = HARPipeline(n_feat_probe).fit(tr.X, tr.y, tr.devices)
         base_gamma = float(p.model._gamma)
         cfg = dataclasses.replace(
-            n_feat_probe, model_params={"C": chosen["C"], "gamma": base_gamma * g}
+            n_feat_probe,
+            model_params={"C": chosen["C"], "gamma": base_gamma * g},
+            fallback_params={"C": chosen["C"], "gamma": base_gamma * g},
         )
         val = validate(cfg, tr.X, tr.y, tr.devices, data.X_val, data.y_val)
         gammas.append({"gamma_mult": g, "gamma": base_gamma * g, "validation": val.accuracy})
@@ -90,6 +93,7 @@ def run(data: Data, quick: bool = False) -> dict[str, Any]:
                 clip=clip,
                 selection=SelectionConfig("anova", threshold=chosen["f_threshold"]),
                 model_params={"C": chosen["C"], "gamma": "scale"},
+                fallback_params={"C": chosen["C"], "gamma": "scale"},
             )
             val = validate(cfg, tr.X, tr.y, tr.devices, data.X_val, data.y_val)
             sh = shifted_cv(cfg, tr.X, tr.y, tr.devices, SIM_SHIFT, k=k).mean

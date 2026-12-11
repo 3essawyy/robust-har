@@ -16,10 +16,10 @@ Implement the brief's §9 contract: `python infer.py <data_dir>` → `results.tx
 | Consumes | data (`list_sample_files`, `read_sample`), models (`load_bundle`; any pipeline with `adapt` / `predict_one`) | |
 
 ## Internal design (order of work)
-1. **Untimed I/O:** list `<int>.csv` numerically and read every row. An unreadable file becomes an all-NaN row (logged), so line *i* still matches `i.csv`.
-2. **Timed one-off:** `pipeline.adapt(X)` plus one warm-up `predict_one` → `T_adapt`. R7: about 4 ms in total (nothing to adapt; the warm-up loads the models' code paths).
-3. **Timed loop:** `perf_counter` just before `predict_one(x)` (record already in memory) and just after. Charged time = `t_i + T_adapt / N`.
-4. Write `"{label}\n"` and `"{seconds:.3f}\n"` per record.
+1. List sample files in numeric order.
+2. For R7, read one CSV, start the timer, predict once, then stop the timer. Parse failures are logged and replaced with an all-missing record.
+3. Historical R1-R6 pipelines read the folder and charge batch adaptation across samples.
+4. Write one label and one three-decimal time per record. No warm-up prediction is performed.
 
 `infer.py` prepends `src/` to `sys.path`, so it runs from a plain checkout or the unzipped submission without installing the package. The `forbidden` import contract keeps `experiments`, `evaluation` and plotting out of this module.
 

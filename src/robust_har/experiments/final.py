@@ -1,4 +1,4 @@
-"""E6 — the shipped model on the validation set through the real inference path.
+"""E6 — a training-split model on held-out validation through the real inference path.
 
 Uses :func:`robust_har.inference.predictor.run`, i.e. the exact code ``infer.py`` executes (cluster,
 adapt, per-sample timed loop), so the reported accuracy and timings are the ones a grader
@@ -26,7 +26,7 @@ from robust_har.experiments.common import (
     save_json,
 )
 from robust_har.inference.predictor import run as infer_run
-from robust_har.models.bundle import load_bundle
+from robust_har.models.final import SHIPPED_CONFIG, build
 
 
 def _n_support_vectors(pipeline: Any) -> str:
@@ -38,7 +38,17 @@ def _n_support_vectors(pipeline: Any) -> str:
 
 
 def run(data: Data, quick: bool = False) -> dict[str, Any]:
-    pipeline, meta = load_bundle(MODEL_PATH)
+    # The deployed bundle includes these validation rows. Fit a separate evaluation model.
+    train_rows = {row.tobytes() for row in data.train.X}
+    if any(row.tobytes() in train_rows for row in data.X_val):
+        raise ValueError("training and validation contain identical feature rows")
+    pipeline = build(SHIPPED_CONFIG).fit(data.train.X, data.train.y, data.train.devices)
+    meta = {
+        "config": pipeline.config.describe(),
+        "n_train": pipeline.n_train_,
+        "evaluation_protocol": "device-class-stratified held-out split",
+        "deployed_bundle_used": False,
+    }
     files = [Path(f"{i + 1}.csv") for i in range(data.X_val.shape[0])]
     res = infer_run(pipeline, data.X_val, files)
     pred = np.array(res.predictions, dtype=np.int64)
@@ -118,7 +128,7 @@ def run(data: Data, quick: bool = False) -> dict[str, Any]:
             ]
             for c in ev.per_class
         ],
-        "Shipped model on the validation set, through the real \\texttt{infer.py} path (\\%).",
+        "Release configuration fitted on the training split, scored on held-out rows (\\%).",
         "tab:per_class",
     )
     latex_macros(

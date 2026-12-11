@@ -8,6 +8,14 @@
 ## Responsibility
 Produce every number, table and figure of the report, reproducibly: `uv run poe experiments [--only STAGE …] [--quick]`. Conclusions are written up as EXP records in [experiments/](../experiments/README.md).
 
+The `final` stage fits the shipped configuration on the training split and evaluates the
+held-out split. It rejects identical feature rows across these partitions. Running this
+stage trains an evaluation model. The deployment bundle is trained on all released rows,
+so replaying the holdout folder through that bundle checks the inference contract only.
+Model comparisons update both the main and fallback classifier. Tuning applies each
+parameter choice to both prediction routes. Historical result files predate these fixes
+and require regeneration before supporting new conclusions.
+
 | Stage | Question | Record |
 |---|---|---|
 | `eda` | What is in the data, what shifts, which features are noise? | [EXP-001](../experiments/EXP-001-shift-diagnosis.md) |
