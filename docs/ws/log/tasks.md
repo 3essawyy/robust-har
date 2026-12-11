@@ -407,7 +407,11 @@ Teammates are "drowning": 42 source files for a model that needs two of them. Ke
 Signed-off blueprint (grill session, decisions D1-D8): `src/robust_har/{config,data,preprocess,model,train,infer,evaluate}.py`; adaptive-SVM family, MLP/OOB/trigger, fake-phones/attack harness and 12 experiment stages removed (results stay in `docs/ws/report/results/` and this log); report metrics = held-out within-device split + LODO, timing from the shipped model; saved comparisons read from JSON; `models/model.pkl` retrained at the new module path and committed only if all 1,444 holdout predictions are identical; tests 16 → 5 (+ repo-only `test_docs.py`); `tools/tasks.py`; both notebooks rewritten for the lean model.
 
 ### Acceptance criteria
-- [ ] Retrained model: holdout predictions identical to the previous bundle
-- [ ] `poe experiments`: validation 99.24 % (10/11 errors Sitting↔Standing), LODO 98.53 / 98.39; nothing at 100 %
-- [ ] Both notebooks re-executed, 0 errors
-- [ ] `poe check` green; unzipped copy: identical predictions, shipped tests pass, notebook re-runs
+- [x] Retrained model: holdout predictions identical to the previous bundle (all 1,444)
+- [x] `poe experiments`: validation 99.24 % (10/11 errors Sitting↔Standing), LODO 98.53 / 98.39; nothing at 100 %
+- [x] Both notebooks re-executed, 0 errors (owner column removed: the brief asks for a workload section, not module owners)
+- [x] `poe check` green (52 passed); unzipped copy (27 files): identical predictions, 43 tests pass (4 dataset skips), notebook code re-runs
+- [x] README quick start (where records go, where outputs appear)
+
+### Follow-ups
+- Report text rewrite around the shipped model (T-025): workload section as contributions, no module owners; LLD prose still describes removed modules (code maps updated only); Design.pdf not rebuilt.

@@ -3,9 +3,9 @@
 Read this first in every session. It is the operating manual for whoever (Claude or a human) continues the work. Mirrors the GATP repo's system, adapted to an ML project.
 
 ## Roles
-- Team 4, three members (names and module owners: [docs/ws/design/lld/overview.tex](docs/ws/design/lld/overview.tex)). Claude plans, implements, experiments and tests.
+- Team 4, three members (names: [docs/ws/design/lld/overview.tex](docs/ws/design/lld/overview.tex)). The brief requires a Workload Distribution section in the report (contributions), not module ownership; do not add owner labels to deliverables. Claude plans, implements, experiments and tests.
 - No PR review. Claude opens and squash-merges its own PRs.
-- Each module has a component owner (recorded in the LLD overview). Owners prepare for the oral discussion through the task docs' **Explain it** sections (in `docs/ws/log/tasks.md`) and the study guide in `docs/ws/log/guides.md`.
+- Every member must understand every phase for the oral discussion (REQ-G2); they prepare through the task docs' **Explain it** sections (in `docs/ws/log/tasks.md`) and the study guide in `docs/ws/log/guides.md`.
 
 ## Session protocol
 **Start of session**
@@ -50,7 +50,7 @@ Read this first in every session. It is the operating manual for whoever (Claude
 - **Only the TA re-release `data/Student_Release_v2/Device_*` is used** (ADR-015); the first release and its `eval_data` are retired. Held-out rows (the 20 % split, a leave-one-device-out fold, `data/holdout`) never fit the model that scores them. Leave-one-device-out is the accuracy estimate; the shipped model (trained on all rows) scoring the holdout is a contract check only.
 - Test-time adaptation may use the **unlabeled** test features only (ADR-004); its cost is amortized into every line of `time.txt`, never hidden.
 - The dataset is never committed (`data/` is gitignored). The model bundle `models/model.pkl` is committed (ADR-008).
-- `infer.py` must keep the brief's contract (§9): numeric file order, one integer 0–5 per line in `results.txt`, one 3-decimal time per line in `time.txt`, both in the working directory. `tests/test_inference.py` guards this.
+- `infer.py` must keep the brief's contract (§9): numeric file order, one integer 0–5 per line in `results.txt`, one 3-decimal time per line in `time.txt`, both in the working directory. `tests/test_infer.py` guards this.
 - Accuracy dominates the ranking, then runtime: don't trade accuracy for speed without an ADR.
 - Never weaken a test or an assertion to make it pass; never tune on the hidden test set (we don't have it).
 - No paid services or secrets in the repo.

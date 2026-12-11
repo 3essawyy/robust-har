@@ -4,4 +4,4 @@
 !src/
 !models/model.pkl
 **/__pycache__
-src/robust_har/experiments
+src/robust_har/evaluate.py

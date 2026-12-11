@@ -18,13 +18,13 @@ Dataset facts: Device\_A has 3604 rows and Device\_B 3605. The dataset is never 
 \toprule
 Symbol & File & Test / contract \\
 \midrule
-\code{load_training(root)} $\to$ \code{TrainingSet} & \code{data/io.py} & every \code{Device_*} sub-folder; empty folders skipped with a warning; labels must be 0--5 (\code{test_data_io.py}) \\
-\code{list_sample_files(folder)} & \code{data/io.py} & integer sort; \code{test_numeric_order_not_lexicographic} \\
-\code{read_sample(path)} & \code{data/io.py} & header plus one row, shape $(561,)$; empty cell $\to$ NaN \\
-\code{load_samples}, \code{load_ground_truth} & \code{data/io.py} & convenience wrappers \\
-\code{split_training}, \code{split_indices} & \code{data/split.py} & 20\,\% per device, \code{VAL_FRACTION}, \code{SEED} (\code{test_split.py}) \\
-\code{write_holdout}, \code{har-holdout} & \code{data/split.py} & writes the validation split in the brief's format: \code{1.csv}\ldots, \code{ground_truth.txt}, \code{devices.txt} (1444 files) \\
-\code{har-download --archive <zip>} & \code{data/download.py} & extracts the re-release into \code{data/Student_Release_v2/} \\
+\code{load_training(root)} $\to$ \code{TrainingSet} & \code{data.py} & every \code{Device_*} sub-folder; empty folders skipped with a warning; labels must be 0--5 (\code{test_data.py}) \\
+\code{list_sample_files(folder)} & \code{data.py} & integer sort; \code{test_numeric_order_not_lexicographic} \\
+\code{read_sample(path)} & \code{data.py} & header plus one row, shape $(561,)$; empty cell $\to$ NaN \\
+\code{load_samples}, \code{load_ground_truth} & \code{data.py} & convenience wrappers \\
+\code{split_training}, \code{split_indices} & \code{data.py} & 20\,\% per device, \code{VAL_FRACTION}, \code{SEED} (\code{test_data.py}) \\
+\code{write_holdout}, \code{har-holdout} & \code{data.py} & writes the validation split in the brief's format: \code{1.csv}\ldots, \code{ground_truth.txt}, \code{devices.txt} (1444 files) \\
+\code{har-download --archive <zip>} & \code{data.py} & extracts the re-release into \code{data/Student_Release_v2/} \\
 Constants: \code{N_FEATURES}, \code{CLASS_NAMES}, \code{TRAIN_DIR}, \code{HOLDOUT_*}, \code{MODEL_PATH}, \code{REPORTS_DIR}, \code{SEED} & \code{config.py} & shared by every module \\
 \bottomrule
 \end{tabularx}

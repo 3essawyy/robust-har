@@ -33,8 +33,8 @@ REQUIRED = {"readme.md", "requirements.txt", "infer.py", "models/model.pkl", "Do
 
 
 def _packager() -> ModuleType:
-    path = ROOT / "tools" / "package_submission.py"
-    spec = importlib.util.spec_from_file_location("package_submission", path)
+    path = ROOT / "tools" / "tasks.py"
+    spec = importlib.util.spec_from_file_location("tasks", path)
     assert spec is not None
     assert spec.loader is not None
     mod = importlib.util.module_from_spec(spec)

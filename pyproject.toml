@@ -16,31 +16,26 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Research-only: experiments, figures, the extra model families compared in the report.
+# Research only: the report's figures (matplotlib) and .7z archives (py7zr).
 research = [
     "matplotlib>=3.9",
     "py7zr>=0.22",
 ]
 # Hugging Face Space (bonus)
 app = ["gradio>=5.0"]
-# Research only: PyTorch trains the lean MLP (not shipped). Kept out of CI: on Linux it pulls CUDA.
-assessment = [
-    "torch>=2.4",
-]
 
 [project.scripts]
-har-infer = "robust_har.inference.cli:main"
-har-train = "robust_har.models.train:main"
-har-download = "robust_har.data.download:main"
-har-holdout = "robust_har.data.split:main"
-har-experiments = "robust_har.experiments.run:main"
+har-infer = "robust_har.infer:main"
+har-train = "robust_har.train:main"
+har-download = "robust_har.data:download_main"
+har-holdout = "robust_har.data:holdout_main"
+har-experiments = "robust_har.evaluate:main"
 
 [dependency-groups]
 dev = [
     "pytest>=8.3",
     "ruff>=0.8",
     "mypy>=1.13",
-    "import-linter>=2.1",
     "poethepoet>=0.31",
     "pandas-stubs>=2.2",
     "scipy-stubs>=1.14",
@@ -77,15 +72,11 @@ cmd = "python infer.py data/holdout/data"
 
 [tool.poe.tasks.score]
 help = "Score results.txt against data/holdout/ground_truth.txt (contract + timing check: the shipped model has seen these rows)"
-cmd = "python -m robust_har.evaluation.score results.txt data/holdout/ground_truth.txt time.txt"
+cmd = "python -m robust_har.evaluate score results.txt data/holdout/ground_truth.txt time.txt"
 
 [tool.poe.tasks.experiments]
-help = "Run every experiment; writes docs/ws/report/{results,figures,generated}/*"
+help = "Held-out validation, LODO, timing; writes docs/ws/report/{results,figures,generated}/*"
 cmd = "har-experiments"
-
-[tool.poe.tasks.fakephones]
-help = "Score CANDIDATES in src/robust_har/experiments/fakephones.py on LODO + fake phones; add --quick for 10 phones"
-cmd = "har-experiments --only fakephones"
 
 [tool.poe.tasks.requirements]
 help = "Export runtime dependencies to requirements.txt (pinned from uv.lock)"
@@ -97,19 +88,23 @@ cmd = "python app/app.py"
 
 [tool.poe.tasks.package]
 help = "Build the submission zip (code_<team>.zip) in dist/"
-cmd = "python tools/package_submission.py"
+cmd = "python tools/tasks.py package"
 
 [tool.poe.tasks.design]
 help = "Compile docs/ws/design (HLD + LLD LaTeX) into docs/Design.pdf (needs Docker)"
-cmd = "python tools/build_design_report.py"
+cmd = "python tools/tasks.py design"
 
 [tool.poe.tasks.report]
 help = "Compile docs/ws/report into docs/Report.pdf (needs Docker)"
-cmd = "python tools/build_design_report.py --report"
+cmd = "python tools/tasks.py report"
 
 [tool.poe.tasks.links]
 help = "Check every relative Markdown link"
-cmd = "python tools/check_doc_links.py"
+cmd = "python tools/tasks.py links"
+
+[tool.poe.tasks.space]
+help = "Assemble the Hugging Face Space folder in dist/hf_space/"
+cmd = "python tools/tasks.py space"
 
 [tool.poe.tasks.lint]
 help = "Ruff lint + format check"
@@ -148,8 +143,6 @@ allowed-confusables = ["×", "σ", "γ", "–", "−", "‖", "≥", "≤"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101"]
-# Model bundles are our own pickles, loaded from a fixed path.
-"src/robust_har/models/bundle.py" = ["S301"]
 
 # ---------------------------------------------------------------- mypy
 [tool.mypy]
@@ -161,36 +154,12 @@ mypy_path = "src"
 [[tool.mypy.overrides]]
 module = [
     "sklearn.*", "joblib.*", "lightgbm.*", "matplotlib.*", "py7zr.*", "gradio.*",
-    "importlinter.*", "grimp.*", "torch.*",
 ]
 ignore_missing_imports = true
 
 # ---------------------------------------------------------------- pytest
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["src"]
 addopts = "-ra"
 markers = ["dataset: needs the real dataset in data/ (skipped when absent)"]
-
-# ---------------------------------------------------------------- import-linter
-# Allowed dependency direction between modules. Checked by tests/test_architecture.py.
-[tool.importlinter]
-root_package = "robust_har"
-include_external_packages = true
-
-[[tool.importlinter.contracts]]
-name = "Layered modules: upper layers may import lower, never the reverse"
-type = "layers"
-layers = [
-    "robust_har.experiments",
-    "robust_har.inference",
-    "robust_har.models",
-    "robust_har.features : robust_har.preprocessing : robust_har.evaluation",
-    "robust_har.data",
-]
-
-[[tool.importlinter.contracts]]
-name = "Inference never imports research-only code (keeps the Docker image small)"
-type = "forbidden"
-source_modules = ["robust_har.inference"]
-forbidden_modules = ["robust_har.experiments", "robust_har.evaluation", "lightgbm", "matplotlib"]
-allow_indirect_imports = true

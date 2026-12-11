@@ -19,9 +19,7 @@ INTERNAL_ID = re.compile(r"\b(ADR|EXP|TC|REQ|SG)-\d+|\bT-0\d\d\b|\bS0\d\d\b")
 
 
 def test_no_broken_relative_links() -> None:
-    spec = importlib.util.spec_from_file_location(
-        "check_doc_links", ROOT / "tools" / "check_doc_links.py"
-    )
+    spec = importlib.util.spec_from_file_location("tasks", ROOT / "tools" / "tasks.py")
     assert spec is not None
     assert spec.loader is not None
     mod = importlib.util.module_from_spec(spec)
