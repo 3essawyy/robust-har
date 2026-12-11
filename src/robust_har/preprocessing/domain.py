@@ -1,4 +1,4 @@
-"""Per-domain (per-device) feature standardization — the core calibration fix (ADR-004).
+"""Per-domain (per-device) feature standardization — the core calibration fix.
 
 A *domain* is a set of records captured by one device. Hardware calibration offsets and
 sensitivity (gain) differences act, to first order, as a per-feature affine map

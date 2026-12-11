@@ -1,4 +1,4 @@
-"""Train/validation split and the brief-format holdout writer (ADR-015)."""
+"""Train/validation split and the brief-format holdout writer."""
 
 from __future__ import annotations
 

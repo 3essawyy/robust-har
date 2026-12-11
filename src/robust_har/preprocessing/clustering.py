@@ -1,4 +1,4 @@
-"""Unsupervised discovery of devices in an unlabeled test set (ADR-004).
+"""Unsupervised discovery of devices in an unlabeled test set.
 
 Why not cluster on all features? Activities themselves form strong clusters (static vs
 dynamic postures), so naive clustering would split the test set by *activity* and then

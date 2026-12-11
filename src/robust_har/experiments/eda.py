@@ -1,4 +1,4 @@
-"""E1 — exploratory data analysis and shift diagnosis (report §Dataset / §Shift analysis)."""
+"""Exploratory data analysis and shift diagnosis (report §Dataset / §Shift analysis)."""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ from robust_har.experiments.common import (
     save_figure,
     save_json,
 )
-from robust_har.models.final import FINAL_CONFIG
+from robust_har.models.final import ADAPTIVE_SVM_CONFIG
 from robust_har.preprocessing import DeviceClusterer, DomainStats
 
 
@@ -46,7 +46,7 @@ def run(data: Data, quick: bool = False) -> dict[str, Any]:
     out["fscore_median_by_block"] = {
         f"{s}-{min(s + 39, 560)}": float(np.median(F[s : s + 40])) for s in range(0, 561, 40)
     }
-    thr = FINAL_CONFIG.selection.threshold or 0.0
+    thr = ADAPTIVE_SVM_CONFIG.selection.threshold or 0.0
     out["n_features_above_threshold"] = int((thr < F).sum())
 
     fig, ax = figure(6.2, 2.6)
@@ -86,7 +86,7 @@ def run(data: Data, quick: bool = False) -> dict[str, Any]:
     save_figure(fig, "block_knn")
 
     # ---- device discovery on the validation set
-    clus = DeviceClusterer(FINAL_CONFIG.cluster).fit(X, y)
+    clus = DeviceClusterer(ADAPTIVE_SVM_CONFIG.cluster).fit(X, y)
     assignment = clus.partition(Xv)
     out["validation_devices_found"] = assignment.k
     out["validation_device_sizes"] = np.bincount(assignment.labels).tolist()

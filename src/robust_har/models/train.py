@@ -1,7 +1,7 @@
 """Train the final pipeline on all training devices and write ``models/model.pkl``.
 
 ``uv run poe train`` (or ``har-train --train-dir … --out …``). Uses only the training
-device folders: validation labels never enter training (ADR-003).
+device folders: validation labels never enter training.
 """
 
 from __future__ import annotations
@@ -14,12 +14,12 @@ from pathlib import Path
 from robust_har.config import MODEL_PATH, TRAIN_DIR
 from robust_har.data import load_training
 from robust_har.models.bundle import Pipeline, save_bundle
-from robust_har.models.final import SHIPPED_CONFIG, ReleaseConfig, build
+from robust_har.models.final import SHIPPED_CONFIG, ModelConfig, build
 
 log = logging.getLogger(__name__)
 
 
-def train(train_dir: Path, config: ReleaseConfig = SHIPPED_CONFIG) -> Pipeline:
+def train(train_dir: Path, config: ModelConfig = SHIPPED_CONFIG) -> Pipeline:
     ts = load_training(train_dir)
     log.info("training on %d records from devices %s", ts.X.shape[0], ts.device_names)
     return build(config).fit(ts.X, ts.y, ts.devices)

@@ -5,7 +5,7 @@ description = "Robust HAR: Human Activity Recognition under device shift (Cairo 
 readme = "README.md"
 requires-python = ">=3.12,<3.14"
 # Runtime dependencies = what infer.py and the Docker image need.
-# Exported to requirements.txt with `uv run poe requirements` (ADR-002).
+# Exported to requirements.txt with `uv run poe requirements`.
 dependencies = [
     "numpy>=2.0",
     "pandas>=2.2",
@@ -21,9 +21,9 @@ research = [
     "matplotlib>=3.9",
     "py7zr>=0.22",
 ]
-# Hugging Face Space (bonus, ADR-010)
+# Hugging Face Space (bonus)
 app = ["gradio>=5.0"]
-# EXP-011 only: PyTorch trains the lean MLP (not shipped). Kept out of CI: on Linux it pulls CUDA.
+# Research only: PyTorch trains the lean MLP (not shipped). Kept out of CI: on Linux it pulls CUDA.
 assessment = [
     "torch>=2.4",
 ]
@@ -56,7 +56,7 @@ packages = ["src/robust_har"]
 [tool.uv]
 default-groups = ["dev"]
 
-# ---------------------------------------------------------------- tasks (ADR-002)
+# ---------------------------------------------------------------- tasks
 # Run any task with:  uv run poe <task>     (works on Windows, macOS, Linux)
 
 [tool.poe.tasks.data]
@@ -84,7 +84,7 @@ help = "Run every experiment; writes docs/ws/report/{results,figures,generated}/
 cmd = "har-experiments"
 
 [tool.poe.tasks.fakephones]
-help = "Score CANDIDATES in src/robust_har/experiments/fakephones.py on LODO + fake phones (EXP-009); add --quick for 10 phones"
+help = "Score CANDIDATES in src/robust_har/experiments/fakephones.py on LODO + fake phones; add --quick for 10 phones"
 cmd = "har-experiments --only fakephones"
 
 [tool.poe.tasks.requirements]
@@ -148,7 +148,7 @@ allowed-confusables = ["×", "σ", "γ", "–", "−", "‖", "≥", "≤"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101"]
-# Model bundles are our own pickles, loaded from a fixed path (ADR-008).
+# Model bundles are our own pickles, loaded from a fixed path.
 "src/robust_har/models/bundle.py" = ["S301"]
 
 # ---------------------------------------------------------------- mypy
@@ -172,7 +172,7 @@ addopts = "-ra"
 markers = ["dataset: needs the real dataset in data/ (skipped when absent)"]
 
 # ---------------------------------------------------------------- import-linter
-# Mirrors docs/ws/design/lld/overview.tex "Dependency direction". Checked by tests/test_architecture.py.
+# Allowed dependency direction between modules. Checked by tests/test_architecture.py.
 [tool.importlinter]
 root_package = "robust_har"
 include_external_packages = true

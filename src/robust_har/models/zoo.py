@@ -1,4 +1,4 @@
-"""Model zoo: every classifier family compared in the report (ADR-007).
+"""Model zoo: every classifier family compared in the report.
 
 ``make_model(name, params, seed)`` returns an unfitted scikit-learn-compatible estimator.
 LightGBM is imported lazily so the inference image never needs it unless the shipped model
@@ -48,7 +48,7 @@ DEFAULTS: dict[str, dict[str, Any]] = {
     "lightgbm": {"n_estimators": 300, "learning_rate": 0.05, "num_leaves": 31, "verbose": -1},
     "mlp": {"hidden_layer_sizes": (256,), "alpha": 1e-2, "max_iter": 400, "early_stopping": True},
     "ensemble": {},
-    # EXP-011: the lean pipeline's members behind our front end (models/lean.py)
+    # the lean pipeline's members behind our front end (models/lean.py)
     "lean_lgb": {},
     "soft_vote": {},
 }

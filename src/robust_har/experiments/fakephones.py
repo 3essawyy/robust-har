@@ -1,11 +1,11 @@
-"""E9 — fake phones: the selection harness for dataset v2 (EXP-009, ADR-017).
+"""Fake phones: the selection harness for dataset v2.
 
 Leave-one-device-out has only two folds (A -> B, B -> A), so it cannot separate settings that
 differ by less than about half a point. This stage adds **fake phones**: the clean device's
 validation rows with one constant offset on one random contiguous feature block, which is how
-both real devices differ from clean data (EXP-008). Every phone is scored in several **folder
+both real devices differ from clean data. Every phone is scored in several **folder
 shapes**, because anything that computes statistics over the test folder breaks on a skewed
-activity mix (EXP-008, v1 model).
+activity mix (v1 model).
 
 Rows of the table:
 
@@ -20,7 +20,7 @@ so runs are comparable.
 Caveat: every candidate is scored on the same validation rows, phones and 30-row subset. Picking
 the best of many candidates on them over-fits them, so treat gaps under ~1 pp as ties and confirm
 a winner on LODO. The phones are always built from ``BASE_DEVICE``, independent of the
-candidate's ``offset_reference`` (EXP-009 §1b repeats the reference test on Device_A rows).
+candidate's ``offset_reference``.
 """
 
 from __future__ import annotations
@@ -33,18 +33,19 @@ import numpy as np
 from robust_har.evaluation.shift import BlockPhone, apply_block, random_block_phones
 from robust_har.experiments.common import Data, FloatArray, IntArray, save_json
 from robust_har.experiments.stress import lodo
-from robust_har.models.final import FINAL_CONFIG, RELEASES
+from robust_har.models.final import ADAPTIVE_SVM_CONFIG, SVM_VARIANTS
 from robust_har.models.pipeline import HARPipeline, PipelineConfig
 
 CANDIDATES: dict[str, PipelineConfig] = {
-    "baseline": FINAL_CONFIG,
-    # every named release config (R5, fill, ...) is scored next to the shipped one
-    **{name: cfg for name, cfg in RELEASES.items() if cfg != FINAL_CONFIG},
-    # add an enhancement here, e.g.  "C=30": dataclasses.replace(FINAL_CONFIG, model_params=...)
+    "baseline": ADAPTIVE_SVM_CONFIG,
+    # every adaptive-SVM variant is scored next to the reference one
+    **{name: cfg for name, cfg in SVM_VARIANTS.items() if cfg != ADAPTIVE_SVM_CONFIG},
+    # add an enhancement here, e.g.
+    # "C=30": dataclasses.replace(ADAPTIVE_SVM_CONFIG, model_params=...)
 }
 
 BASE_DEVICE = "Device_B"
-"""The clean device whose validation rows the fake phones are built from (EXP-008/009)."""
+"""The clean device whose validation rows the fake phones are built from."""
 
 BIG = 5.0
 """``|offset|`` at or above this counts as a big (TA-like) shift."""

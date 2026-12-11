@@ -1,9 +1,7 @@
-"""The "lean" single-sample pipeline (Mohamed Ashraf, branches ``feat/lean-pipeline`` and
-``feat/oob-adaptive``), ported for the head-to-head assessment (EXP-011).
+"""The "lean" single-sample pipeline (the shipped model family).
 
-The code is a faithful port of his ``src/preprocess.py`` and ``src/models.py`` (same
-indices, thresholds, hyper-parameters and seeds); only names and imports changed. It is
-built from source here: his committed ``model.pkl`` is never loaded.
+A team member's independent single-sample design, integrated here with the same indices,
+thresholds, hyper-parameters and seeds as the original; it is always trained from source.
 
 Pipeline (one record at a time, no test-folder statistics)::
 
@@ -11,9 +9,9 @@ Pipeline (one record at a time, no test-folder statistics)::
                --z-score (training stats)--> zero every out-of-bounds entry (OOB guard)
                --> soft vote of LightGBM + residual MLP + RBF SVM
 
-The block indices were read off Device_A / Device_B by his EDA (the same structure as our
-EXP-001 / ADR-018). The MLP is trained with PyTorch (``research`` extra) and predicts in pure
-NumPy, so inference needs only NumPy, scikit-learn and LightGBM.
+The block indices were read off Device_A / Device_B in the exploratory analysis (dropped block
+65-265, offset-carrying block 15-64). The MLP is trained with PyTorch (``research`` extra) and
+predicts in pure NumPy, so inference needs only NumPy, scikit-learn and LightGBM.
 """
 
 from __future__ import annotations
@@ -38,8 +36,7 @@ BLOCK_50_IDX = np.r_[15:65]
 
 
 class LeanPreprocessor(BaseEstimator, TransformerMixin):  # type: ignore[misc]
-    """360-feature single-sample preprocessor with offset and OOB guards (his
-    ``RobustHARPreprocessor``)."""
+    """360-feature single-sample preprocessor with offset and OOB guards."""
 
     def __init__(
         self,
@@ -263,7 +260,7 @@ MEMBERS = {"lgb": make_lgb, "mlp": make_mlp, "svm": make_svm}
 
 
 class SoftVote(BaseEstimator, ClassifierMixin):  # type: ignore[misc]
-    """Weighted soft vote of his members on already-preprocessed features, so the ensemble can
+    """Weighted soft vote of the lean members on already-preprocessed features, so the ensemble can
     sit behind *our* front end (zoo name ``soft_vote``). Zero-weight members are not trained."""
 
     def __init__(self, weights: dict[str, float] | None = None, seed: int = 42) -> None:
@@ -291,8 +288,8 @@ class LeanEnsemble:
     """Preprocessor + soft vote of the named members.
 
     ``weights`` are the clean-record weights; with ``oob_weights`` set, records with at least
-    ``oob_thresh`` OOB entries use those instead (his ``OOBAdaptiveEnsemble``; without them it
-    is his static ``WeightedSoftEnsemble``). Members with zero weight in both are not trained.
+    ``oob_thresh`` OOB entries use those instead (the OOB-adaptive variant; without them it
+    is a static weighted soft vote). Members with zero weight in both are not trained.
     The ``devices`` argument of :meth:`fit` is accepted for the experiment harness and ignored.
     """
 
@@ -312,7 +309,7 @@ class LeanEnsemble:
         self.seed = seed
         self.mlp_seed = seed if mlp_seed is None else mlp_seed
         self.offset_correction = offset_correction
-        """Hybrid (EXP-011): run our per-sample offset corrector (R6 settings, ADR-019) first."""
+        """Run the adaptive SVM's per-sample offset corrector (block fill) first."""
         self.offset_reference = offset_reference
 
     @property
@@ -367,7 +364,7 @@ class LeanEnsemble:
         out: IntArray = self.classes_[np.argmax(self.predict_proba(X), axis=1)]
         return out
 
-    # ---------------------------------------------------- shipped-model interface (ADR-020)
+    # ---------------------------------------------------- shipped-model interface
     # The inference path (inference/predictor.py, infer.py, app.py) drives a pipeline through
     # adapt() once per folder and predict_one() per record, as for HARPipeline. This model
     # needs no folder statistics, so adapt() only records the folder size.
@@ -448,13 +445,13 @@ class LeanConfig:
         }
 
 
-# His named configurations (feat/oob-adaptive @ 360df9f)
+# Named weight sets of the lean ensemble
 STATIC_3 = {"lgb": 0.50, "mlp": 0.10, "svm": 0.40}
-"""His promoted 'final ensemble' (tuned on LODO out-of-fold probabilities)."""
+"""Static three-member weights (tuned on LODO out-of-fold probabilities)."""
 LGB_MLP_55 = {"lgb": 0.55, "mlp": 0.45}
 LGB_SVM = {"lgb": 0.65, "svm": 0.35}
-"""No MLP: EXP-011 nested tuning (inside the training device) chose lgb/svm 0.7/0.3 and 0.6/0.4."""
+"""No MLP: nested tuning (inside the training device) chose lgb/svm 0.7/0.3 and 0.6/0.4."""
 OOB_CODE = {"lgb": 0.45, "mlp": 0.55, "svm": 0.00}
-"""OOB weights in the committed code."""
+"""OOB weights of the adaptive variant."""
 OOB_JSON = {"lgb": 0.20, "mlp": 0.70, "svm": 0.10}
-"""OOB weights named in his artifacts/eval_adaptive.json."""
+"""Alternative OOB weights (MLP-heavy)."""

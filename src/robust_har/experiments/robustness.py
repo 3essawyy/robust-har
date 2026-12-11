@@ -1,4 +1,4 @@
-"""E5 — robustness curves under controlled synthetic device shifts (report §Robustness).
+"""Robustness curves under controlled synthetic device shifts (report §Robustness).
 
 One stratified 80/20 split of Device_B. The held-out 20 % is passed through
 :func:`robust_har.evaluation.shift.apply_shift` with increasing offset, gain spread, noise and
@@ -16,7 +16,7 @@ from sklearn.model_selection import train_test_split
 
 from robust_har.evaluation.shift import ShiftSpec, apply_shift
 from robust_har.experiments.common import SERIES, Data, figure, save_figure, save_json
-from robust_har.models.final import FINAL_CONFIG
+from robust_har.models.final import ADAPTIVE_SVM_CONFIG
 from robust_har.models.pipeline import HARPipeline
 
 SWEEPS: dict[str, tuple[str, list[float]]] = {
@@ -32,8 +32,8 @@ def run(data: Data, quick: bool = False) -> dict[str, Any]:
     idx = np.arange(tr.X.shape[0])
     itr, ite = train_test_split(idx, test_size=0.2, stratify=tr.y, random_state=0)
     pipes = {
-        "adapted": HARPipeline(FINAL_CONFIG).fit(tr.X[itr], tr.y[itr], tr.devices[itr]),
-        "global scaler": HARPipeline(dataclasses.replace(FINAL_CONFIG, adapt=False)).fit(
+        "adapted": HARPipeline(ADAPTIVE_SVM_CONFIG).fit(tr.X[itr], tr.y[itr], tr.devices[itr]),
+        "global scaler": HARPipeline(dataclasses.replace(ADAPTIVE_SVM_CONFIG, adapt=False)).fit(
             tr.X[itr], tr.y[itr], tr.devices[itr]
         ),
     }

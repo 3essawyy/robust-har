@@ -1,4 +1,4 @@
-"""Feature selection (ADR-006).
+"""Feature selection.
 
 The released training data contains a block of features (mostly indices 40–239) whose
 class signal is buried in heavy noise: their ANOVA F-score on the training set is ~5,

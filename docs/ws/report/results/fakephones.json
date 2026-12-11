@@ -516,7 +516,7 @@
         "seed": 0
       }
     },
-    "R5": {
+    "svm-corrected": {
       "lodo": {
         "held_out_Device_A": 0.97669256381798,
         "held_out_Device_B": 0.9769764216366158,
@@ -1030,7 +1030,7 @@
         "seed": 0
       }
     },
-    "fill": {
+    "svm-fill": {
       "lodo": {
         "held_out_Device_A": 0.9772475027746947,
         "held_out_Device_B": 0.9769764216366158,

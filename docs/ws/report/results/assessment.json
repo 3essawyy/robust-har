@@ -1,6 +1,6 @@
 {
   "candidates": {
-    "R6": {
+    "adaptive-svm": {
       "lodo": {
         "held_out_Device_A": 0.9772475027746947,
         "held_out_Device_B": 0.9769764216366158,
@@ -863,7 +863,7 @@
       },
       "latency_ms": 1.2640807500429219
     },
-    "R5": {
+    "svm-corrected": {
       "lodo": {
         "held_out_Device_A": 0.97669256381798,
         "held_out_Device_B": 0.9769764216366158,
@@ -6904,7 +6904,7 @@
       },
       "latency_ms": 2.795394499989925
     },
-    "R6+soft3": {
+    "adaptive-svm+soft3": {
       "lodo": {
         "held_out_Device_A": 0.9855715871254163,
         "held_out_Device_B": 0.9778085991678225,

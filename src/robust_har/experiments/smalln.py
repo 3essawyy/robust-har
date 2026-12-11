@@ -1,4 +1,4 @@
-"""E7 — small test sets: what happens when ``infer.py`` gets few files (ADR-013).
+"""Small test sets: what happens when ``infer.py`` gets few files.
 
 Adaptation needs a batch: a device split needs enough records per cluster, and per-device
 statistics need enough records to be estimated. This stage draws random subsets of the
@@ -29,7 +29,8 @@ NS = (1, 5, 10, 20, 30, 45, 60, 100, 200)
 
 
 def variants() -> list[tuple[str, PipelineConfig]]:
-    f = V1_CONFIG  # this stage documents the S003 model; the shipped one is in E8 (stress)
+    # this stage documents the first (batch-adaptive) model; see stress.py for the later one
+    f = V1_CONFIG
     r = dataclasses.replace
     before = r(
         f,
@@ -38,7 +39,7 @@ def variants() -> list[tuple[str, PipelineConfig]]:
         cluster=r(f.cluster, min_size=30),
     )
     return [
-        ("no fallback, min 30 (S002)", before),
+        ("no fallback, min 30", before),
         ("+ LR fallback, min 30", r(before, fallback_model="logreg")),
         ("shipped: LR fallback, min 5/12", f),
     ]

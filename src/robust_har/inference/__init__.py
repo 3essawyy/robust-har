@@ -1,4 +1,4 @@
-"""Inference: evaluation folder → results.txt + time.txt (see docs/lld/inference.md)."""
+"""Inference: evaluation folder → results.txt + time.txt."""
 
 from robust_har.inference.predictor import InferenceRun, infer_folder, run, write_outputs
 

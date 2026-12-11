@@ -1,4 +1,4 @@
-"""Gradio demo of the HAR model (bonus, ADR-010). Run locally: ``uv run poe app``.
+"""Gradio demo of the HAR model (bonus). Run locally: ``uv run poe app``.
 
 Upload one or more sample CSVs (the ``1.csv … N.csv`` format of the brief). The same
 pipeline as ``infer.py`` runs: with enough samples (≥ 60) the set is clustered into devices
@@ -51,7 +51,7 @@ def predict_files(files: list[Any] | None) -> tuple[list[list[Any]], str]:
         return rows, "No readable sample."
     Xa = np.vstack(X)
     t0 = time.perf_counter()
-    # HARPipeline (R1-R6): clusters + statistics; LeanEnsemble (R7): nothing to adapt
+    # HARPipeline: clusters + statistics; LeanEnsemble (shipped): nothing to adapt
     adaptation: Any = PIPELINE.adapt(Xa)
     PIPELINE.predict_one(Xa[0], adaptation)  # warm-up (builds the fast path), charged below
     adapt_s = time.perf_counter() - t0

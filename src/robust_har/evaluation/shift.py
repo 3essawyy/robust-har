@@ -1,4 +1,4 @@
-"""Synthetic device shifts for robustness testing without extra labelled devices (ADR-005).
+"""Synthetic device shifts for robustness testing without extra labelled devices.
 
 A simulated "new phone" applies, per feature ``j``:
 
@@ -59,7 +59,7 @@ def apply_shift(X: FloatArray, spec: ShiftSpec, rng: np.random.Generator) -> Flo
 
 @dataclass(frozen=True)
 class BlockPhone:
-    """A fake phone shaped like the real devices (EXP-008/009): one constant ``offset`` added to
+    """A fake phone shaped like the real devices: one constant ``offset`` added to
     the contiguous feature block ``[start, start + width)``. ``offset = 0`` is the control."""
 
     start: int

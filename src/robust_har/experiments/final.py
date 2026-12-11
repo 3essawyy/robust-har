@@ -1,4 +1,4 @@
-"""E6 — the shipped model on the validation set through the real inference path.
+"""The shipped model on the validation set through the real inference path.
 
 Uses :func:`robust_har.inference.predictor.run`, i.e. the exact code ``infer.py`` executes (cluster,
 adapt, per-sample timed loop), so the reported accuracy and timings are the ones a grader
@@ -32,7 +32,7 @@ from robust_har.models.bundle import load_bundle
 def _n_support_vectors(pipeline: Any) -> str:
     """Support vectors of the (main) SVM, if the shipped model has one."""
     svm: Any = getattr(pipeline, "model", None)
-    if svm is None:  # R7: the SVM is a member of the lean ensemble
+    if svm is None:  # lean ensemble: the SVM is a member of the lean ensemble
         svm = getattr(pipeline, "members_", {}).get("svm")
     return str(int(svm.support_vectors_.shape[0])) if hasattr(svm, "support_vectors_") else "--"
 
@@ -43,8 +43,8 @@ def run(data: Data, quick: bool = False) -> dict[str, Any]:
     res = infer_run(pipeline, data.X_val, files)
     pred = np.array(res.predictions, dtype=np.int64)
     ev = evaluate(data.y_val, pred)
-    # per real device (validation rows of Device_A, then Device_B); R1-R6 used the discovered
-    # clusters, which equal the devices on this data (EXP-008), and R7 discovers none (ADR-020)
+    # per real device (validation rows of Device_A, then Device_B); the adaptive SVM used the
+    # discovered clusters, which equal the devices on this data; the lean model discovers none
     per_device = [
         evaluate(data.y_val[data.val_devices == d], pred[data.val_devices == d]).accuracy
         for d in dict.fromkeys(data.val_devices)

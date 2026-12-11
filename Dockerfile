@@ -1,4 +1,4 @@
-# Reproducible inference environment (brief §5.4, ADR-009).
+# Reproducible inference environment (brief §5.4).
 #
 #   docker build -t robust-har .
 #   docker run --rm -v /path/to/data:/data:ro -v "$PWD/out":/out robust-har
@@ -17,7 +17,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install -r requirements.txt
-# LightGBM (R7 model member, ADR-020) loads the system OpenMP runtime libgomp.so.1, absent from
+# LightGBM (a member of the shipped model) loads the system OpenMP runtime libgomp.so.1, absent from
 # the slim image. scikit-learn's wheel ships a libgomp; expose that one instead of apt-get, so the
 # build needs no Debian mirror and the process loads a single OpenMP runtime.
 RUN ln -s "$(python -c "import glob, os, sklearn; \

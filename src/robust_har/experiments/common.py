@@ -31,7 +31,7 @@ SEQUENTIAL = "Blues"
 
 @dataclass(frozen=True)
 class Data:
-    """Experiment data (ADR-015): ``train`` = the training split of every device; ``X_val``,
+    """Experiment data: ``train`` = the training split of every device; ``X_val``,
     ``y_val``, ``val_devices`` = the held-out split (device A rows first, then B). ``full`` keeps
     every row for leave-one-device-out runs."""
 
@@ -123,7 +123,7 @@ def latex_table(
     align: str | None = None,
     wide: bool = False,
 ) -> Path:
-    """Write a booktabs table to ``docs/ws/report/generated/<name>.tex`` (\\input by the report).
+    """Write a booktabs table to ``config.GENERATED_TEX_DIR/<name>.tex`` (\\input by the report).
 
     ``wide=True`` uses ``table*`` so the table spans both columns of a two-column layout.
     """

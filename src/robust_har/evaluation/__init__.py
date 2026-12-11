@@ -1,4 +1,4 @@
-"""Performance analysis and error evaluation (see docs/lld/evaluation.md)."""
+"""Performance analysis and error evaluation."""
 
 from robust_har.evaluation.metrics import ClassReport, Evaluation, evaluate
 from robust_har.evaluation.shift import ShiftSpec, apply_shift

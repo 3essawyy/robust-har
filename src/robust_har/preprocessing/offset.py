@@ -1,6 +1,6 @@
-"""Per-sample calibration-offset correction (ADR-014, EXP-008).
+"""Per-sample calibration-offset correction.
 
-The audit of the released data (EXP-008) showed that the device effect is a **shared constant
+The audit of the released data showed that the device effect is a **shared constant
 offset on a block of features** (+10 on features 0-100, present or absent). Per-device
 z-scoring removes it, but only by assuming that every test device has a training-like
 activity mix; a device that recorded mostly one activity is destroyed by its own statistics.
@@ -38,12 +38,12 @@ class OffsetConfig:
     max_mad_ratio: float = 0.25
     """Flagged residuals count as one shared offset if MAD <= ratio * |median|."""
     fill_block: bool = False
-    """Correct the whole span from the first to the last carrier (ADR-019, EXP-010). Device
+    """Correct the whole span from the first to the last carrier. Device
     offsets are contiguous blocks, and features with a wide natural spread inside the block
     are never flagged, so without the fill they keep the offset."""
     fill_min_density: float = 0.5
     """Fill only when the carriers already cover at least this share of their span (a block).
-    Scattered carriers (generic or drifting devices) stay as they are (EXP-010)."""
+    Scattered carriers (generic or drifting devices) stay as they are."""
 
 
 class OffsetCorrector:

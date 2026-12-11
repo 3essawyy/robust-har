@@ -59,8 +59,8 @@ Symbol & File & Test / contract \\
 \midrule
 \code{LeanEnsemble}, \code{LeanPreprocessor}, \code{LeanConfig} & \code{models/lean.py} & \code{test_lean.py}: preprocessor and mask, row-centring, NaN record, config round trip, \code{predict_one == predict} \\
 \code{HARPipeline}, \code{PipelineConfig} & \code{models/pipeline.py} & \code{test_pipeline.py}: adaptation, batch equals single, fast SVC exact, fallback, every family trains \\
-\code{build(config)}, \code{R5_CONFIG}, \code{R6_CONFIG}, \code{R7_CONFIG}, \code{RELEASES}, \code{SHIPPED_CONFIG}, \code{FINAL_CONFIG} & \code{models/final.py} & unfitted pipeline of either family; \code{FINAL_CONFIG} is the HARPipeline reference of older experiments \\
-\code{pipeline.fit}, \code{adapt}, \code{predict_one}, \code{predict} & both families & \code{adapt} once per folder, label-free; R7 returns \code{LeanAdaptation(n_records, n_devices=1)} and computes nothing \\
+\code{build(config)}, \code{SVM_CORRECTED_CONFIG}, \code{FILL_CONFIG}, \code{ADAPTIVE_SVM_CONFIG}, \code{SVM_VARIANTS}, \code{LEAN_CONFIG}, \code{SHIPPED_CONFIG} & \code{models/final.py} & unfitted pipeline of either family; \code{ADAPTIVE_SVM_CONFIG} is the HARPipeline reference of the experiments \\
+\code{pipeline.fit}, \code{adapt}, \code{predict_one}, \code{predict} & both families & \code{adapt} once per folder, label-free; the lean ensemble returns \code{LeanAdaptation(n_records, n_devices=1)} and computes nothing \\
 \code{train(train_dir, config)}, \code{har-train} & \code{models/train.py} & fits on all labelled rows, writes \code{models/model.pkl} \\
 \code{save_bundle}, \code{load_bundle} & \code{models/bundle.py} & joblib pickle plus metadata (\code{config.describe()}, versions, feature count) \\
 \code{make_model}, \code{in_domain_cv}, \code{shifted_cv}, \code{validate} & \code{models/zoo.py}, \code{models/cv.py} & model zoo and protocols \\

@@ -37,9 +37,11 @@ Milestone: **M1 = submission** (report PDF, `code_<team>.zip`, model, Dockerfile
 | T-029 | Rename NNP → Robust HAR (package `robust_har`, CLI `har-*`) | all | T-022 | S007 | Done (R5 retrained, numbers identical) |
 | T-030 | Contiguous block fill in the offset corrector (levers 2 + 4), named release configs | preprocessing, experiments | T-029 | S007 | Done (fill + gate 0.15 = R6 candidate) |
 | T-031 | Release R6: ship fill + gate 0.15, retrain, full experiments, tags r5/r6 | models, experiments, docs | T-030 | S007 | Done |
-| [T-032](tasks.md#t-032) | Assess the lean pipeline (feat/oob-adaptive) vs R6 on one harness; release R7 (lean LGB+SVM + R6 corrector) | models, experiments, inference, deploy | T-031 | S008 | In review (PR open) |
-| [T-033](tasks.md#t-033) | Update both notebooks for R7 | notebooks, docs | T-032 | S008 | In review (PR #17) |
-| [T-034](tasks.md#t-034) | Centralize the docs (ADR-021): START-HERE, one HLD, LLD per module, source-of-truth, archive; HLD + LLD as one LaTeX/PDF | docs, tools | T-032 | S008 | In review (PR #17) |
+| [T-032](tasks.md#t-032) | Assess the lean pipeline (feat/oob-adaptive) vs R6 on one harness; release R7 (lean LGB+SVM + R6 corrector) | models, experiments, inference, deploy | T-031 | S008 | Done (PR #17) |
+| [T-033](tasks.md#t-033) | Update both notebooks for R7 | notebooks, docs | T-032 | S008 | Done (PR #17) |
+| [T-034](tasks.md#t-034) | Centralize the docs (ADR-021): START-HERE, one HLD, LLD per module, source-of-truth, archive; HLD + LLD as one LaTeX/PDF | docs, tools | T-032 | S008 | Done (PR #17) |
+| [T-035](tasks.md#t-035) | Submission cleanup: descriptive config names, no internal IDs / release names / workspace paths in shipped code and notebooks; zip = code + model | models, experiments, notebooks, deploy, tools | T-034 | S009 | In progress |
+| T-036 | Teammate's block-masked trigger for the OOB-adaptive ensemble (EXP-012); adopt only under the locked rule | models, experiments | T-035 | S009 | Planned |
 
 
 <a id="t-011"></a>
@@ -352,3 +354,38 @@ Teammates were "drowning" in 117 Markdown files. Give the docs one entry point, 
 - **Why this design:** one entry point and one file per concern; history kept but out of the way; a link test so the structure cannot silently rot.
 - **How it works:** `build_design_report.py` concatenates `hld.md` and `lld/*.md`, renders Mermaid blocks to PDF with mermaid-cli, turns relative links into GitHub links and unsupported glyphs into LaTeX math, then runs pandoc with XeLaTeX.
 - **Likely examiner question:** *Is the PDF a second source that can drift?* No: it is generated; the Markdown is the only source (ADR-021).
+
+## T-035: Submission cleanup (no internal references in the zip)
+
+- **Status:** In progress
+- **Phase:** P2
+- **Modules:** models, experiments, notebooks, deploy, tools
+- **Requirements:** REQ-S2, REQ-S3
+- **Depends on:** T-034
+- **Session:** S009
+- **Branch / PR:** `chore/T-035-submission-cleanup`
+
+### Goal
+The Classroom submission holds only the code and the model. A reader of `code_<team>.zip` must not meet internal record IDs (ADR/EXP/T/SG/S...), release nicknames (R1-R7) or paths into the team workspace (`docs/ws`, `tools/`, `CLAUDE.md`), which the zip does not contain.
+
+### Plan
+1. Descriptive config names in `models/final.py`: `SVM_CORRECTED_CONFIG` (was R5), `FILL_CONFIG`, `ADAPTIVE_SVM_CONFIG` (was R6 / `FINAL_CONFIG`), `SVM_VARIANTS` (was `RELEASES`), `LEAN_CONFIG` (was R7), `ModelConfig` (was `ReleaseConfig`); `SHIPPED_CONFIG` unchanged. Experiment labels follow (`adaptive-svm`, `svm-corrected`, `adaptive-svm+soft3`, `svm-fill`); the keys in `assessment*.json` / `fakephones.json` renamed to match (numbers untouched, no re-run).
+2. Strip ID citations from every shipped docstring/comment, keeping the reasoning; reword R-names; drop dead `docs/lld/*.md` pointers.
+3. Notebooks: reword `_build_notebooks.py`, regenerate and execute both.
+4. README rewritten as a self-contained setup/run guide (it ships as `readme.md`); `app/README.md` likewise.
+5. Packager: zip = brief files + pipeline notebook + `app/` + `tests/` (minus `test_docs.py`, `test_submission.py`) + `Report.pdf`; never `docs/`, `tools/`, `data/`, `CLAUDE.md`.
+6. `tests/test_submission.py` guards both (contents, and a ghost-reference scan; only `config.py` and `pyproject.toml` may name `docs/` / `tools/` paths, which they drive).
+7. Verify: `poe check`, `poe package`, unzip into a clean folder, run `infer.py` there on the holdout.
+
+### Acceptance criteria
+- [x] `tests/test_submission.py` passes (and fails on the old files: 26-52 hits each)
+- [x] `uv run poe check` green (96 passed)
+- [x] Unzipped copy (69 files, 6.4 MB) runs `infer.py` on `data/holdout/data` in a plain pip venv: predictions identical to the repo, 1444/1444, 2.1 ms/record; the shipped tests pass there too (85 passed, 6 dataset tests skipped)
+- [x] Design docs name the new identifiers (releases.tex, models.tex, deploy.tex); `Design.pdf` rebuilt (24 pages)
+- [x] Both notebooks regenerated and executed: 0 errors; numbers equal the recorded ones (LODO 98.53 / 98.39, phones mean 96.49)
+
+### Explain it (code-defense prep)
+- **What changed:** names and comments, not behaviour. The shipped model bundle is unchanged (its metadata never held release names), so no retrain.
+- **Why:** the zip is read by people who never saw our logs; an ID or a release nickname there points at nothing. The internal logs keep their IDs for the team; the mapping R5/R6/R7 -> config names is in the HLD releases chapter.
+- **How the guard works:** it asks the packager for the exact file list it would zip and scans every text file with one regex (record IDs, R1-R7, stage prefixes, workspace paths). Session IDs are matched as `S0NN` so ruff's `S1xx`-`S7xx` rule codes do not trip it.
+- **Likely examiner question:** *Why are tests in the zip but not `test_docs.py`?* It checks the team workspace, which is not shipped; it would fail on a grader's machine for a reason unrelated to the code.
