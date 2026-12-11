@@ -134,6 +134,90 @@ def timing(X: FloatArray, model_path: Path = MODEL_PATH) -> dict[str, Any]:
     }
 
 
+def device_shift(full: TrainingSet) -> FloatArray:
+    """Per-feature median difference between the first two devices, averaged over classes
+    (comparing the same activity, so the class mix cannot fake a shift)."""
+    a, b = full.devices == full.device_names[0], full.devices == full.device_names[1]
+    diff = np.mean(
+        [
+            np.median(full.X[a & (full.y == c)], 0) - np.median(full.X[b & (full.y == c)], 0)
+            for c in range(N_CLASSES)
+        ],
+        axis=0,
+    )
+    return np.asarray(diff, dtype=np.float64)
+
+
+def naive_cross_device(full: TrainingSet) -> dict[str, float]:
+    """A conventional pipeline (one global scaler + RBF SVM on all 561 features, no device
+    handling) trained on one device and scored on the other: what the device shift costs."""
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+    from sklearn.svm import SVC
+
+    res: dict[str, float] = {}
+    for held in full.device_names:
+        tr, te = full.devices != held, full.devices == held
+        model = make_pipeline(StandardScaler(), SVC()).fit(full.X[tr], full.y[tr])
+        res[f"held_out_{held}"] = float((model.predict(full.X[te]) == full.y[te]).mean())
+    return res
+
+
+ATTACKS = {
+    "AtkTiny": "tiny: -0.5 on 450-549",
+    "AtkNoise": "lean: noise 3.0 on 15-64",
+    "AtkCombo": "lean: +12.5 on 300-379 + noise 2.5 on 450-529",
+    "AtkBigOffset": "lean: -8 on 400-520",
+}
+"""Hand-made attacks on clean Device_B validation rows quoted in the report (macro prefix)."""
+ATTACK_MODELS = {
+    "Shipped": "lean-lgbsvm+corr",
+    "Adaptive": "adaptive-svm",
+    "Block": "lean-oob-block+corr",
+}
+
+
+def shift_macros(full: TrainingSet) -> dict[str, str]:
+    """Where the device shift sits: features with a class-wise median gap above 1."""
+    if len(full.device_names) < 2:
+        return {}
+    diff = device_shift(full)
+    big = np.flatnonzero(np.abs(diff) > 1.0)
+    return {
+        "ShiftN": str(big.size),
+        "ShiftFrom": str(int(big.min())),
+        "ShiftTo": str(int(big.max())),
+        "ShiftGap": f"{float(np.median(diff[big])):.1f}",
+    }
+
+
+def saved_macros(rows: list[dict[str, Any]]) -> dict[str, str]:
+    """Report macros from the saved comparison (``assessment*.json``); {} if absent."""
+    out: dict[str, str] = {}
+    by_key = {r["key"]: r for r in rows}
+    for name, key in [
+        ("Shipped", "lean-lgbsvm+corr"),
+        ("Adaptive", "adaptive-svm"),
+        ("Block", "lean-oob-block+corr"),
+        ("Mlp", "lean-static3+corr"),
+    ]:
+        if key in by_key:
+            r = by_key[key]
+            out |= {
+                f"Phones{name}": pct(r["phones"]),
+                f"LodoCmp{name}": pct(r["lodo"], 2),
+                f"Ms{name}": f"{r['ms']:.1f}",
+            }
+    path = RESULTS_DIR / "assessment_attacks_clean_b.json"
+    if path.exists():
+        atk = json.loads(path.read_text())
+        for prefix, attack in ATTACKS.items():
+            for name, key in ATTACK_MODELS.items():
+                if attack in atk.get(key, {}):
+                    out[f"{prefix}{name}"] = pct(atk[key][attack])
+    return out
+
+
 COMPARED = {
     "adaptive-svm": "Adaptive SVM (first model)",
     "svm-corrected": "SVM + offset correction",
@@ -235,12 +319,16 @@ def save_figure(fig: Any, name: str) -> None:
     plt.close(fig)
 
 
-def latex_table(name: str, header: list[str], rows: list[list[str]], caption: str) -> Path:
-    """A booktabs table in ``generated/<name>.tex`` (label ``tab:<name>``)."""
+def latex_table(
+    name: str, header: list[str], rows: list[list[str]], caption: str, wide: bool = False
+) -> Path:
+    """A booktabs table in ``generated/<name>.tex`` (label ``tab:<name>``); ``wide`` spans both
+    columns."""
+    env = "table*" if wide else "table"
     GENERATED_TEX_DIR.mkdir(parents=True, exist_ok=True)
     lines = [
         HEADER,
-        "\\begin{table}[t]",
+        f"\\begin{{{env}}}[t]",
         "\\centering",
         "\\small",
         f"\\caption{{{caption}}}",
@@ -252,7 +340,7 @@ def latex_table(name: str, header: list[str], rows: list[list[str]], caption: st
         *[" & ".join(r) + " \\\\" for r in rows],
         "\\bottomrule",
         "\\end{tabular}",
-        "\\end{table}",
+        f"\\end{{{env}}}",
     ]
     path = GENERATED_TEX_DIR / f"{name}.tex"
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -260,17 +348,10 @@ def latex_table(name: str, header: list[str], rows: list[list[str]], caption: st
 
 
 def latex_macros(values: dict[str, str]) -> Path:
-    """Update ``\\newcommand`` macros in ``generated/macros.tex``; other macros are kept."""
+    """Write ``generated/macros.tex`` (one ``\\newcommand`` per value; replaces the file)."""
     GENERATED_TEX_DIR.mkdir(parents=True, exist_ok=True)
     path = GENERATED_TEX_DIR / "macros.tex"
-    macros: dict[str, str] = {}
-    if path.exists():
-        for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
-            if line.startswith("\\newcommand{\\"):
-                key = line[len("\\newcommand{\\") : line.index("}")]
-                macros[key] = line[line.index("}{") + 2 : -1]
-    macros.update(values)
-    body = "\n".join(f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in sorted(macros.items()))
+    body = "\n".join(f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in sorted(values.items()))
     path.write_text(f"{HEADER}\n{body}\n", encoding="utf-8")
     return path
 
@@ -294,14 +375,7 @@ def write_figures(full: TrainingSet, ev: Evaluation, secs: FloatArray) -> None:
 
     # device shift: class-wise median difference per feature
     if len(devs) >= 2:
-        a, b = full.devices == devs[0], full.devices == devs[1]
-        diff = np.mean(
-            [
-                np.median(full.X[a & (full.y == c)], 0) - np.median(full.X[b & (full.y == c)], 0)
-                for c in range(N_CLASSES)
-            ],
-            axis=0,
-        )
+        diff = device_shift(full)
         fig, ax = figure(6.2, 2.4)
         ax.plot(diff, lw=0.8, color=SERIES[0])
         ax.set_xlabel("feature index")
@@ -402,6 +476,7 @@ def write_tables(
             ],
             "Candidates compared before shipping (\\%): LODO and simulated phones (one constant "
             "offset on a random feature block; tiny, small and big offsets).",
+            wide=True,
         )
 
 
@@ -415,11 +490,14 @@ def report(train_dir: Path = TRAIN_DIR, figures: bool = True) -> dict[str, Any]:
     print(f"  LODO: { ({k: round(100 * v, 2) for k, v in lodo_res.items()}) }")
     t = timing(val.X)
     print(f"  timing (shipped model): mean {t['mean_ms']:.2f} ms, p95 {t['p95_ms']:.2f} ms")
+    naive = naive_cross_device(full)
+    print(f"  naive cross-device: { ({k: round(100 * v, 1) for k, v in naive.items()}) }")
     rows = comparison()
     cm = np.array(ev.confusion)
     out = {
         "validation": {**asdict(ev), "per_device_accuracy": per_device},
         "lodo": lodo_res,
+        "naive_cross_device": naive,
         "timing": {k: v for k, v in t.items() if k != "seconds"},
         "comparison": rows,
         "class_names": list(CLASS_NAMES),
@@ -447,6 +525,12 @@ def report(train_dir: Path = TRAIN_DIR, figures: bool = True) -> dict[str, Any]:
             "ModelMB": f"{t['model_mb']:.1f}",
             "NTrain": str(train.X.shape[0]),
             "NVal": str(val.X.shape[0]),
+            "NDeviceA": str(int((full.devices == "Device_A").sum())),
+            "NDeviceB": str(int((full.devices == "Device_B").sum())),
+            "NaiveA": pct(naive.get("held_out_Device_A", float("nan"))),
+            "NaiveB": pct(naive.get("held_out_Device_B", float("nan"))),
+            **shift_macros(full),
+            **saved_macros(rows),
         }
     )
     if figures:

@@ -22,31 +22,29 @@
 
 \begin{document}
 
-\title{Robust Human Activity Recognition Across Smartphones\\
-via Unsupervised Per-Device Standardization}
+\title{Robust Activity Recognition Across Smartphones\\
+with Per-Sample Offset Correction}
 
-\author{\IEEEauthorblockN{Team \TeamNumber: Yousef Mohamed Elessawy Elnaqieb (1220300), Ahmed Sameh Salah Moselhi (4230138), Mohamed Ashraf Mohamed Karamallah (4230167)
-}
+\author{\IEEEauthorblockN{Team \TeamNumber: Yousef Mohamed Elessawy Elnaqieb (1220300),\\
+Ahmed Sameh Salah Moselhi (4230138), Mohamed Ashraf Mohamed Karamallah (4230167)}
 \IEEEauthorblockA{Computer Engineering Department, Faculty of Engineering, Cairo University}}
 
 \maketitle
 
 \begin{abstract}
 We classify smartphone inertial telemetry (561 time- and frequency-domain features) into six
-activities when the test phones differ from the training phone. The released data contain a
-single labelled device; the validation set holds two devices whose sensors differ by
-per-feature calibration offsets and gains, and the feature set includes a block of
-noise-dominated features. A conventional pipeline (global standardization, all features, RBF SVM)
-reaches only \AblNeither\,\% validation accuracy despite 99.1\,\% in-domain cross-validation accuracy. We show that the
-shift is, to first order, a per-feature affine map, which per-device standardization cancels
-exactly. Since test records carry no device identity, we discover devices without labels by
-clustering activity-independent \emph{probe} features, and we remove noise-dominated features
-with a training-only ANOVA filter. The final system, an RBF SVM on \NSelected{} selected
-features with a numpy re-implementation of its one-vs-one decision, reaches
-\textbf{\FinalAcc\,\%} validation accuracy (macro-F1 \FinalMacroF\,\%) at
-\FinalMeanMs\,ms per sample on a CPU, all adaptation costs included. The model is trained on
-Device\_B only; the labels of the released validation set were used for model selection, never for
-training.
+activities on phones that were not seen during training. The two labelled devices differ by a
+calibration offset on a contiguous block of features, large enough that a conventional
+pipeline (one global scaler and an RBF SVM) trained on one phone scores only
+\NaiveA--\NaiveB\,\% on the other. Our model classifies every record on its own, so a test folder of
+one activity or of mixed phones is handled the same way: a per-sample offset corrector removes a
+shared offset from the block that carries it, a lean preprocessor keeps \NSelected{} features,
+row-centres the block where the training devices differ and neutralizes out-of-range values,
+and a soft vote of LightGBM and an RBF SVM gives the label. Trained on one phone and tested on
+the other, it reaches \textbf{\LodoA\,\%} and \textbf{\LodoB\,\%} (mean \LodoMean\,\%); on a
+held-out 20\,\% split of both phones it reaches \textbf{\FinalAcc\,\%}, with \SitStand{} of its
+\ValErrors{} errors between Sitting and Standing. It costs \FinalMeanMs\,ms per record on a CPU.
+Every reported accuracy is measured on records that the scoring model never saw.
 \end{abstract}
 
 \input{sections/introduction}

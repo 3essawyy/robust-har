@@ -8,7 +8,7 @@ Evidence & Estimates & Notes \\
 \midrule
 \textbf{Leave-one-device-out} (two folds) & accuracy on a real unseen phone; the headline number & Train on one device, score the other, then swap. Only two devices exist, so the estimate has two points. \\
 \textbf{Simulated phones} & robustness to phones unlike Device\_A, and to skewed folders & Device\_B validation rows (never seen by the model) plus one constant offset on one random contiguous block. Offsets are tiny, small or big; 30 phones per size; six folder shapes: natural mix, one activity, sitting plus standing, walking only, small folders, mixed phones. \\
-Hand-made attacks & known weak spots & Noise, gain and scattered offsets on clean rows. \\
+Hand-made attacks & known weak spots & Noise, gain and scattered offsets on clean rows. The simulated-phone and attack harness is kept in git history; its saved results feed the report. \\
 20\,\% stratified split per device & in-domain accuracy and error analysis & Useful for errors, not for the headline: it flatters any model that memorises a device. \\
 Shipped model on the holdout folder & the \code{infer.py} contract only & The shipped model was trained on all labelled rows, so this is a format and timing check, never an accuracy estimate. \\
 \bottomrule

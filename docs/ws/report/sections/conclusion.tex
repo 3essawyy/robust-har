@@ -1,25 +1,22 @@
 \section{Conclusion}
-\textbf{Capabilities.} The system recognizes six activities on unseen phones with
-\FinalAcc\,\% validation accuracy at \FinalMeanMs\,ms per sample on a CPU. It does so by turning
-the device-shift problem into a normalization problem: discover devices without labels, then
-standardize each with its own statistics. The pipeline is reproducible end to end
-(\texttt{poe train}, \texttt{poe experiments}, Docker) and every report number is generated
-from code.
+\textbf{Capabilities.} The system recognizes six activities on an unseen phone with
+\LodoMean\,\% mean leave-one-device-out accuracy (\FinalAcc\,\% on a held-out split) at
+\FinalMeanMs\,ms per record on a CPU. It treats the device effect as what the data show it to
+be, a shared offset on a feature block, and removes it from each record on its own, so it needs
+no batch, no device labels and no class-mix assumption. Training, evaluation, figures and tables
+are reproducible from code, and a Docker image runs \texttt{infer.py} as graded.
 
 \textbf{Limitations.}
-(i)~The correction is first-order: it cancels per-feature offsets and gains, not nonlinear
-distortions or cross-feature mixing.
-(ii)~Per-device statistics assume similar activity mixes across devices; a device dominated by
-one activity would be mis-centred (prior shift).
-(iii)~Adaptation needs a batch: device groups under 12 records fall back to training statistics
-and a logistic-regression fallback (about 88\,\% per file), and folders of 10--20 files remain the
-weakest case (86--88\,\%); and outlier \emph{records} contaminate a device's statistics (85\,\% vs.\ 95\,\% for a
-global scaler at 20\,\% outliers).
-(iv)~Only one labelled training device was available, and validation labels guided model
-selection, so the validation score is optimistic for truly new phones.
+(i)~Only two phones were labelled: LODO has two folds, and the feature blocks of the lean
+preprocessor were chosen by looking at both, so the LODO estimate is slightly optimistic.
+(ii)~Offsets too small to leave the training range are neither flagged nor masked and cost
+accuracy (\AtkTinyShipped\,\% on our worst tiny attack).
+(iii)~Noise on the row-centred block is not masked by the shipped model (\AtkNoiseShipped\,\%).
+(iv)~The correction is first-order: it handles offsets, not gains or nonlinear distortions,
+beyond what the out-of-bounds guard absorbs.
 (v)~Sitting and Standing remain confusable.
 
-\textbf{Future work.} Robust or trimmed per-device statistics against outlier records; second-order alignment (CORAL~\cite{sun2016coral}) or class-balanced
-statistics estimated with pseudo-labels to address prior shift; leave-one-device-out
-training once Device\_A data is available; a posture-specific second-stage classifier for
-Sitting/Standing; and per-sample adaptation for streaming use.
+\textbf{Future work.} A trigger that switches weights only for block-wide noise without losing
+simulated-phone accuracy; a detector for small coherent offsets; more labelled phones to choose
+feature blocks without looking at the test phone; and a posture-specific feature for
+Sitting/Standing.
