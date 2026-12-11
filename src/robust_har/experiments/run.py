@@ -1,8 +1,8 @@
 """Run the experiment suite: ``uv run poe experiments [--only eda compare …] [--quick]``.
 
 Needs the dataset (SG-001) and the ``research`` extra. Writes
-``docs/reports/results/*.json``, ``docs/reports/figures/*.{pdf,png}`` and
-``docs/reports/generated/*.tex``.
+``docs/ws/report/results/*.json``, ``docs/ws/report/figures/*.{pdf,png}`` and
+``docs/ws/report/generated/*.tex``.
 ``final`` uses the committed ``models/model.pkl`` (run ``uv run poe train`` first).
 """
 
@@ -15,6 +15,7 @@ from typing import Any
 
 from robust_har.experiments import (
     ablation,
+    assessment,
     compare,
     eda,
     fakephones,
@@ -36,12 +37,15 @@ STAGES: dict[str, Callable[[Data, bool], dict[str, Any]]] = {
     "stress": stress.run,
     "fakephones": fakephones.run,
     "final": final.run,
+    # EXP-011, opt-in (long; needs the `assessment` extra = torch): `--only assessment`
+    "assessment": assessment.run,
 }
+DEFAULT_STAGES = [s for s in STAGES if s != "assessment"]
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--only", nargs="+", choices=list(STAGES), default=list(STAGES))
+    parser.add_argument("--only", nargs="+", choices=list(STAGES), default=DEFAULT_STAGES)
     parser.add_argument("--quick", action="store_true", help="fewer folds (smoke run)")
     args = parser.parse_args(argv)
     data = load_data()

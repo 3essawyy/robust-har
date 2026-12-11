@@ -12,17 +12,21 @@ dependencies = [
     "scikit-learn>=1.5",
     "scipy>=1.13",
     "joblib>=1.4",
+    "lightgbm>=4.5",
 ]
 
 [project.optional-dependencies]
 # Research-only: experiments, figures, the extra model families compared in the report.
 research = [
-    "lightgbm>=4.5",
     "matplotlib>=3.9",
     "py7zr>=0.22",
 ]
 # Hugging Face Space (bonus, ADR-010)
 app = ["gradio>=5.0"]
+# EXP-011 only: PyTorch trains the lean MLP (not shipped). Kept out of CI: on Linux it pulls CUDA.
+assessment = [
+    "torch>=2.4",
+]
 
 [project.scripts]
 har-infer = "robust_har.inference.cli:main"
@@ -76,7 +80,7 @@ help = "Score results.txt against data/holdout/ground_truth.txt (contract + timi
 cmd = "python -m robust_har.evaluation.score results.txt data/holdout/ground_truth.txt time.txt"
 
 [tool.poe.tasks.experiments]
-help = "Run every experiment; writes docs/reports/results/*.json and docs/reports/figures/*"
+help = "Run every experiment; writes docs/ws/report/{results,figures,generated}/*"
 cmd = "har-experiments"
 
 [tool.poe.tasks.fakephones]
@@ -94,6 +98,18 @@ cmd = "python app/app.py"
 [tool.poe.tasks.package]
 help = "Build the submission zip (code_<team>.zip) in dist/"
 cmd = "python tools/package_submission.py"
+
+[tool.poe.tasks.design]
+help = "Compile docs/ws/design (HLD + LLD LaTeX) into docs/Design.pdf (needs Docker)"
+cmd = "python tools/build_design_report.py"
+
+[tool.poe.tasks.report]
+help = "Compile docs/ws/report into docs/Report.pdf (needs Docker)"
+cmd = "python tools/build_design_report.py --report"
+
+[tool.poe.tasks.links]
+help = "Check every relative Markdown link"
+cmd = "python tools/check_doc_links.py"
 
 [tool.poe.tasks.lint]
 help = "Ruff lint + format check"
@@ -121,7 +137,7 @@ line-length = 100
 target-version = "py312"
 src = ["src", "tests"]
 include = ["*.py", "*.pyi"]
-extend-exclude = ["docs/reports", "docs/experiments/prototypes", "data"]
+extend-exclude = ["docs/ws", "data"]
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF", "N", "S", "PT", "NPY"]
@@ -145,7 +161,7 @@ mypy_path = "src"
 [[tool.mypy.overrides]]
 module = [
     "sklearn.*", "joblib.*", "lightgbm.*", "matplotlib.*", "py7zr.*", "gradio.*",
-    "importlinter.*", "grimp.*",
+    "importlinter.*", "grimp.*", "torch.*",
 ]
 ignore_missing_imports = true
 
@@ -156,7 +172,7 @@ addopts = "-ra"
 markers = ["dataset: needs the real dataset in data/ (skipped when absent)"]
 
 # ---------------------------------------------------------------- import-linter
-# Mirrors docs/modules/README.md "Dependency direction". Checked by tests/test_architecture.py.
+# Mirrors docs/ws/design/lld/overview.tex "Dependency direction". Checked by tests/test_architecture.py.
 [tool.importlinter]
 root_package = "robust_har"
 include_external_packages = true

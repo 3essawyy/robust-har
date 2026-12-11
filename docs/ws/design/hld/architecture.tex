@@ -1,0 +1,51 @@
+\section{The shipped pipeline (R7)}
+\figwide{r7-pipeline}{The R7 pipeline. A record is cleaned, turned into 360 features and classified by a weighted vote of two models. Nothing in it looks at other records.}{fig:pipeline}
+
+Figure~\ref{fig:pipeline} is the model that is graded. Each stage exists for one reason:
+
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.30\linewidth}Y}
+\toprule
+Stage & What it does & Why \\
+\midrule
+Offset corrector & Finds features whose residual to the reference device exceeds anything seen in training; if at least five agree on one value, subtracts that value from the whole contiguous block they sit in. & Removes a new phone's calibration offset per record, with no folder statistics, so a one-activity or one-record folder is treated exactly like a large one. \\
+Lean preprocessor & Keeps 360 features (0--14 and 266--560); replaces features 15--64 by their deviation from the record's own mean on that block; drops 65--265. & Subtracting the record's own block mean cancels any constant offset on that block; the dropped block is noise. \\
+z-score and out-of-range guard & Scales with training means and deviations, then sets every entry outside the range seen in training to 0 (the training mean). & A value no training phone produced becomes ``no information'' instead of a confident wrong vote. \\
+LightGBM and RBF SVM, soft vote & Averages the two models' class probabilities with weights 0.65 and 0.35. & Gradient boosting raised leave-one-device-out accuracy; the SVM contributes a smooth boundary. A third (neural) member received weight 0 when weights were tuned, so it is not shipped. \\
+\bottomrule
+\end{tabularx}
+
+\paragraph{One object, three uses.} The same model object serves training (\code{fit}), experiments (\code{predict} on a batch) and grading (\code{adapt} once per folder, then \code{predict_one} per record). R7's \code{adapt} computes nothing, so the timed cost of a line is the record's own.
+
+\paragraph{Headline.} Leave-one-device-out accuracy is 98.53\,\% and 98.39\,\% on the two folds (the previous release, R6: 97.72\,\% and 97.70\,\%). Over all simulated shifted phones the mean accuracy is 96.5\,\% (R6: 88.0\,\%). The price is 2.3\,ms per record (R6: 1.3\,ms).
+
+\section{Grading flow and timing}
+\figwide{grading-flow}{What \texttt{infer.py} does and which parts are timed.}{fig:grading}
+
+\begin{enumerate}
+\item \textbf{Untimed input.} List \code{1.csv} \ldots{} \code{N.csv} sorted by integer value (a lexical sort would put \code{10.csv} before \code{2.csv}) and read every row. An unreadable file becomes an all-NaN record, so line $i$ of the output always answers \code{i.csv}.
+\item \textbf{Timed one-off step.} \code{adapt} plus one warm-up prediction. For R7 this is about 4\,ms in total: there is nothing to adapt, and the warm-up loads the models' code paths.
+\item \textbf{Timed loop.} A clock read just before \code{predict_one(x)} and just after, with the record already in memory.
+\item \textbf{Charged time.} Each \code{time.txt} line is the record's own time plus an equal share, $T_{\text{adapt}}/N$, of the one-off step. No cost is hidden: whatever a method spends once per folder is spread over the folder's lines.
+\end{enumerate}
+
+Time spent reading files is not charged to the lines, but graders still wait for it; the reader is therefore hand-written (about 1\,ms per file instead of about 23\,ms with a generic CSV library for one 561-column row).
+
+\section{Modules and layers}
+\figwide{module-layers}{Module layers. Arrows point from importer to imported; the red box lists what inference may never import.}{fig:layers}
+
+Upper layers may import lower ones, never the reverse. Two rules are enforced by import-linter contracts that run in the test suite: the layers of Figure~\ref{fig:layers}, and a ban on \code{experiments}, \code{evaluation} and plotting inside \code{inference}. The ban keeps the graded path small and keeps the Docker image free of plotting and experiment dependencies.
+
+\begin{tabularx}{\linewidth}{>{\ttfamily\raggedright\arraybackslash}p{0.17\linewidth}Y>{\raggedright\arraybackslash}p{0.12\linewidth}}
+\toprule
+\textrm{Module} & Responsibility & Owner \\
+\midrule
+data & read device folders and sample folders in numeric order; split; holdout & Ahmed \\
+preprocessing & per-record offset corrector (R3--R7); per-device standardization and device discovery (R1--R6) & Yousef \\
+features & ANOVA selection and reduction (R1--R6) & Ahmed \\
+models & R7 \code{LeanEnsemble}, R1--R6 \code{HARPipeline}, release configurations, training, bundle & Ahmed, Mohamed \\
+evaluation & metrics, simulated phones and shifts, scorer & Mohamed \\
+inference & the \code{infer.py} contract and timing & Mohamed \\
+experiments & every number, table and figure of the report & Yousef \\
+deploy & Docker, web demo, submission archive & Mohamed \\
+\bottomrule
+\end{tabularx}

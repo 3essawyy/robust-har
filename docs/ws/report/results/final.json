@@ -1,0 +1,138 @@
+{
+  "model_meta": {
+    "har_version": "0.1.0",
+    "sklearn_version": "1.9.1",
+    "numpy_version": "2.5.4",
+    "python": "3.12.16",
+    "created_utc": "2026-12-11T13:55:57Z",
+    "n_train": 7209,
+    "n_selected_features": 360,
+    "config": {
+      "model": "lean",
+      "weights": {
+        "lgb": 0.65,
+        "svm": 0.35
+      },
+      "oob_weights": null,
+      "oob_thresh": 15,
+      "seed": 42,
+      "offset_correction": true,
+      "offset_reference": "Device_B"
+    },
+    "train_seconds": 28.01
+  },
+  "accuracy": 1.0,
+  "macro_f1": 1.0,
+  "per_device_accuracy": [
+    1.0,
+    1.0
+  ],
+  "per_class": [
+    {
+      "label": 0,
+      "name": "Walking",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 239
+    },
+    {
+      "label": 1,
+      "name": "Walking Upstairs",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 218
+    },
+    {
+      "label": 2,
+      "name": "Walking Downstairs",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 204
+    },
+    {
+      "label": 3,
+      "name": "Sitting",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 249
+    },
+    {
+      "label": 4,
+      "name": "Standing",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 262
+    },
+    {
+      "label": 5,
+      "name": "Laying",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 272
+    }
+  ],
+  "confusion": [
+    [
+      239,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      218,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      204,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      249,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      262,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      272
+    ]
+  ],
+  "top_confusions": [],
+  "adapt_seconds": 0.028418999980203807,
+  "time_mean_ms": 2.2064777697166273,
+  "time_p95_ms": 3.558215746278597,
+  "time_max_ms": 7.1126807699047045,
+  "time_total_s": 3.18615389947081,
+  "time_rounded_total_s": 3.2410000000000005,
+  "n_devices": 1
+}

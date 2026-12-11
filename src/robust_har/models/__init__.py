@@ -1,4 +1,4 @@
-"""Model selection, tuning, cross-validation and training (see docs/modules/models)."""
+"""Model selection, tuning, cross-validation and training (see docs/lld/models.md)."""
 
 from robust_har.models.bundle import load_bundle, save_bundle
 from robust_har.models.pipeline import Adaptation, HARPipeline, PipelineConfig

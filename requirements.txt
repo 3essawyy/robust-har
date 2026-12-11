@@ -6,10 +6,15 @@ joblib==1.6.0
     # via
     #   robust-har
     #   scikit-learn
+lightgbm==4.7.0
+    # via robust-har
 narwhals==2.28.0
-    # via scikit-learn
+    # via
+    #   lightgbm
+    #   scikit-learn
 numpy==2.5.4
     # via
+    #   lightgbm
     #   pandas
     #   robust-har
     #   scikit-learn
@@ -22,6 +27,7 @@ scikit-learn==1.9.1
     # via robust-har
 scipy==1.18.1
     # via
+    #   lightgbm
     #   robust-har
     #   scikit-learn
 threadpoolctl==3.7.0

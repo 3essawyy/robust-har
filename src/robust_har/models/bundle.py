@@ -1,8 +1,10 @@
 """Saving / loading the trained pipeline as ``models/model.pkl`` (brief §5.3, ADR-008).
 
-The bundle is a plain pickle of a dict holding the fitted :class:`HARPipeline` and metadata
-(library versions, training size, config). Only load bundles you produced yourself: pickle
-executes code on load.
+The bundle is a plain pickle of a dict holding the fitted pipeline and metadata (library
+versions, training size, config). The pipeline is a :class:`HARPipeline` (R1-R6) or a
+:class:`~robust_har.models.lean.LeanEnsemble` (R7, ADR-020); both expose ``adapt`` /
+``predict_one`` / ``predict``, which is all the inference path uses. Only load bundles you
+produced yourself: pickle executes code on load.
 """
 
 from __future__ import annotations
@@ -17,12 +19,16 @@ import numpy as np
 import sklearn
 
 import robust_har
+from robust_har.models.lean import LeanEnsemble
 from robust_har.models.pipeline import HARPipeline
 
 BUNDLE_FORMAT = 1
 
+Pipeline = HARPipeline | LeanEnsemble
+"""Any shipped pipeline (see the module docstring)."""
 
-def save_bundle(pipeline: HARPipeline, path: Path, extra: dict[str, Any] | None = None) -> Path:
+
+def save_bundle(pipeline: Pipeline, path: Path, extra: dict[str, Any] | None = None) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = {
         "format": BUNDLE_FORMAT,
@@ -44,7 +50,7 @@ def save_bundle(pipeline: HARPipeline, path: Path, extra: dict[str, Any] | None 
     return path
 
 
-def load_bundle(path: Path) -> tuple[HARPipeline, dict[str, Any]]:
+def load_bundle(path: Path) -> tuple[Pipeline, dict[str, Any]]:
     if not path.is_file():
         raise FileNotFoundError(f"model bundle not found: {path} (run `uv run poe train`)")
     with path.open("rb") as fh:
@@ -52,7 +58,7 @@ def load_bundle(path: Path) -> tuple[HARPipeline, dict[str, Any]]:
     if not isinstance(payload, dict) or payload.get("format") != BUNDLE_FORMAT:
         raise ValueError(f"{path}: unsupported model bundle format")
     pipeline = payload["pipeline"]
-    if not isinstance(pipeline, HARPipeline):
-        raise TypeError(f"{path}: bundle does not contain a HARPipeline")
+    if not isinstance(pipeline, HARPipeline | LeanEnsemble):
+        raise TypeError(f"{path}: bundle does not contain a HARPipeline or LeanEnsemble")
     meta: dict[str, Any] = payload["meta"]
     return pipeline, meta

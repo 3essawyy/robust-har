@@ -1,0 +1,36 @@
+\section{Module: deploy}
+
+\subsection{Purpose}
+Everything that leaves the repository: the Docker image, the web demo and the submission archive.
+
+\subsection{Approach}
+\begin{itemize}
+\item \textbf{Image.} \code{python:3.12-slim}, \code{pip install -r requirements.txt}, then a symlink of scikit-learn's bundled OpenMP runtime to \code{/usr/lib/libgomp.so.1}. LightGBM needs OpenMP, and a package-manager install is not reachable from every network, so the image reuses the copy scikit-learn ships. A load check runs at build time so a broken image fails the build, not the grader. The container runs offline and as a non-root user.
+\item \textbf{Requirements.} \code{requirements.txt} mirrors the runtime dependencies of \code{pyproject.toml} (checked by \code{tests/test_architecture.py}). \code{lightgbm} is a runtime dependency since R7; PyTorch is not, because only the optional assessment extra trains the neural member.
+\item \textbf{Archive.} The submission zip holds only what the brief lists, built by one script, so it can be rebuilt identically.
+\end{itemize}
+
+\subsection{Code map}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.33\linewidth}Y}
+\toprule
+Artefact & Command & Contract \\
+\midrule
+Docker image (\code{Dockerfile}) & \code{docker build -t robust-har .}; \code{docker run --rm --network none -v <data>:/data:ro -v "$PWD/out":/out robust-har} & \code{results.txt} and \code{time.txt} in \code{/out}; offline; non-root \\
+Web demo folder (\code{tools/build_space.py}) & \code{uv run python tools/build_space.py} $\to$ \code{dist/hf_space/} & Gradio app, \code{robust_har}, the model and pinned requirements \\
+Submission archive (\code{tools/package_submission.py}) & \code{HAR_TEAM=4 uv run poe package} $\to$ \code{dist/code_4.zip} & readme, requirements, \code{infer.py}, the model, Dockerfile, source, tests, tools, app, documentation (including this design and the report), deliverable notebook \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Verified}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.45\linewidth}Y}
+\toprule
+Check & Result \\
+\midrule
+Docker build and run on the holdout (R7) & 1444 lines, 2.4\,ms mean per record \\
+Zip unpacked in a fresh pip environment (R7) & \code{infer.py} runs, 1.9\,ms mean \\
+Continuous integration & builds the image and runs it on synthetic data on every change \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Limits}
+The web demo is not deployed yet; it is an optional bonus.

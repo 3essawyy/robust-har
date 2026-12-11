@@ -123,7 +123,7 @@ def latex_table(
     align: str | None = None,
     wide: bool = False,
 ) -> Path:
-    """Write a booktabs table to ``docs/reports/generated/<name>.tex`` (\\input by the report).
+    """Write a booktabs table to ``docs/ws/report/generated/<name>.tex`` (\\input by the report).
 
     ``wide=True`` uses ``table*`` so the table spans both columns of a two-column layout.
     """

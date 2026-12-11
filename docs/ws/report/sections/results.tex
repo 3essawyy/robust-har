@@ -1,0 +1,148 @@
+\section{Results}
+\label{sec:results}
+
+\subsection{Model comparison}
+\Cref{tab:compare,fig:compare} compare all families under the shipped preprocessing, each
+with default hyperparameters. Per-device adaptation improves every family, by 7.5\,pp (MLP)
+to 36\,pp (LightGBM). With a global scaler, $\pm3$ clipping already limits how far a
+calibration offset can push a standardized feature, so some models keep 80--88\,\%, but none
+comes close to the adapted pipelines. The RBF SVM is the best family on all three estimates
+(\BestCompareVal\,\% on validation at its default $C=10$) and costs about half a millisecond
+per sample. A hard-voting ensemble of the three strongest models is \emph{not} better
+(96.4\,\%) and is three times slower. Tree ensembles transfer worse and cost
+$\approx$88\,ms per single-row prediction, two orders of magnitude more than the SVM, which
+matters because running time enters the ranking. Simulated-shift CV ranks the families much
+like validation does (4 of the top 5 agree).
+
+\input{generated/compare.tex}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{compare.pdf}
+  \caption{Accuracy of each family: validation with a global scaler, simulated-shift CV, and
+  validation with per-device adaptation.}
+  \label{fig:compare}
+\end{figure}
+
+\subsection{Ablation}
+\Cref{tab:ablation,fig:ablation} remove one step at a time from the shipped pipeline
+(\AblShipped\,\%). Without per-device adaptation accuracy falls to \AblNoAdapt\,\%; without
+feature selection to \AblNoSelect\,\%; without both to \AblNeither\,\%, although that
+conventional pipeline scores 99.1\,\% in in-domain cross-validation. Only the combination works.
+After per-device $z$-scoring, the $\approx$246 noise-dominated dimensions have the same unit
+variance as the informative ones and dominate RBF distances, so removing the offsets helps only
+once those dimensions are dropped. Mutual information is not a substitute for the ANOVA
+filter. Its top \NSelected{} features include 32 noise-block features, and accuracy drops to
+81\,\%. MI detects non-linear dependence that survives the noise but does not transfer. Clipping
+adds 0.4\,pp, robust (median/IQR) scaling is 0.6\,pp lower, and neither PCA nor an LDA
+projection helps (the latter collapses under simulated shift).
+
+\textbf{A blind spot of simulated-shift CV.} The synthetic phone rates the pipeline
+\emph{without} feature selection at 98\,\%, the best variant, while validation gives 30\,\%.
+Our synthetic shift (offsets, gains, noise) does not reproduce what makes the noise block
+non-transferable. We therefore treat simulated-shift CV as evidence about calibration robustness
+only; the feature-selection decision rests on the training-only diagnosis (\cref{fig:block_knn})
+and on validation.
+
+\input{generated/ablation.tex}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{ablation.pdf}
+  \caption{Ablation of the preprocessing (validation accuracy).}
+  \label{fig:ablation}
+\end{figure}
+
+\subsection{Tuning}
+\Cref{fig:tuning} shows the $C\times F_{\text{thr}}$ grid at the final clip of $\pm\TunedClip$
+(range \GridMin--\GridMax\,\%). A threshold of 10 keeps part of the noise block (85--88\,\%).
+For thresholds of 25--400 and $C\ge3$ the surface is a broad plateau of 95.7--97.3\,\%, so the
+chosen point ($C=\TunedC$, $F>\TunedF$, \TunedVal\,\%) is not a sharp, validation-specific
+optimum. The default $\gamma$ is the peak of a $\gamma$ sweep. \Cref{tab:clip} tunes the
+outlier clip and the scaling estimator. Clipping at $\pm2$--$\pm5$ beats $\pm8$, and $z$-scoring
+beats robust scaling by 0.5--0.8\,pp; the rule picks $\pm3$. Re-running the grid at $\pm3$
+re-selects the same $C$ and threshold. Against the untuned default ($C=10$, $F>50$, $\pm8$:
+96.7\,\%), tuning gains 0.6\,pp, about 19 files. That is of the order of the optimism
+introduced by selecting on validation.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.85\linewidth]{tuning.pdf}
+  \caption{Validation accuracy over SVM $C$ and ANOVA threshold (clip $\pm\TunedClip$).}
+  \label{fig:tuning}
+\end{figure}
+
+\input{generated/clip.tex}
+
+\subsection{Robustness to controlled shifts}
+\Cref{fig:robust} applies increasing synthetic shifts to a held-out 20\,\% of Device\_B.
+Per-device adaptation makes accuracy exactly invariant to calibration offsets and gains, as the
+algebra in \cref{sec:system} predicts. The global scaler collapses once offsets reach two
+standard deviations and falls below chance by ten. Additive noise degrades both (adaptation
+removes no noise). Outlier \emph{records} are a genuine weakness of adaptation: they contaminate
+the device's own mean and standard deviation, so at 20\,\% outliers the adapted pipeline keeps
+85\,\% while the global scaler, whose statistics come from clean training data, keeps 95\,\%.
+Clipping at $\pm3$ recovered part of this (from 77\,\% at $\pm8$); robust statistics would
+recover more at a small validation cost.
+
+\begin{figure}[t]
+  \centering
+  \begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{robustness_offset.pdf}\end{subfigure}
+  \begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{robustness_gain_sigma.pdf}\end{subfigure}
+  \begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{robustness_noise.pdf}\end{subfigure}
+  \begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{robustness_outlier_fraction.pdf}\end{subfigure}
+  \caption{Accuracy under controlled synthetic device shifts: adapted vs.\ global scaler.}
+  \label{fig:robust}
+\end{figure}
+
+\subsection{Small test folders}
+Adaptation needs a batch. \Cref{fig:smalln} evaluates random subsets of the validation set with
+$N=1\dots200$ files, drawn from both devices or from one. With the original settings (minimum 30
+records per discovered device), mixed folders of 30 files reached only
+\SmallNBeforeMixedThirty\,\%. They could not be split, so one set of statistics was computed
+over two phones. Folders under 30 files fell back to training statistics and the RBF SVM. The
+shipped settings split devices from 5 records per cluster and use a device's own statistics from
+12. Records that still fall back go to a logistic regression trained on training-standardized
+features, which tolerates residual offsets far better than the RBF kernel (87.7\,\% vs.\ 75.9\,\%
+per file). This raises mixed 30-file folders to \SmallNAfterMixedThirty\,\% and single-device
+20-file folders from \SmallNBeforeSingleTwenty\,\% to \SmallNAfterSingleTwenty\,\%; a single file
+scores \SmallNAfterOne\,\%. The full validation score is unchanged. Folders of 10--20 files remain
+the weakest case (86--88\,\%).
+
+\begin{figure}[t]
+  \centering
+  \begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{smalln_mixed.pdf}\end{subfigure}
+  \begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{smalln_single.pdf}\end{subfigure}
+  \caption{Accuracy on random validation subsets of $N$ files (mixed or single device).}
+  \label{fig:smalln}
+\end{figure}
+
+\subsection{Final system and error analysis}
+Through the exact \texttt{infer.py} code path, the shipped model reaches \FinalAcc\,\% accuracy
+(macro-F1 \FinalMacroF\,\%) on the validation set: \FinalDevZero\,\% and \FinalDevOne\,\% on the
+two discovered devices (\cref{tab:per_class,fig:confusion}). Of the 83 errors, \SitStand{} are
+Sitting~$\leftrightarrow$~Standing. Both are static upright postures with nearly identical
+inertial signatures, the classic confusion of this feature set~\cite{anguita2013}. The
+remaining 11 errors are among the three walking classes. No dynamic activity is ever confused
+with a static one, and Laying is recognized perfectly thanks to its distinct gravity orientation.
+The failure mode is the same on both devices, so it stems from the features, not from the shift.
+
+Timing: mean \FinalMeanMs\,ms and 95th percentile \FinalPNinetyFiveMs\,ms per sample as written to
+\texttt{time.txt}, \FinalTotalS\,s in total for \NVal{} samples, including the amortized
+\FinalAdaptS\,s adaptation (\cref{fig:timing}).
+
+\input{generated/per_class.tex}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.8\linewidth]{confusion.pdf}
+  \caption{Confusion matrix of the shipped model on the validation set (counts; colour = row-normalized).}
+  \label{fig:confusion}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.8\linewidth]{timing.pdf}
+  \caption{Per-sample time charged in \texttt{time.txt}.}
+  \label{fig:timing}
+\end{figure}

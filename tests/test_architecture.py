@@ -1,4 +1,4 @@
-"""Module boundaries (docs/modules/README.md) are enforced by import-linter contracts."""
+"""Module boundaries (docs/lld/README.md) are enforced by import-linter contracts."""
 
 from __future__ import annotations
 
