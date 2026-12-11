@@ -1,16 +1,20 @@
 \section{Workload Distribution}
-% TODO(team): replace with the real split. Suggested ownership follows docs/lld/README.md.
+% TODO(team): confirm each line; it lists contributions, not ownership. Every member prepared
+% every phase for the oral discussion.
 \begin{table}[h]
 \centering
 \small
-\begin{tabular}{p{0.22\linewidth}p{0.68\linewidth}}
+\begin{tabular}{p{0.24\linewidth}p{0.66\linewidth}}
 \toprule
 Member & Contributions \\
 \midrule
-Member 1 & Problem understanding \& system design; data module; inference script and timing protocol; Docker; Hugging Face deployment \\
-Member 2 & Preprocessing \& feature engineering: shift diagnosis, per-device standardization, device discovery, feature selection \\
-Member 3 & Model selection \& training: model zoo, cross-validation protocols, hyperparameter tuning, fast SVM inference \\
-Member 4 & Experimental evaluation \& analysis: metrics, ablation, robustness study, error analysis; report \\
+Yousef Elnaqieb & Device-shift diagnosis; per-sample offset corrector and block fill; first
+(adaptive SVM) model; evaluation protocol, simulated phones and the model comparison \\
+Ahmed Moselhi & Problem analysis and data provenance; feature study and model selection;
+validation methodology and its review \\
+Mohamed Karamallah & Lean single-sample pipeline (preprocessor, out-of-bounds guard, ensemble);
+inference and timing; Docker and deployment \\
 \bottomrule
 \end{tabular}
 \end{table}
+All members contributed to the report and prepared every phase of the work for the discussion.

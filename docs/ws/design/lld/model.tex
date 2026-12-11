@@ -1,0 +1,44 @@
+\section{Module: model (and train)}
+
+\subsection{Purpose}
+Turn raw records into labels with the shipped \code{LeanEnsemble}, train it on all labelled rows, and save or load it as \code{models/model.pkl}.
+
+\subsection{Approach}
+\paragraph{Fit} (\code{fit(X, y, devices)}):
+\begin{enumerate}
+\item An offset corrector with block fill is fitted on the Device\_B rows (the first device when Device\_B is absent, as in the leave-one-device-out fold that trains on Device\_A) and every training row is corrected with it. \code{devices} is used only to find those rows.
+\item The lean preprocessor is fitted on the corrected rows.
+\item LightGBM and the RBF SVM are fitted on the 360 features.
+\end{enumerate}
+
+\paragraph{Predict} a record: corrector, lean preprocessor, each member's \code{predict_proba}, weighted average (weights renormalised over the trained members), \code{argmax}. \code{predict_one(x)} is \code{predict} on one row and is what \code{infer.py} times.
+
+\begin{tabularx}{\linewidth}{>{\ttfamily\raggedright\arraybackslash}p{0.1\linewidth}>{\raggedright\arraybackslash}p{0.55\linewidth}Y}
+\toprule
+\textrm{Member} & Settings & Weight \\
+\midrule
+lgb & \code{LGBMClassifier(n_estimators=400, learning_rate=0.05, num_leaves=23, colsample_bytree=0.5, subsample=0.8, min_child_samples=20, reg_lambda=1.0, n_jobs=1, random_state=42)} & 0.65 \\
+svm & \code{SVC(C=100, kernel="rbf", gamma=0.001, probability=True, random_state=42)} & 0.35 \\
+\bottomrule
+\end{tabularx}
+
+\paragraph{Why these two.} Boosted trees split on single features and tolerate a few corrupted ones; the RBF SVM is smooth in all 360 dimensions. Their errors differ, so the average beats either. A residual MLP was a third member of the original ensemble; nested tuning inside the training device gave it weight 0, so it was removed together with PyTorch.
+
+\paragraph{Determinism.} Fixed seeds, single-threaded LightGBM and a deterministic corrector make training reproducible: retraining gives identical predictions on all 1444 holdout files.
+
+\paragraph{Bundle.} A pickle of \code{\{"format", "model", "meta"\}}; \code{meta} holds library versions, the training size, the feature count and \code{describe()}. Loading checks the format and the class, and the Docker build loads it once so a broken bundle fails the build.
+
+\subsection{Code map}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.34\linewidth}>{\raggedright\arraybackslash}p{0.17\linewidth}Y}
+\toprule
+Symbol & File & Test / contract \\
+\midrule
+\code{LeanEnsemble(weights, reference, seed)} & \code{model.py} & \code{test_model.py}: shipped defaults, corrector reference, NaN record, \code{predict_one == predict} \\
+\code{WEIGHTS}, \code{make_lgb}, \code{make_svm} & \code{model.py} & member settings above \\
+\code{save(model, path, extra)}, \code{load(path)} & \code{model.py} & round trip; unknown format rejected \\
+\code{train(train_dir)}, \code{har-train} & \code{train.py} & fits on all labelled rows, writes \code{models/model.pkl} \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Limits}
+The weights were tuned on both leave-one-device-out folds and the blocks were read off both devices, so leave-one-device-out is slightly optimistic. Producing probabilities from two models costs about 1\,ms more per record than the first (SVM-only) model.

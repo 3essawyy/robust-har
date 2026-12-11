@@ -1,91 +1,60 @@
 \section{System Overview}
 \label{sec:system}
 
-\subsection{Data and diagnosis}
-The training folder holds one device (Device\_B; the Device\_A folder of the release is empty)
-with the class counts of \cref{tab:dataset}. Three observations drove the design
-(\cref{fig:fscore,fig:block_knn,fig:devices}):
+\textbf{The device shift.} Comparing the two phones class by class (median of each feature for
+the same activity, so a different class mix cannot fake a shift) shows \ShiftN{} features with a
+gap above 1, all between features \ShiftFrom{} and \ShiftTo{}, with a median gap of \ShiftGap{}
+(\cref{fig:shift}). Raw features otherwise lie in $[-1,1]$. A classifier trained on one phone
+therefore sees the other phone's records far outside its training range: a conventional
+pipeline (global $z$-score, all features, RBF SVM) scores \NaiveA\,\% on unseen Device\_A and
+\NaiveB\,\% on unseen Device\_B.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{shift.pdf}
+\caption{Class-wise median difference between the two phones, per feature: one contiguous block
+is offset; everything else agrees.}
+\label{fig:shift}
+\end{figure}
+
+\textbf{Pipeline.} Every record is processed on its own; nothing is estimated from the test
+folder, so a folder of one record is classified exactly like a folder of thousands.
 \begin{enumerate}
-  \item \emph{Calibration offsets.} 251 of 561 training features leave the $[-1,1]$ range of
-  the original feature definition~\cite{anguita2013}, most by a constant $\approx +10$. Fitting
-  class-conditional means of validation against training per feature gives slopes $\approx 1$
-  and intercepts $\approx -10$ on features 0--250 for the second half of the validation files:
-  a second device with a different offset.
-  \item \emph{Two validation devices.} Device discovery (below) splits the validation set into
-  \ValDevices{} groups with silhouette \ValSilhouette{}, exactly at file 1546.
-  \item \emph{Noise-dominated features.} Features $\approx$40--239 have median ANOVA
-  $F\approx 3$--$9$ versus $10^2$--$10^4$ elsewhere; a kNN classifier on these blocks is at
-  \NoiseKnn\,\% accuracy even \emph{within} Device\_B (chance $=16.7\,\%$).
+\item \emph{Offset corrector.} For a raw record $x$, compute the residual to the reference phone,
+$r = x - \mathrm{median}_{\text{ref}}$, and flag the features with $|r_j| > 1.5\,e_j$, where $e_j$ is
+the 99.9th percentile of $|r_j|$ on the reference phone: a value there cannot be explained by
+the activity. If at least five features are flagged and their residuals agree (median absolute
+deviation at most a quarter of the median), the median residual is the device offset and is
+subtracted from the flagged features and, when they cover at least half of their span, from the
+whole contiguous block between the first and last of them (\emph{block fill}: features with a
+wide natural spread inside the block are never flagged and would otherwise keep the offset).
+Isolated spikes disagree and are left alone. The reference is Device\_B, the phone without the
+large offset.
+\item \emph{Lean preprocessor.} Keep features 0--14 and 266--560, keep 15--64 \emph{row-centred}
+(the record's own block mean is subtracted, which cancels any constant offset on that block),
+and drop 65--265, a block whose class signal is weak relative to its noise. The
+\NSelected{} kept features are $z$-scored with training statistics, and every entry that was
+out of bounds in raw space (beyond $\pm1.05$, or a block whose spread exceeds the training range)
+is set to 0, the training mean: a value the training data never produced becomes ``no
+information'' instead of steering the classifiers.
+\item \emph{Soft vote.} LightGBM~\cite{ke2017lightgbm} (400 trees, 23 leaves, learning rate 0.05,
+column and row subsampling) and an RBF SVM~\cite{cortes1995,chang2011libsvm} ($C=100$,
+$\gamma=0.001$, Platt probabilities) are averaged with weights 0.65 and 0.35.
 \end{enumerate}
+LightGBM is what lifts cross-device accuracy; the SVM adds a smooth decision boundary. A small
+residual MLP was a third member of the original ensemble, but weights tuned inside the training
+phone gave it zero in both folds, so it was dropped, together with the deep-learning dependency.
 
-\input{generated/dataset.tex}
+\textbf{Inference.} \texttt{infer.py} reads \texttt{1.csv} \dots{} \texttt{N.csv} in numeric order,
+predicts each record with a single call and writes one label per line to \texttt{results.txt}.
+The time of each call, plus an equal share of one warm-up prediction, is written to
+\texttt{time.txt}; reading the files is not timed. An unreadable file still yields a line
+(predicted from an all-missing record), so lines never shift. The trained model is a
+\ModelMB\,MB pickle loaded automatically; a Docker image reproduces the environment.
 
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\linewidth]{fscore.pdf}
-  \caption{Per-feature ANOVA $F$ on Device\_B (log scale) and the selection threshold.}
-  \label{fig:fscore}
-\end{figure}
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\linewidth]{block_knn.pdf}
-  \caption{kNN accuracy (3-fold, within Device\_B) using one 40-feature block at a time.}
-  \label{fig:block_knn}
-\end{figure}
-
-\subsection{Pipeline}
-\textbf{Per-device standardization.} A calibration offset $b_j$ and gain $a_j>0$ transform
-feature $x_j$ into $a_jx_j+b_j$; its mean and standard deviation become $a_j\mu_j+b_j$ and
-$a_j\sigma_j$, so
-\begin{equation}
-  \frac{(a_jx_j+b_j)-(a_j\mu_j+b_j)}{a_j\sigma_j}=\frac{x_j-\mu_j}{\sigma_j}.
-\end{equation}
-Standardizing every device with \emph{its own} statistics therefore cancels any per-feature
-affine distortion; a scaler fitted on the training device cannot. Standardized values are
-clipped to $\pm\TunedClip$ (winsorizing~\cite{huber1981}; tuned in \cref{sec:results}) and missing
-values map to 0.
-
-\textbf{Unsupervised device discovery.} Test files carry no device identity, and clustering on
-all features would recover \emph{activities} (static vs.\ dynamic postures are well separated),
-which per-cluster standardization would erase. We therefore cluster on \emph{probe features}:
-the 25\,\% of features with the lowest training $F$-score, i.e.\ those least related to the
-activity. Probes are robust-z-scored with training statistics, projected to two principal
-components fitted on the test set, and clustered with $k$-means for $k=2\dots4$. A split is
-accepted only if its silhouette~\cite{rousseeuw1987} is $\ge 0.8$ and every cluster holds
-$\ge\max(30, 5\,\%\,N)$ records; otherwise the test set is one device. Clusters smaller than
-30 fall back to the training statistics. On each validation half alone and on the training
-data the rule correctly returns $k=1$ (small outlier groups are rejected by the size rule).
-\Cref{fig:devices} shows the two discovered devices.
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=0.85\linewidth]{device_clusters.pdf}
-  \caption{Probe-feature PCA of the validation set: the discovered devices and the training data.}
-  \label{fig:devices}
-\end{figure}
-
-\textbf{Feature selection.} On standardized, clipped training features we keep those with ANOVA
-$F>\FThreshold$ (a univariate filter~\cite{guyon2003}), \NSelected{} of 561. The threshold is
-not fragile: validation accuracy is flat for thresholds between 25 and 200 (\cref{fig:tuning}).
-
-\textbf{Classifier.} An RBF SVM~\cite{cortes1995} with $C=\TunedC$ and $\gamma$=\texttt{scale}
-(one-vs-one~\cite{hsu2002}, libsvm~\cite{chang2011libsvm}); \NSV{} support vectors; model file
-\ModelMB\,MB.
-
-\textbf{Inference and timing.} \texttt{infer.py} lists \texttt{1.csv}\dots\texttt{N.csv}
-numerically, reads all files (untimed I/O, as the brief specifies), runs the one-off
-adaptation (device discovery + statistics + one warm-up prediction, \FinalAdaptS\,s on
-the validation set), then times each sample's standardization and prediction individually.
-Each line of \texttt{time.txt} is that time plus the adaptation time divided by $N$, so no
-computation is hidden. For speed the SVM decision is re-implemented in numpy: one
-matrix--vector product gives all kernel values, a precomputed $15\times n_{SV}$ matrix gives
-the 15 pairwise decisions, and a vote picks the class. It is verified identical to
-scikit-learn~\cite{pedregosa2011} at training time and in the tests (byte-identical
-\texttt{results.txt} on all validation files) and cuts per-sample latency by $\approx 3\times$.
-
-\textbf{Engineering.} The code is one Python package with a module per stage (data,
-preprocessing, features, models, evaluation, inference, experiments), strict type checking, 56
-unit/integration tests on synthetic data, import-boundary contracts, continuous integration
-that also builds the Docker image and runs it, and a Gradio demo for Hugging Face Spaces
-(\HFLink). Source: \RepoLink.
+\textbf{What we built first.} Our first model was an \emph{adaptive SVM}: it discovered devices
+in the test folder by clustering, standardized each device with its own statistics, selected
+features with an ANOVA filter and classified with an RBF SVM. It reached \LodoCmpAdaptive\,\%
+leave-one-device-out, but its per-device statistics need a batch with a normal class mix, and
+on simulated phones it averaged only \PhonesAdaptive\,\%. The single-sample design above
+replaced it; its per-sample offset corrector is the part we kept.

@@ -42,7 +42,8 @@ Milestone: **M1 = submission** (report PDF, `code_<team>.zip`, model, Dockerfile
 | [T-034](tasks.md#t-034) | Centralize the docs (ADR-021): START-HERE, one HLD, LLD per module, source-of-truth, archive; HLD + LLD as one LaTeX/PDF | docs, tools | T-032 | S008 | Done (PR #17) |
 | [T-035](tasks.md#t-035) | Submission cleanup: descriptive config names, no internal IDs / release names / workspace paths in shipped code and notebooks; zip = code + model | models, experiments, notebooks, deploy, tools | T-034 | S009 | In progress |
 | T-036 | Teammate's block-masked trigger for the OOB-adaptive ensemble (EXP-012); adopt only under the locked rule | models, experiments | T-035 | S009 | Done (not adopted: phones 96.28 < 96.99; R7 stays) |
-| [T-037](tasks.md#t-037) | Compress the code to the submitted pipeline (42 → 8 modules); report metrics from held-out predictions (Ahmed's issue) | all | T-036 | S009 | In progress |
+| [T-037](tasks.md#t-037) | Compress the code to the submitted pipeline (42 → 8 modules); report metrics from held-out predictions (Ahmed's issue) | all | T-036 | S009 | Review (PR #20) |
+| [T-038](tasks.md#t-038) | Rewrite the report and the design document around the shipped model | docs, evaluate | T-037 | S009 | Review |
 
 
 <a id="t-011"></a>
@@ -394,7 +395,7 @@ The Classroom submission holds only the code and the model. A reader of `code_<t
 
 ## T-037: Compress the code to the submitted pipeline
 
-- **Status:** In progress
+- **Status:** Review (PR #20)
 - **Modules:** all
 - **Depends on:** T-036
 - **Session:** S009
@@ -415,3 +416,25 @@ Signed-off blueprint (grill session, decisions D1-D8): `src/robust_har/{config,d
 
 ### Follow-ups
 - Report text rewrite around the shipped model (T-025): workload section as contributions, no module owners; LLD prose still describes removed modules (code maps updated only); Design.pdf not rebuilt.
+
+## T-038: Rewrite the report and the design document
+
+- **Status:** Review
+- **Modules:** docs, evaluate
+- **Depends on:** T-037
+- **Session:** S009
+- **Branch / PR:** `docs/T-038-report-design-rewrite`
+
+### Goal
+The report text dated from the first model (Nov 4-5) and the design document described the 42-module code. Rewrite both around the shipped model; earlier work is mentioned briefly as history.
+
+### Plan / done
+- Report: new abstract and all sections (problem, device shift, single-sample pipeline, protocol with no seen-row scoring, LODO + held-out split + saved comparison, failure modes, limitations). Workload section lists contributions, no module ownership (the brief requires the section, not owners); the team must confirm each line.
+- `evaluate.py`: naive cross-device baseline, device-shift macros, macros from the saved comparison and attacks, full-width comparison table; `macros.tex` now holds only current macros; obsolete adaptive-SVM tables and figures removed.
+- `poe report` installs the IEEE class and fonts in the slim LaTeX image.
+- Design: LLD chapters per new module (data, preprocess, model, inference, evaluate, deploy); HLD modules table without owners; outdated module-layers diagram removed. Report.pdf (4 pages) and Design.pdf (19 pages) rebuilt.
+
+### Acceptance criteria
+- [x] Every report number from `generated/` (all macros defined; no hand-typed results)
+- [x] `test_docs.py`, links, ghost guard pass; both PDFs build
+- [ ] Team confirms the workload lines and adds the Hugging Face link
