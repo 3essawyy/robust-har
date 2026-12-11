@@ -1,6 +1,6 @@
 # Notebooks
 
-Both run the whole pipeline end to end by importing `robust_har` (no logic copied), so their numbers match the report. They need the dataset in `data/Student_Release_v2/`.
+both run the whole pipeline end to end by importing `robust_har` (no logic copied), so their numbers match the report. They need the dataset in `data/Student_Release_v2/`.
 
 | Notebook | For | Run time |
 |---|---|---|
