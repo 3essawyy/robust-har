@@ -84,6 +84,8 @@ The team decided (S008), **after seeing the results**, to amend criterion 2 for 
 
 A second round was then run with the selection rule fixed **before** it ran: among candidates with LODO ≥ 98.21 %, take the highest fake-phones mean; within 0.5 pp of the best, prefer fewer training dependencies (no PyTorch), then lower latency. Its two new candidates: LGB+SVM (no MLP: nested tuning dropped it; weights = the mean of the two folds' nested weights, 0.65/0.35) behind the corrector, and the OOB-adaptive ensemble behind the corrector.
 
+Disclosure: the 0.65/0.35 weights are the mean of the nested weights tuned *without* the corrector; nested tuning *with* it chose lgb 1.0 and lgb/svm 0.8/0.2 (`nested` in `assessment.json`). Averaging the two folds' choices uses both folds, so R7's LODO (98.46 %) is slightly optimistic; the fake phones are unaffected (they use the training split only).
+
 Result: **R7 = lean LGB+SVM (0.65/0.35) + R6 offset corrector**. It has the highest fake-phones mean (96.49), the other two are within 0.5 pp, and it needs no PyTorch. It also closes one of the two tiny-offset gaps (+0.7 on 0-14 + 266-365: 86 → 95 %).
 
 ## Known weak spots of R7

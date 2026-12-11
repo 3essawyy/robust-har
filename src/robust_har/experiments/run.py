@@ -37,7 +37,7 @@ STAGES: dict[str, Callable[[Data, bool], dict[str, Any]]] = {
     "stress": stress.run,
     "fakephones": fakephones.run,
     "final": final.run,
-    # EXP-011, opt-in (long; needs torch): `har-experiments --only assessment`
+    # EXP-011, opt-in (long; needs the `assessment` extra = torch): `--only assessment`
     "assessment": assessment.run,
 }
 DEFAULT_STAGES = [s for s in STAGES if s != "assessment"]

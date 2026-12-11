@@ -27,7 +27,7 @@ The model is single-sample: `adapt()` does nothing, so folder shape and size no 
 | R6 front end + his members | LODO 98.17; collapses on big attacks R6's front end cannot remove |
 
 ## Consequences
-- **LightGBM becomes a runtime dependency** (`pyproject.toml` dependencies, `requirements.txt`). The import contract still forbids `robust_har.inference` from importing it directly; it is loaded when the bundle is unpickled. PyTorch stays in the `research` extra (EXP-011 reproduction only).
+- **LightGBM becomes a runtime dependency** (`pyproject.toml` dependencies, `requirements.txt`). The import contract still forbids `robust_har.inference` from importing it directly; it is loaded when the bundle is unpickled. PyTorch sits in its own `assessment` extra (EXP-011 reproduction only; not installed by CI, where Linux would pull the CUDA wheels).
 - **Docker:** LightGBM needs `libgomp.so.1`. The image links scikit-learn's bundled copy into `/usr/lib` instead of `apt-get` (the build machine's network refused the Debian mirror; it also keeps one OpenMP runtime). The build's load check fails loudly if it is missing.
 - Per record 2.3 ms (R6 1.3 ms); Docker mean 2.4 ms, well within the 5 ms budget.
 - `SVC(probability=True)` is deprecated in scikit-learn 1.9 (removal in 1.11). It is pinned by `requirements.txt`; replace it with `CalibratedClassifierCV` before upgrading.

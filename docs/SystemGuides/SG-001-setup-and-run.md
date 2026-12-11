@@ -12,7 +12,7 @@
    ```bash
    uv sync --extra research
    ```
-   R7 (ADR-020): LightGBM is a runtime dependency, installed by a plain `uv sync`. The `research` extra adds PyTorch, needed only to re-run the EXP-011 assessment (`har-experiments --only assessment`).
+   R7 (ADR-020): LightGBM is a runtime dependency, installed by a plain `uv sync`. PyTorch is in its own `assessment` extra (`uv sync --extra research --extra assessment`), needed only to re-run EXP-011 (`har-experiments --only assessment`).
 2. Get the dataset into `data/` (gitignored):
    ```bash
    uv run har-download --archive path/to/Student_Release_v2-....zip

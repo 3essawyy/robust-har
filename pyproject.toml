@@ -20,10 +20,13 @@ dependencies = [
 research = [
     "matplotlib>=3.9",
     "py7zr>=0.22",
-    "torch>=2.4",
 ]
 # Hugging Face Space (bonus, ADR-010)
 app = ["gradio>=5.0"]
+# EXP-011 only: PyTorch trains the lean MLP (not shipped). Kept out of CI: on Linux it pulls CUDA.
+assessment = [
+    "torch>=2.4",
+]
 
 [project.scripts]
 har-infer = "robust_har.inference.cli:main"

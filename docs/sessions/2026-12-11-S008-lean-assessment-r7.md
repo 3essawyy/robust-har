@@ -11,7 +11,7 @@
 - No candidate passed the rule locked before the run. The team amended it after seeing the results (EXP-011 §5). A second round with a rule fixed in advance picked **R7 = lean LightGBM + SVM (0.65/0.35) behind R6's offset corrector**.
 - R7: LODO 98.53 / 98.39 %. Wins all 24 fake-phone cells (mean 88.0 → 96.5 %). Loses one tiny-offset attack (−6.1 pp). 2.3 ms/record.
 - Wired R7 in: `LeanConfig`, `R7_CONFIG`, `SHIPPED_CONFIG`, `build()`; the bundle and inference accept either family; `poe train` retrained `models/model.pkl`; `infer.py` holdout contract check; Docker build + run (TC-010).
-- LightGBM became a runtime dependency (PyTorch: research extra only). Docker links scikit-learn's libgomp, because the Debian mirror was unreachable from this network.
+- LightGBM became a runtime dependency (PyTorch: separate `assessment` extra, kept out of CI). Docker links scikit-learn's libgomp, because the Debian mirror was unreachable from this network.
 - Credit: the port commit is co-authored by Mohamed Ashraf.
 
 ## Decisions (with ADR links)
@@ -31,5 +31,5 @@
 4. Possible R8 lever: the OOB-adaptive switch fixes noise on 15-64 (72 → 95 %) but costs the combined attack (EXP-011).
 
 ## Notes for next session
-- `har-experiments --only assessment` takes about 55 min (9 candidates) and needs the `research` extra (PyTorch). `--only` runs merge into the existing `assessment.json`.
+- `har-experiments --only assessment` takes about 55 min (9 candidates) and needs the `research` and `assessment` extras (PyTorch). `--only` runs merge into the existing `assessment.json`.
 - `FINAL_CONFIG` still means R6 (the HARPipeline reference); the shipped config is `SHIPPED_CONFIG`.

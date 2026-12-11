@@ -271,13 +271,13 @@ class SoftVote(BaseEstimator, ClassifierMixin):  # type: ignore[misc]
         self.seed = seed
 
     def fit(self, X: FloatArray, y: IntArray) -> SoftVote:
-        w = self.weights or STATIC_3
+        w = self.weights or LGB_SVM  # default without the MLP: no PyTorch needed
         self.classes_ = np.unique(y)
         self.members_ = {n: MEMBERS[n](self.seed).fit(X, y) for n in MEMBERS if w.get(n, 0.0) > 0.0}
         return self
 
     def predict_proba(self, X: FloatArray) -> FloatArray:
-        w = self.weights or STATIC_3
+        w = self.weights or LGB_SVM
         total = sum(w[n] for n in self.members_)
         out = sum(np.asarray(m.predict_proba(X)) * (w[n] / total) for n, m in self.members_.items())
         return np.asarray(out, dtype=np.float64)
