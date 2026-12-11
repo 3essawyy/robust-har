@@ -40,10 +40,10 @@ Milestone: **M1 = submission** (report PDF, `code_<team>.zip`, model, Dockerfile
 | [T-032](tasks.md#t-032) | Assess the lean pipeline (feat/oob-adaptive) vs R6 on one harness; release R7 (lean LGB+SVM + R6 corrector) | models, experiments, inference, deploy | T-031 | S008 | Done (PR #17) |
 | [T-033](tasks.md#t-033) | Update both notebooks for R7 | notebooks, docs | T-032 | S008 | Done (PR #17) |
 | [T-034](tasks.md#t-034) | Centralize the docs (ADR-021): START-HERE, one HLD, LLD per module, source-of-truth, archive; HLD + LLD as one LaTeX/PDF | docs, tools | T-032 | S008 | Done (PR #17) |
-| [T-035](tasks.md#t-035) | Submission cleanup: descriptive config names, no internal IDs / release names / workspace paths in shipped code and notebooks; zip = code + model | models, experiments, notebooks, deploy, tools | T-034 | S009 | In progress |
+| T-035 | Submission cleanup: descriptive config names, no internal IDs / release names / workspace paths in shipped code and notebooks; zip = code + model | models, experiments, notebooks, deploy, tools | T-034 | S009 | Done (PR #18) |
 | T-036 | Teammate's block-masked trigger for the OOB-adaptive ensemble (EXP-012); adopt only under the locked rule | models, experiments | T-035 | S009 | Done (not adopted: phones 96.28 < 96.99; R7 stays) |
-| [T-037](tasks.md#t-037) | Compress the code to the submitted pipeline (42 → 8 modules); report metrics from held-out predictions (Ahmed's issue) | all | T-036 | S009 | Review (PR #20) |
-| [T-038](tasks.md#t-038) | Rewrite the report and the design document around the shipped model | docs, evaluate | T-037 | S009 | Review |
+| T-037 | Compress the code to the submitted pipeline (42 → 8 modules); report metrics from held-out predictions (Ahmed's issue) | all | T-036 | S010 | Done (PR #20: 8 modules, 6 test files, retrained model identical on 1,444 holdout files; held-out 99.24 %, LODO 98.53 / 98.39) |
+| [T-038](tasks.md#t-038) | Rewrite the report and the design document around the shipped model | docs, evaluate | T-037 | S010 | Done (PR #22); team to confirm workload lines, HF link open |
 
 
 <a id="t-011"></a>
@@ -357,73 +357,13 @@ Teammates were "drowning" in 117 Markdown files. Give the docs one entry point, 
 - **How it works:** `build_design_report.py` concatenates `hld.md` and `lld/*.md`, renders Mermaid blocks to PDF with mermaid-cli, turns relative links into GitHub links and unsupported glyphs into LaTeX math, then runs pandoc with XeLaTeX.
 - **Likely examiner question:** *Is the PDF a second source that can drift?* No: it is generated; the Markdown is the only source (ADR-021).
 
-## T-035: Submission cleanup (no internal references in the zip)
-
-- **Status:** In progress
-- **Phase:** P2
-- **Modules:** models, experiments, notebooks, deploy, tools
-- **Requirements:** REQ-S2, REQ-S3
-- **Depends on:** T-034
-- **Session:** S009
-- **Branch / PR:** `chore/T-035-submission-cleanup`
-
-### Goal
-The Classroom submission holds only the code and the model. A reader of `code_<team>.zip` must not meet internal record IDs (ADR/EXP/T/SG/S...), release nicknames (R1-R7) or paths into the team workspace (`docs/ws`, `tools/`, `CLAUDE.md`), which the zip does not contain.
-
-### Plan
-1. Descriptive config names in `models/final.py`: `SVM_CORRECTED_CONFIG` (was R5), `FILL_CONFIG`, `ADAPTIVE_SVM_CONFIG` (was R6 / `FINAL_CONFIG`), `SVM_VARIANTS` (was `RELEASES`), `LEAN_CONFIG` (was R7), `ModelConfig` (was `ReleaseConfig`); `SHIPPED_CONFIG` unchanged. Experiment labels follow (`adaptive-svm`, `svm-corrected`, `adaptive-svm+soft3`, `svm-fill`); the keys in `assessment*.json` / `fakephones.json` renamed to match (numbers untouched, no re-run).
-2. Strip ID citations from every shipped docstring/comment, keeping the reasoning; reword R-names; drop dead `docs/lld/*.md` pointers.
-3. Notebooks: reword `_build_notebooks.py`, regenerate and execute both.
-4. README rewritten as a self-contained setup/run guide (it ships as `readme.md`); `app/README.md` likewise.
-5. Packager: zip = brief files + pipeline notebook + `app/` + `tests/` (minus `test_docs.py`, `test_submission.py`) + `Report.pdf`; never `docs/`, `tools/`, `data/`, `CLAUDE.md`.
-6. `tests/test_submission.py` guards both (contents, and a ghost-reference scan; only `config.py` and `pyproject.toml` may name `docs/` / `tools/` paths, which they drive).
-7. Verify: `poe check`, `poe package`, unzip into a clean folder, run `infer.py` there on the holdout.
-
-### Acceptance criteria
-- [x] `tests/test_submission.py` passes (and fails on the old files: 26-52 hits each)
-- [x] `uv run poe check` green (96 passed)
-- [x] Unzipped copy (69 files, 6.4 MB) runs `infer.py` on `data/holdout/data` in a plain pip venv: predictions identical to the repo, 1444/1444, 2.1 ms/record; the shipped tests pass there too (85 passed, 6 dataset tests skipped)
-- [x] Design docs name the new identifiers (releases.tex, models.tex, deploy.tex); `Design.pdf` rebuilt (24 pages)
-- [x] Both notebooks regenerated and executed: 0 errors; numbers equal the recorded ones (LODO 98.53 / 98.39, phones mean 96.49)
-- [x] The shipped notebook re-runs from the unzipped copy (dataset copied in for the test): 0 errors; without the results JSON the comparison cell says so instead of crashing. No absolute local paths in outputs (guarded)
-
-### Explain it (code-defense prep)
-- **What changed:** names and comments, not behaviour. The shipped model bundle is unchanged (its metadata never held release names), so no retrain.
-- **Why:** the zip is read by people who never saw our logs; an ID or a release nickname there points at nothing. The internal logs keep their IDs for the team; the mapping R5/R6/R7 -> config names is in the HLD releases chapter.
-- **How the guard works:** it asks the packager for the exact file list it would zip and scans every text file with one regex (record IDs, R1-R7, stage prefixes, workspace paths). Session IDs are matched as `S0NN` so ruff's `S1xx`-`S7xx` rule codes do not trip it.
-- **Likely examiner question:** *Why are tests in the zip but not `test_docs.py`?* It checks the team workspace, which is not shipped; it would fail on a grader's machine for a reason unrelated to the code.
-
-## T-037: Compress the code to the submitted pipeline
-
-- **Status:** Review (PR #20)
-- **Modules:** all
-- **Depends on:** T-036
-- **Session:** S009
-- **Branch / PR:** `refactor/T-037-compress`
-
-### Goal
-Teammates are "drowning": 42 source files for a model that needs two of them. Keep only the shipped pipeline (offset corrector → lean preprocessor → LightGBM + SVM) and what it uses, in 8 flat modules; and fix the report metrics, which scored the shipped model on the rows it trained on (100 %, raised by Ahmed).
-
-### Plan
-Signed-off blueprint (grill session, decisions D1-D8): `src/robust_har/{config,data,preprocess,model,train,infer,evaluate}.py`; adaptive-SVM family, MLP/OOB/trigger, fake-phones/attack harness and 12 experiment stages removed (results stay in `docs/ws/report/results/` and this log); report metrics = held-out within-device split + LODO, timing from the shipped model; saved comparisons read from JSON; `models/model.pkl` retrained at the new module path and committed only if all 1,444 holdout predictions are identical; tests 16 → 5 (+ repo-only `test_docs.py`); `tools/tasks.py`; both notebooks rewritten for the lean model.
-
-### Acceptance criteria
-- [x] Retrained model: holdout predictions identical to the previous bundle (all 1,444)
-- [x] `poe experiments`: validation 99.24 % (10/11 errors Sitting↔Standing), LODO 98.53 / 98.39; nothing at 100 %
-- [x] Both notebooks re-executed, 0 errors (owner column removed: the brief asks for a workload section, not module owners)
-- [x] `poe check` green (52 passed); unzipped copy (27 files): identical predictions, 43 tests pass (4 dataset skips), notebook code re-runs
-- [x] README quick start (where records go, where outputs appear)
-
-### Follow-ups
-- Report text rewrite around the shipped model (T-025): workload section as contributions, no module owners; LLD prose still describes removed modules (code maps updated only); Design.pdf not rebuilt.
-
 ## T-038: Rewrite the report and the design document
 
-- **Status:** Review
+- **Status:** Done (PR #22, replaced stacked PR #21 after #20's squash merge)
 - **Modules:** docs, evaluate
 - **Depends on:** T-037
-- **Session:** S009
-- **Branch / PR:** `docs/T-038-report-design-rewrite`
+- **Session:** S010
+- **Branch / PR:** `docs/T-038-report-design`
 
 ### Goal
 The report text dated from the first model (Nov 4-5) and the design document described the 42-module code. Rewrite both around the shipped model; earlier work is mentioned briefly as history.
