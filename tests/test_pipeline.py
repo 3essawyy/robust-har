@@ -152,7 +152,7 @@ def test_fallback_survives_pickle(synthetic: Synthetic) -> None:
 
 
 def test_offset_reference_picks_the_named_device(synthetic: Synthetic) -> None:
-    """ADR-017: the corrector's calibration comes from the named device, not alphabetical order."""
+    """the corrector's calibration comes from the named device, not alphabetical order."""
     X, y = synthetic.X, synthetic.y
     half = X.shape[0] // 2
     devices = np.array(["a"] * half + ["b"] * (X.shape[0] - half))

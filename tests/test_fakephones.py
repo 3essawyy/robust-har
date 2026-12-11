@@ -1,4 +1,4 @@
-"""EXP-009 harness on synthetic data (the real dataset is not needed)."""
+"""Fake-phones harness on synthetic data (the real dataset is not needed)."""
 
 from __future__ import annotations
 

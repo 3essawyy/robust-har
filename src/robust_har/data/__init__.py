@@ -1,4 +1,4 @@
-"""Data module: reading the course dataset and the evaluation folder (see docs/lld/data.md)."""
+"""Data module: reading the course dataset and the evaluation folder."""
 
 from robust_har.data.io import (
     TrainingSet,

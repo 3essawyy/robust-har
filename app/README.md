@@ -12,8 +12,15 @@ license: mit
 
 # Robust Human Activity Recognition (Hugging Face Space)
 
-This folder is the source of the bonus Hugging Face Space (ADR-010). The deployable Space is
-**assembled** by `uv run python tools/build_space.py`, which copies this app, the `robust_har`
-package, the trained `models/model.pkl` and a pinned `requirements.txt` into `dist/hf_space/`.
+Gradio demo of the shipped model (bonus): upload one or more record CSVs (561 features each)
+and get the predicted activity for each.
 
-Deployment steps (a team member with a Hugging Face account): [SG-004](../docs/ws/log/guides.md#sg-004).
+Run it locally from the repository root:
+
+```bash
+pip install -r requirements.txt gradio
+python app/app.py
+```
+
+The Space runs this app with the `robust_har` package (`src/`), the trained `models/model.pkl`
+and the pinned `requirements.txt`; no other files are needed.

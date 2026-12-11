@@ -1,8 +1,8 @@
-"""E4 — hyperparameter tuning of the shipped family (report §Tuning).
+"""Hyperparameter tuning of the shipped family (report §Tuning).
 
 Grid: SVM ``C`` × ANOVA F-threshold (``γ = "scale"``), then ``γ`` multipliers at the best
 cell, then outlier clip × scaling (z-score vs robust) at the chosen C/F.
-Selection rule (ADR-005/007): highest validation accuracy; ties within 0.2 pp are broken by
+Selection rule: highest validation accuracy; ties within 0.2 pp are broken by
 simulated-shift CV, then by the simpler model (smaller C, fewer features).
 """
 
@@ -26,7 +26,7 @@ from robust_har.experiments.common import (
 from robust_har.experiments.compare import SIM_SHIFT
 from robust_har.features import SelectionConfig
 from robust_har.models.cv import shifted_cv, validate
-from robust_har.models.final import FINAL_CONFIG
+from robust_har.models.final import ADAPTIVE_SVM_CONFIG
 
 C_GRID = (1.0, 3.0, 10.0, 30.0, 100.0)
 F_GRID = (10.0, 25.0, 50.0, 100.0, 200.0, 400.0)
@@ -43,7 +43,7 @@ def run(data: Data, quick: bool = False) -> dict[str, Any]:
     for i, C in enumerate(C_GRID):
         for j, thr in enumerate(F_GRID):
             cfg = dataclasses.replace(
-                FINAL_CONFIG,
+                ADAPTIVE_SVM_CONFIG,
                 selection=SelectionConfig("anova", threshold=thr),
                 model_params={"C": C, "gamma": "scale"},
             )
@@ -67,7 +67,7 @@ def run(data: Data, quick: bool = False) -> dict[str, Any]:
     for g in GAMMA_MULT:
         thr = chosen["f_threshold"]
         n_feat_probe = dataclasses.replace(
-            FINAL_CONFIG, selection=SelectionConfig("anova", threshold=thr)
+            ADAPTIVE_SVM_CONFIG, selection=SelectionConfig("anova", threshold=thr)
         )
         from robust_har.models.pipeline import HARPipeline
 
@@ -80,12 +80,13 @@ def run(data: Data, quick: bool = False) -> dict[str, Any]:
         gammas.append({"gamma_mult": g, "gamma": base_gamma * g, "validation": val.accuracy})
         print(f"  gamma x{g:<5g} val {val.accuracy:.4f}")
 
-    # clip x scaling sweep at the chosen C / F (added in S002 after E5 showed outlier fragility)
+    # clip x scaling sweep at the chosen C / F (added after the robustness curves showed
+    # outlier fragility)
     clips: list[dict[str, Any]] = []
     for scaling in SCALINGS:
         for clip in CLIP_GRID:
             cfg = dataclasses.replace(
-                FINAL_CONFIG,
+                ADAPTIVE_SVM_CONFIG,
                 scaling=scaling,  # type: ignore[arg-type]
                 clip=clip,
                 selection=SelectionConfig("anova", threshold=chosen["f_threshold"]),

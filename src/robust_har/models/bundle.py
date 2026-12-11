@@ -1,8 +1,8 @@
-"""Saving / loading the trained pipeline as ``models/model.pkl`` (brief §5.3, ADR-008).
+"""Saving / loading the trained pipeline as ``models/model.pkl`` (brief §5.3).
 
 The bundle is a plain pickle of a dict holding the fitted pipeline and metadata (library
-versions, training size, config). The pipeline is a :class:`HARPipeline` (R1-R6) or a
-:class:`~robust_har.models.lean.LeanEnsemble` (R7, ADR-020); both expose ``adapt`` /
+versions, training size, config). The pipeline is a :class:`HARPipeline` (adaptive SVM) or a
+:class:`~robust_har.models.lean.LeanEnsemble` (shipped); both expose ``adapt`` /
 ``predict_one`` / ``predict``, which is all the inference path uses. Only load bundles you
 produced yourself: pickle executes code on load.
 """

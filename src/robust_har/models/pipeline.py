@@ -4,7 +4,7 @@ Training (labelled source devices)::
 
     raw X ──per-device standardize──▶ Z ──clip──▶ select(F-score) ──▶ reduce ──▶ classifier
 
-Inference (unlabeled target set, ADR-004)::
+Inference (unlabeled target set)::
 
     raw X_test ──DeviceClusterer.partition──▶ k discovered devices
                ──per-discovered-device standardize (own stats)──▶ same chain as training
@@ -56,20 +56,20 @@ class PipelineConfig:
     smaller groups use the training reference statistics (``Adaptation.fallback``)."""
     fallback_model: str | None = None
     """Classifier used for records whose device fell back to reference statistics
-    (no adaptation possible, e.g. tiny test sets). ``None`` = use the main model (ADR-013)."""
+    (no adaptation possible, e.g. tiny test sets). ``None`` = use the main model."""
     fallback_params: Mapping[str, Any] = field(default_factory=dict)
     offset_correction: bool = False
-    """Remove shared block offsets per sample before anything else (ADR-014)."""
+    """Remove shared block offsets per sample before anything else."""
     offset_reference: str | None = None
-    """Training device used as the clean calibration reference for the offset corrector
-    (ADR-017). ``None``, or a name absent from the training data (e.g. a leave-one-device-out
-    fold without it), falls back to the first device in sorted order."""
+    """Training device used as the clean calibration reference for the offset corrector.
+    ``None``, or a name absent from the training data (e.g. a leave-one-device-out fold without
+    it), falls back to the first device in sorted order."""
     offset: OffsetConfig = field(default_factory=OffsetConfig)
     gate: float | None = None
     """With a value, a discovered device keeps the **reference** statistics (and the fallback
     model) unless more than this fraction of its selected-feature medians lies outside the
     training class envelope, i.e. unless it still looks shifted after offset correction.
-    ``None`` = always use the device's own statistics when it is large enough (ADR-004)."""
+    ``None`` = always use the device's own statistics when it is large enough."""
     seed: int = 0
 
     def describe(self) -> dict[str, Any]:
@@ -151,7 +151,7 @@ class HARPipeline:
     ) -> HARPipeline:
         devices = devices if devices is not None else np.full(X.shape[0], "train")
         if self.config.offset_correction:
-            # reference calibration = the named clean device (ADR-017), else the first training
+            # reference calibration = the named clean device, else the first training
             # device; every other device (and every test record) is brought onto it
             names = np.unique(devices)
             ref = self.config.offset_reference
@@ -213,7 +213,7 @@ class HARPipeline:
         return self.selector.support_
 
     def adapt(self, X: FloatArray) -> Adaptation:
-        """One-off, label-free step over the whole test set (ADR-004)."""
+        """One-off, label-free step over the whole test set."""
         if self.reference_ is None:
             raise RuntimeError("pipeline is not fitted")
         sup = self.support

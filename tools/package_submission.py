@@ -1,9 +1,10 @@
-"""Build ``dist/code_<team>.zip`` exactly as brief §5.2 asks.
+"""Build ``dist/code_<team>.zip``: the code and the trained model, nothing internal.
 
 ``uv run poe package`` (team number from ``HAR_TEAM`` env var or ``--team``). The zip holds
-the source, ``readme.md`` (copy of README.md, lower-case as the brief names it),
-``requirements.txt``, ``infer.py``, ``models/model.pkl``, ``Dockerfile`` and the report PDF if
-built. It never includes ``data/``.
+what the brief asks for (source, ``readme.md``, ``requirements.txt``, ``infer.py``,
+``models/model.pkl``, ``Dockerfile``) plus the pipeline notebook, the demo app, the tests and
+the report PDF. It never includes ``data/``, the team workspace (``docs/``), ``tools/`` or
+``CLAUDE.md``; ``tests/test_submission.py`` checks that nothing shipped refers to them.
 """
 
 from __future__ import annotations
@@ -24,19 +25,26 @@ INCLUDE_FILES = [
     "uv.lock",
     ".python-version",
     "models/model.pkl",
-    "notebooks/robust_har_pipeline.ipynb",  # deliverable; the detailed one stays in the repo
+    "notebooks/robust_har_pipeline.ipynb",
 ]
-INCLUDE_DIRS = ["src", "tests", "tools", "app", "docs"]  # docs/ includes reports/ and results/
+RENAMED = {"README.md": "readme.md", "docs/Report.pdf": "Report.pdf"}
+INCLUDE_DIRS = ["src", "tests", "app"]
 EXCLUDE_PARTS = {"__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache"}
+EXCLUDE_FILES = {
+    "tests/test_docs.py",  # checks the team workspace (docs/), which is not shipped
+    "tests/test_submission.py",  # checks this packager (tools/), which is not shipped
+}
 
 
 def collect() -> list[tuple[Path, str]]:
-    items: list[tuple[Path, str]] = [(ROOT / "README.md", "readme.md")]
+    """Every (source path, path inside the zip) pair, in zip order."""
+    items = [(ROOT / src, arc) for src, arc in RENAMED.items() if (ROOT / src).exists()]
     items += [(ROOT / f, f) for f in INCLUDE_FILES if (ROOT / f).exists()]
     for d in INCLUDE_DIRS:
         for p in sorted((ROOT / d).rglob("*")):
-            if p.is_file() and not EXCLUDE_PARTS & set(p.parts):
-                items.append((p, p.relative_to(ROOT).as_posix()))
+            arc = p.relative_to(ROOT).as_posix()
+            if p.is_file() and not EXCLUDE_PARTS & set(p.parts) and arc not in EXCLUDE_FILES:
+                items.append((p, arc))
     return items
 
 

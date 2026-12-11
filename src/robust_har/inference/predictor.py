@@ -1,4 +1,4 @@
-"""Folder → ``results.txt`` + ``time.txt`` (brief §9, ADR-004 timing rule).
+"""Folder → ``results.txt`` + ``time.txt`` (brief §9 timing rule).
 
 Order of work:
 
@@ -6,8 +6,8 @@ Order of work:
    read every sample. A file that cannot be parsed becomes an all-NaN row (logged), so the
    output still has exactly one line per input file; NaNs are imputed as the domain location.
 2. **One-off adaptation (timed):** cluster the test set into devices and estimate their
-   statistics (R1-R6; the single-sample R7 model has nothing to adapt), plus one warm-up
-   prediction. Its wall time ``T_fit`` is *amortized*: every
+   statistics (adaptive SVM only; the single-sample shipped model has nothing to adapt), plus
+   one warm-up prediction. Its wall time ``T_fit`` is *amortized*: every
    sample is charged ``T_fit / N``.
 3. **Per-sample loop (timed):** timer starts right after the sample is in memory and stops
    right after its label is produced. ``time_i = t_i + T_fit / N``, rounded to 3 decimals.

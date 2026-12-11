@@ -1,4 +1,4 @@
-"""E3 — ablation of every preprocessing decision with the shipped classifier (report §Ablation)."""
+"""Ablation of every preprocessing decision with the shipped classifier (report §Ablation)."""
 
 from __future__ import annotations
 
@@ -20,13 +20,13 @@ from robust_har.experiments.common import (
 from robust_har.experiments.compare import SIM_SHIFT
 from robust_har.features import ReductionConfig, SelectionConfig
 from robust_har.models.cv import shifted_cv, validate
-from robust_har.models.final import FINAL_CONFIG
+from robust_har.models.final import ADAPTIVE_SVM_CONFIG
 from robust_har.models.pipeline import HARPipeline, PipelineConfig
 
 
 def variants(n_selected: int) -> list[tuple[str, PipelineConfig]]:
     """Ablation variants; MI keeps as many features as the shipped ANOVA filter."""
-    f = FINAL_CONFIG
+    f = ADAPTIVE_SVM_CONFIG
     r = dataclasses.replace
     return [
         ("Shipped pipeline", f),
@@ -48,7 +48,7 @@ def run(data: Data, quick: bool = False) -> dict[str, Any]:
     tr = data.train
     k = 3 if quick else 5
     rows: list[dict[str, Any]] = []
-    n_sel = int(HARPipeline(FINAL_CONFIG).fit(tr.X, tr.y, tr.devices).support.size)
+    n_sel = int(HARPipeline(ADAPTIVE_SVM_CONFIG).fit(tr.X, tr.y, tr.devices).support.size)
     for name, cfg in variants(n_sel):
         val = validate(cfg, tr.X, tr.y, tr.devices, data.X_val, data.y_val)
         sh = shifted_cv(cfg, tr.X, tr.y, tr.devices, SIM_SHIFT, k=k)

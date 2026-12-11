@@ -1,8 +1,7 @@
 """Run the experiment suite: ``uv run poe experiments [--only eda compare …] [--quick]``.
 
-Needs the dataset (SG-001) and the ``research`` extra. Writes
-``docs/ws/report/results/*.json``, ``docs/ws/report/figures/*.{pdf,png}`` and
-``docs/ws/report/generated/*.tex``.
+Needs the dataset and the ``research`` extra. Writes JSON results,
+figures and LaTeX tables to the report folders named in ``robust_har.config``.
 ``final`` uses the committed ``models/model.pkl`` (run ``uv run poe train`` first).
 """
 
@@ -37,7 +36,7 @@ STAGES: dict[str, Callable[[Data, bool], dict[str, Any]]] = {
     "stress": stress.run,
     "fakephones": fakephones.run,
     "final": final.run,
-    # EXP-011, opt-in (long; needs the `assessment` extra = torch): `--only assessment`
+    # opt-in (long; needs the `assessment` extra = torch): `--only assessment`
     "assessment": assessment.run,
 }
 DEFAULT_STAGES = [s for s in STAGES if s != "assessment"]

@@ -56,7 +56,8 @@ def test_without_block_fill_wide_features_keep_the_offset() -> None:
     shifted = x.copy()
     shifted[:25] += 8.0
     out = OffsetCorrector().fit(X).transform_one(shifted)
-    np.testing.assert_allclose(out[wide], shifted[wide])  # default behaviour (R5) unchanged
+    # default behaviour (flagged features only) unchanged
+    np.testing.assert_allclose(out[wide], shifted[wide])
     np.testing.assert_allclose(out[25:], x[25:])  # nothing outside the block is touched
 
 

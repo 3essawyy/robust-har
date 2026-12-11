@@ -17,7 +17,7 @@ Artefact & Command & Contract \\
 \midrule
 Docker image (\code{Dockerfile}) & \code{docker build -t robust-har .}; \code{docker run --rm --network none -v <data>:/data:ro -v "$PWD/out":/out robust-har} & \code{results.txt} and \code{time.txt} in \code{/out}; offline; non-root \\
 Web demo folder (\code{tools/build_space.py}) & \code{uv run python tools/build_space.py} $\to$ \code{dist/hf_space/} & Gradio app, \code{robust_har}, the model and pinned requirements \\
-Submission archive (\code{tools/package_submission.py}) & \code{HAR_TEAM=4 uv run poe package} $\to$ \code{dist/code_4.zip} & readme, requirements, \code{infer.py}, the model, Dockerfile, source, tests, tools, app, documentation (including this design and the report), deliverable notebook \\
+Submission archive (\code{tools/package_submission.py}) & \code{HAR_TEAM=4 uv run poe package} $\to$ \code{dist/code_4.zip} & readme, requirements, \code{infer.py}, the model, Dockerfile, source, tests, app, deliverable notebook and the report PDF; never the team workspace (\code{docs/}), \code{tools/} or \code{data/}. \code{test_submission.py} fails if a shipped file names an internal record or a repo-only path \\
 \bottomrule
 \end{tabularx}
 

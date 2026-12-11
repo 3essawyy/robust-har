@@ -48,7 +48,7 @@ def test_score_cli(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
 
 
 def test_block_phones_shift_one_contiguous_block_per_phone() -> None:
-    """EXP-009 fake phones: each phone adds one constant to one contiguous block, nothing else."""
+    """Fake phones: each phone adds one constant to one contiguous block, nothing else."""
     from robust_har.evaluation.shift import BlockPhone, apply_block, random_block_phones
 
     phones = random_block_phones(12, n_features=561, seed=3)

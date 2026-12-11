@@ -1,4 +1,4 @@
-"""Cross-validation and validation protocols (ADR-005, data source updated by ADR-015).
+"""Cross-validation and validation protocols on the two released devices.
 
 Three complementary estimates, all reported side by side in the report:
 
@@ -8,7 +8,7 @@ Three complementary estimates, all reported side by side in the report:
    synthetic device transform (:mod:`robust_har.evaluation.shift`) before prediction. Measures
    robustness of the preprocessing to calibration/gain/noise shifts without any extra labels.
 3. **Validation** — the stratified held-out split of every device (``robust_har.data.split``; labels
-   used for model selection and tuning only, never to fit the model they score — ADR-015).
+   used for model selection and tuning only, never to fit the model they score).
    Reported overall and per *discovered* device. Leave-one-device-out (A <-> B) is the
    headline unseen-device estimate.
 """

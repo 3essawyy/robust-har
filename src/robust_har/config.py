@@ -28,14 +28,14 @@ REPO_ROOT: Final = Path(__file__).resolve().parents[2]
 
 DATA_DIR: Final = REPO_ROOT / "data"
 TRAIN_DIR: Final = DATA_DIR / "Student_Release_v2"
-"""TA re-release of 2026-11-28 (``Device_A/``, ``Device_B/``); the only data we use (ADR-015)."""
+"""TA re-release of 2026-11-28 (``Device_A/``, ``Device_B/``); the only data we use."""
 HOLDOUT_DIR: Final = DATA_DIR / "holdout"
 """Brief-format folder written by ``uv run poe holdout`` from the validation split (§9.1)."""
 HOLDOUT_DATA: Final = HOLDOUT_DIR / "data"
 HOLDOUT_LABELS: Final = HOLDOUT_DIR / "ground_truth.txt"
 HOLDOUT_DEVICES: Final = HOLDOUT_DIR / "devices.txt"
 VAL_FRACTION: Final = 0.2
-"""Share of each device (stratified by class) held out for tuning and reporting (ADR-015)."""
+"""Share of each device (stratified by class) held out for tuning and reporting."""
 
 MODEL_PATH: Final = REPO_ROOT / "models" / "model.pkl"
 REPORTS_DIR: Final = REPO_ROOT / "docs" / "ws" / "report"

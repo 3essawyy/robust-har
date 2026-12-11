@@ -1,7 +1,7 @@
-"""Extract the course dataset into ``data/`` (never committed; ADR-015).
+"""Extract the course dataset into ``data/`` (never committed).
 
 The TA re-release (2026-11-28) is shared as a Drive folder, so there is no stable direct link:
-download ``Student_Release_v2-*.zip`` by hand (SG-001), then run
+download ``Student_Release_v2-*.zip`` by hand, then run
 ``uv run har-download --archive path/to/Student_Release_v2-....zip``.
 It extracts to ``data/Student_Release_v2/Device_A|Device_B``. ``.7z`` archives also work
 (needs the ``research`` extra for ``py7zr``).
@@ -45,7 +45,7 @@ def main(argv: list[str] | None = None) -> int:
         log.info("dataset already present at %s (use --force to re-extract)", TRAIN_DIR)
         return 0
     if args.archive is None:
-        log.error("no archive given: download the TA's Student_Release_v2 zip (see SG-001), then")
+        log.error("no archive given: download the TA's Student_Release_v2 zip, then")
         log.error("  uv run har-download --archive path/to/Student_Release_v2-....zip")
         return 1
     log.info("extracting %s -> %s", args.archive, DATA_DIR)

@@ -1,4 +1,4 @@
-"""Optional dimensionality reduction after selection (compared in experiments, ADR-006).
+"""Optional dimensionality reduction after selection (compared in experiments).
 
 * ``"none"`` — identity (default for the shipped model).
 * ``"pca"``  — unsupervised projection to ``n_components`` (variance-preserving).

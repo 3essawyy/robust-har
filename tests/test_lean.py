@@ -1,4 +1,4 @@
-"""The lean single-sample pipeline and the R7 release (ADR-020, EXP-011), on synthetic data."""
+"""The lean single-sample pipeline and the shipped configuration, on synthetic data."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ import pytest
 from robust_har.config import N_CLASSES, N_FEATURES, REPO_ROOT
 from robust_har.inference.predictor import run as infer_run
 from robust_har.models import load_bundle, save_bundle
-from robust_har.models.final import R6_CONFIG, R7_CONFIG, SHIPPED_CONFIG, build
+from robust_har.models.final import ADAPTIVE_SVM_CONFIG, LEAN_CONFIG, SHIPPED_CONFIG, build
 from robust_har.models.lean import (
     BLOCK_50_IDX,
     LGB_SVM,
@@ -43,7 +43,7 @@ def data() -> tuple[np.ndarray, np.ndarray, np.ndarray]:
 @pytest.fixture(scope="module")
 def r7(data: tuple[np.ndarray, np.ndarray, np.ndarray]) -> LeanEnsemble:
     X, y, devices = data
-    model = build(R7_CONFIG)
+    model = build(LEAN_CONFIG)
     assert isinstance(model, LeanEnsemble)
     return model.fit(X, y, devices)
 
@@ -74,17 +74,17 @@ def test_non_finite_records_still_get_a_label(r7: LeanEnsemble) -> None:
 
 
 def test_r7_is_shipped_lgb_svm_without_torch() -> None:
-    assert SHIPPED_CONFIG == R7_CONFIG
-    assert dict(R7_CONFIG.weights) == LGB_SVM
-    assert R7_CONFIG.offset_correction
-    assert R7_CONFIG.offset_reference == "Device_B"
-    assert not R7_CONFIG.needs_torch
-    assert isinstance(build(R6_CONFIG), HARPipeline)
+    assert SHIPPED_CONFIG == LEAN_CONFIG
+    assert dict(LEAN_CONFIG.weights) == LGB_SVM
+    assert LEAN_CONFIG.offset_correction
+    assert LEAN_CONFIG.offset_reference == "Device_B"
+    assert not LEAN_CONFIG.needs_torch
+    assert isinstance(build(ADAPTIVE_SVM_CONFIG), HARPipeline)
 
 
 def test_config_round_trip(r7: LeanEnsemble) -> None:
-    assert r7.config == R7_CONFIG
-    assert LeanEnsemble.from_config(r7.config).config == R7_CONFIG
+    assert r7.config == LEAN_CONFIG
+    assert LeanEnsemble.from_config(r7.config).config == LEAN_CONFIG
 
 
 def test_corrector_is_fitted_on_the_reference_device(r7: LeanEnsemble) -> None:

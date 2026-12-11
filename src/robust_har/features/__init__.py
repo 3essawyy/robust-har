@@ -1,4 +1,4 @@
-"""Feature selection / dimensionality reduction (see docs/lld/features.md, ADR-006)."""
+"""Feature selection / dimensionality reduction."""
 
 from robust_har.features.reduction import Reducer, ReductionConfig
 from robust_har.features.selection import FeatureSelector, SelectionConfig

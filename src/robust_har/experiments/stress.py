@@ -1,11 +1,11 @@
-"""E8 — audit: leave-one-device-out + stress scenarios for the hidden test (EXP-008, ADR-014).
+"""Audit: leave-one-device-out + stress scenarios for the hidden test.
 
 We do not have the hidden test folder, so each scenario rebuilds the labelled validation set
 into a folder the hidden test *could* look like, and scores two pipelines trained on the
-training split (ADR-015; EXP-008 was run on the first release, Device_B only):
+training split:
 
-* ``v1``: the S003 model (batch adaptation: device clustering + per-device z-scoring);
-* ``v2``: the shipped model (per-sample offset correction, reference statistics, gate).
+* ``v1``: the first model (batch adaptation: device clustering + per-device z-scoring);
+* ``v2``: the adaptive SVM (per-sample offset correction, reference statistics, gate).
 
 Leave-one-device-out fits on every other device folder and predicts the held one (A <-> B on
 the re-release), so each device is predicted by a model that never saw it. It is the honest
@@ -24,7 +24,7 @@ import numpy.typing as npt
 from robust_har.evaluation.shift import ShiftSpec, apply_shift
 from robust_har.experiments.common import Data, save_json
 from robust_har.features import SelectionConfig
-from robust_har.models.final import FINAL_CONFIG
+from robust_har.models.final import ADAPTIVE_SVM_CONFIG
 from robust_har.models.pipeline import HARPipeline, PipelineConfig
 from robust_har.preprocessing import ClusterConfig
 
@@ -42,7 +42,7 @@ V1_CONFIG = PipelineConfig(
     min_stats_size=12,
     fallback_model="logreg",
 )
-"""The model shipped at S003 (tag ``v1-webchat-baseline``), kept for comparison."""
+"""The first model (batch adaptation), kept for comparison."""
 
 Scenario = tuple[str, FloatArray, IntArray, slice | None]
 
@@ -54,7 +54,7 @@ def _acc(p: IntArray, y: IntArray) -> float:
 def scenarios(Xv: FloatArray, yv: IntArray, half: int) -> list[Scenario]:
     """(name, X, y, slice of the rows that are scored or None for all).
 
-    ``Xv[:half]`` is device 1, ``Xv[half:]`` device 2 (ADR-015: Device_A val rows, then B).
+    ``Xv[:half]`` is device 1, ``Xv[half:]`` device 2 (Device_A val rows, then B).
     """
     X1, y1, X2, y2 = Xv[:half], yv[:half], Xv[half:], yv[half:]
     rng = np.random.default_rng(0)
@@ -142,7 +142,7 @@ def small_folders(
 
 
 def lodo(data: Data, cfg: PipelineConfig) -> dict[str, float]:
-    """Leave-one-device-out on every row (ADR-015): fit on the other devices, score the held one."""
+    """Leave-one-device-out on every row: fit on the other devices, score the held one."""
     full = data.full
     res: dict[str, float] = {}
     for held in full.device_names:
@@ -156,7 +156,7 @@ def lodo(data: Data, cfg: PipelineConfig) -> dict[str, float]:
 def run(data: Data, quick: bool = False) -> dict[str, Any]:
     tr = data.train
     Xv, yv = data.X_val, data.y_val
-    configs = {"v1": V1_CONFIG, "v2": FINAL_CONFIG}
+    configs = {"v1": V1_CONFIG, "v2": ADAPTIVE_SVM_CONFIG}
     models = {k: HARPipeline(c).fit(tr.X, tr.y, tr.devices) for k, c in configs.items()}
     out: dict[str, Any] = {"scenarios": [], "small_folders": {}, "lodo": {}}
     print(f"  {'scenario':62s} {'n':>5s}   v1     v2")

@@ -545,6 +545,7 @@ R5 1.07-1.13 ms/sample, R6 1.10-1.16 ms/sample (first R6 run 1.36: cold start). 
 - **Date:** 2026-12-11 (S008)
 - **Code:** `src/robust_har/models/lean.py` (port of `feat/lean-pipeline` / `feat/oob-adaptive`, Mohamed Ashraf), stage `uv run har-experiments --only assessment` (`src/robust_har/experiments/assessment.py`) → `docs/reports/results/assessment.json`; attack diagnostic on clean Device_B rows → `docs/reports/results/assessment_attacks_clean_b.json`.
 - **Decision:** [ADR-020](decisions.md#adr-020) · **Task:** [T-032](tasks.md#t-032)
+- **Label rename (T-035):** in the code and the JSON files the candidates are now `adaptive-svm` (R6), `svm-corrected` (R5), `adaptive-svm+soft3` (R6+soft3) and, in `fakephones.json`, `svm-fill` (fill); the tables below keep the release names. Numbers unchanged.
 
 ### Questions
 1. A team member rebuilt the pipeline from scratch on an orphan branch (single-sample: hard-coded feature blocks, row-centring of 15-64, an out-of-bounds (OOB) guard, LightGBM + residual MLP + RBF SVM soft vote) and reported LODO 98.52 % against R6's 97.71 %. Does it reproduce, and is it comparable?

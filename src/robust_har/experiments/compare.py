@@ -1,4 +1,4 @@
-"""E2 — model family comparison under one fixed preprocessing (report §Model selection)."""
+"""Model family comparison under one fixed preprocessing (report §Model selection)."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ from robust_har.experiments.common import (
     save_json,
 )
 from robust_har.models.cv import in_domain_cv, shifted_cv, validate
-from robust_har.models.final import FINAL_CONFIG
+from robust_har.models.final import ADAPTIVE_SVM_CONFIG
 from robust_har.models.pipeline import HARPipeline
 from robust_har.models.zoo import MODEL_NAMES
 
@@ -59,7 +59,7 @@ def run(data: Data, quick: bool = False) -> dict[str, Any]:
     k = 3 if quick else 5
     results: list[dict[str, Any]] = []
     for name in MODEL_NAMES:
-        cfg = dataclasses.replace(FINAL_CONFIG, model=name, model_params={})
+        cfg = dataclasses.replace(ADAPTIVE_SVM_CONFIG, model=name, model_params={})
         t0 = time.perf_counter()
         cv = in_domain_cv(cfg, tr.X, tr.y, tr.devices, k=k)
         sh = shifted_cv(cfg, tr.X, tr.y, tr.devices, SIM_SHIFT, k=k)
@@ -117,8 +117,8 @@ def run(data: Data, quick: bool = False) -> dict[str, Any]:
         ],
         rows,
         "Model families with the same preprocessing (ANOVA "
-        f"$F>{FINAL_CONFIG.selection.threshold:g}$,"
-        f" clip $\\pm{FINAL_CONFIG.clip:g}$). Accuracy in \\%; {k}-fold CV on Device\\_B; "
+        f"$F>{ADAPTIVE_SVM_CONFIG.selection.threshold:g}$,"
+        f" clip $\\pm{ADAPTIVE_SVM_CONFIG.clip:g}$). Accuracy in \\%; {k}-fold CV on Device\\_B; "
         "validation = released eval\\_data (never trained on).",
         "tab:compare",
         wide=True,

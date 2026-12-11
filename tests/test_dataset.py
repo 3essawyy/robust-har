@@ -1,6 +1,6 @@
 """Checks against the real dataset — skipped when ``data/`` is absent (e.g. in CI).
 
-ADR-015: the TA re-release (``Student_Release_v2``, Device_A + Device_B) is the only data. The
+the TA re-release (``Student_Release_v2``, Device_A + Device_B) is the only data. The
 old labelled ``eval_data`` is gone, so the old "shipped model ≥ 95 % on validation" check is
 replaced by two checks: leave-one-device-out (the honest unseen-device estimate) and the shipped
 model on the brief-format holdout folder (contract + device discovery; it has seen those rows).
@@ -17,21 +17,21 @@ from robust_har.config import MODEL_PATH, TRAIN_DIR
 from robust_har.data import load_training, split_training, write_holdout
 from robust_har.data.io import load_ground_truth, load_samples
 from robust_har.models import load_bundle
-from robust_har.models.final import FINAL_CONFIG, SHIPPED_CONFIG, build
+from robust_har.models.final import ADAPTIVE_SVM_CONFIG, SHIPPED_CONFIG, build
 from robust_har.models.lean import LeanEnsemble
 from robust_har.models.pipeline import HARPipeline
 
 pytestmark = [
     pytest.mark.dataset,
-    pytest.mark.skipif(not TRAIN_DIR.is_dir(), reason="dataset not present (see SG-001)"),
+    pytest.mark.skipif(not TRAIN_DIR.is_dir(), reason="dataset not present"),
 ]
 
 LODO_FLOOR = 0.965
-"""Measured 0.9767 (held-out A) / 0.9770 (held-out B) on 2026-11-28 with FINAL_CONFIG,
-minus 1 pp (ADR-015). Raise it when the model improves; never lower it to make a change pass."""
+"""Measured 0.9767 (held-out A) / 0.9770 (held-out B) on 2026-11-28 with ADAPTIVE_SVM_CONFIG,
+minus 1 pp. Raise it when the model improves; never lower it to make a change pass."""
 
 SHIPPED_LODO_FLOOR = 0.974
-"""R7 (ADR-020): measured 0.9853 (held-out A) / 0.9839 (held-out B) on 2026-12-11 (EXP-011),
+"""Shipped model: measured 0.9853 (held-out A) / 0.9839 (held-out B) on 2026-12-11,
 minus 1 pp. Same rule: raise it when the shipped model improves, never lower it."""
 
 
@@ -46,7 +46,7 @@ def test_both_devices_present() -> None:
 def test_leave_one_device_out_accuracy(held: str) -> None:
     ts = load_training(TRAIN_DIR)
     tr, te = ts.devices != held, ts.devices == held
-    pipe = HARPipeline(FINAL_CONFIG).fit(ts.X[tr], ts.y[tr], ts.devices[tr])
+    pipe = HARPipeline(ADAPTIVE_SVM_CONFIG).fit(ts.X[tr], ts.y[tr], ts.devices[tr])
     assert (pipe.predict(ts.X[te]) == ts.y[te]).mean() >= LODO_FLOOR
 
 
@@ -67,8 +67,9 @@ def test_shipped_model_on_holdout_folder(tmp_path: Path) -> None:
     pred = pipeline.predict(X)
     assert (pred == y).mean() >= 0.95  # seen rows: a sanity check, not an accuracy estimate
     if isinstance(pipeline, HARPipeline):
-        assert pipeline.adapt(X).n_devices == 2  # R1-R6 discover both devices
+        assert pipeline.adapt(X).n_devices == 2  # the adaptive SVM discovers both devices
     else:
         assert isinstance(pipeline, LeanEnsemble)
-        assert pipeline.adapt(X).n_devices == 1  # R7 is single-sample: nothing to discover
+        # the lean model is single-sample: nothing to discover
+        assert pipeline.adapt(X).n_devices == 1
     assert np.bincount(pred, minlength=6).min() > 0

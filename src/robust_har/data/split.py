@@ -1,4 +1,4 @@
-"""Train/validation split of the training devices and the brief-format holdout folder (ADR-015).
+"""Train/validation split of the training devices and the brief-format holdout folder.
 
 The TA re-release (2026-11-28) is a train set only, so validation is carved out of it:
 
@@ -63,7 +63,7 @@ def split_training(
 def write_holdout(val: TrainingSet, out: Path = HOLDOUT_DIR, seed: int = SEED) -> int:
     """Write ``val`` as ``out/data/1.csv … N.csv`` + ``ground_truth.txt`` + ``devices.txt``.
 
-    The file order is shuffled (the released eval folder was shuffled too, EXP-008). An existing
+    The file order is shuffled (the released eval folder was shuffled too). An existing
     ``out/data`` is replaced so stale files from a larger split can never linger. Returns ``N``.
     """
     order = np.random.default_rng(seed).permutation(val.X.shape[0])

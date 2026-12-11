@@ -1,15 +1,15 @@
-"""E11 — head-to-head of R6 and the lean single-sample pipeline, plus hybrids (EXP-011).
+"""Head-to-head of the adaptive SVM and the lean single-sample pipeline, plus hybrids.
 
 Every candidate is anything with ``fit(X, y, devices)`` and ``predict(X)``. All of them go
 through one harness:
 
-* **LODO**: fit on one device, score the other (ADR-015);
-* **fake phones** (EXP-009 harness, Device_B validation rows, six folder shapes), with a new
-  ``tiny`` stratum, ``|offset|`` 0.05-1.0. The raw features live in [-1, 1], so the EXP-009
+* **LODO**: fit on one device, score the other;
+* **fake phones** (the fake-phones harness, Device_B validation rows, six folder shapes), with a new
+  ``tiny`` stratum, ``|offset|`` 0.05-1.0. The raw features live in [-1, 1], so the harness's
   "small" offsets (1-5) already trip the lean pipeline's ±1.05 out-of-bounds guard; ``tiny``
   is the regime where that guard never fires;
-* **attacks** on the LODO held-out device by the LODO model: the lean branch's six attacks
-  (its ``evaluate.py`` Gate C, verbatim) plus tiny offsets and offsets on blocks that neither
+* **attacks** on the LODO held-out device by the LODO model: the lean pipeline's six
+  original stress attacks plus tiny offsets and offsets on blocks that neither
   pipeline hard-codes;
 * **latency**: one test folder, adaptation amortized, per record (as ``time.txt`` counts it).
 
@@ -18,7 +18,7 @@ the training device is split 70/30, the member probabilities on the 30 % pick th
 (grid step 0.1), and the refit on the whole training device scores the held device.
 
 Run: ``uv run har-experiments --only assessment`` (``--quick`` = 10 + 10 phones).
-Writes ``docs/ws/report/results/assessment.json``; it never touches the R6 result files.
+Writes ``assessment.json`` to ``config.RESULTS_DIR``; it never touches the other result files.
 """
 
 from __future__ import annotations
@@ -37,7 +37,7 @@ from robust_har.evaluation.shift import BlockPhone, apply_block, random_block_ph
 from robust_har.experiments.common import Data, FloatArray, IntArray, load_json, save_json
 from robust_har.experiments.fakephones import BASE_DEVICE, shapes
 from robust_har.models import lean
-from robust_har.models.final import FINAL_CONFIG, R5_CONFIG
+from robust_har.models.final import ADAPTIVE_SVM_CONFIG, SVM_CORRECTED_CONFIG
 from robust_har.models.pipeline import HARPipeline, PipelineConfig
 
 
@@ -49,9 +49,9 @@ class Model(Protocol):
 Factory = Callable[[], Model]
 
 
-def _r6_with(model: str, params: dict[str, Any]) -> PipelineConfig:
+def _svm_with(model: str, params: dict[str, Any]) -> PipelineConfig:
     return dataclasses.replace(
-        FINAL_CONFIG,
+        ADAPTIVE_SVM_CONFIG,
         model=model,
         model_params=params,
         fallback_model=model,
@@ -64,16 +64,16 @@ def _pipe(cfg: PipelineConfig) -> Factory:
 
 
 CANDIDATES: dict[str, Factory] = {
-    "R6": _pipe(FINAL_CONFIG),
-    "R5": _pipe(R5_CONFIG),
+    "adaptive-svm": _pipe(ADAPTIVE_SVM_CONFIG),
+    "svm-corrected": _pipe(SVM_CORRECTED_CONFIG),
     "lean-svm": lambda: lean.LeanEnsemble({"svm": 1.0}),
     "lean-static3": lambda: lean.LeanEnsemble(lean.STATIC_3),
     "lean-lgb-mlp55": lambda: lean.LeanEnsemble(lean.LGB_MLP_55),
     "lean-oob-code": lambda: lean.LeanEnsemble(lean.STATIC_3, oob_weights=lean.OOB_CODE),
     "lean-oob-json": lambda: lean.LeanEnsemble(lean.STATIC_3, oob_weights=lean.OOB_JSON),
     "lean-static3+corr": lambda: lean.LeanEnsemble(lean.STATIC_3, offset_correction=True),
-    "R6+soft3": _pipe(_r6_with("soft_vote", {"weights": lean.STATIC_3})),
-    # second round (after the rule amendment, EXP-011 §5): no MLP (nested tuning gave it weight
+    "adaptive-svm+soft3": _pipe(_svm_with("soft_vote", {"weights": lean.STATIC_3})),
+    # second round (after the selection-rule amendment): no MLP (nested tuning gave it weight
     # 0 in both folds; the mean of the two folds' weights), and the OOB switch + corrector
     "lean-lgbsvm+corr": lambda: lean.LeanEnsemble(lean.LGB_SVM, offset_correction=True),
     "lean-oob-code+corr": lambda: lean.LeanEnsemble(
@@ -96,7 +96,7 @@ def phones(quick: bool, n_features: int) -> list[BlockPhone]:
     n = 10 if quick else 30
     return [
         BlockPhone(0, 0, 0.0),
-        *random_block_phones(n, n_features),  # EXP-009 phones, |offset| 1-15
+        *random_block_phones(n, n_features),  # harness phones, |offset| 1-15
         *random_block_phones(n, n_features, seed=321, magnitude=(0.05, TINY)),
     ]
 
