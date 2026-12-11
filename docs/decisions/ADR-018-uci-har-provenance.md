@@ -3,7 +3,7 @@
 - **Status:** Accepted (user, S007)
 - **Date:** 2026-12-09
 - **Session:** S007
-- **Related:** [ADR-015](ADR-015-dataset-v2-and-validation.md), [EXP-008](../experiments/EXP-008-audit-and-stress.md) §1 (row-count inference), [staff questions](../RefrenceDocs/staff-questions.md) A9, A10, REQ-G5
+- **Related:** [ADR-015](ADR-015-dataset-v2-and-validation.md), [EXP-008](../experiments/EXP-008-audit-and-stress.md) §1 (row-count inference), [staff questions](../source-of-truth/staff-questions.md) A9, A10, REQ-G5
 
 ## Context
 - EXP-008 *inferred* from row counts that the course data comes from the public UCI HAR dataset (10,299 rows). The user wanted that verified, and suggested using the public data as an extra, real test set.

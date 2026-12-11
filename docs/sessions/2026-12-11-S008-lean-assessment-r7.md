@@ -1,6 +1,6 @@
 # Session S008 — 2026-12-11 — Lean pipeline assessed against R6; release R7
 
-- **Tasks touched:** T-032 (in review), T-033 (new)
+- **Tasks touched:** T-032, T-033, T-034 (all in review, PR #17), T-025 (in progress)
 - **Branches / PRs:** `feat/oob-assessment` from `main` → PR (open, not merged: team decision). Source branches: `origin/feat/lean-pipeline`, `origin/feat/oob-adaptive` (Mohamed Ashraf; orphan history, no common commit with `main`).
 
 ## Done
@@ -13,20 +13,24 @@
 - Wired R7 in: `LeanConfig`, `R7_CONFIG`, `SHIPPED_CONFIG`, `build()`; the bundle and inference accept either family; `poe train` retrained `models/model.pkl`; `infer.py` holdout contract check; Docker build + run (TC-010).
 - LightGBM became a runtime dependency (PyTorch: separate `assessment` extra, kept out of CI). Docker links scikit-learn's libgomp, because the Debian mirror was unreachable from this network.
 - Credit: the port commit is co-authored by Mohamed Ashraf.
+- CI fix: mypy now treats torch as optional (CI has no `assessment` extra); PR #17 green.
+- **T-033:** both notebooks rebuilt for R7 (`_build_notebooks.py`) and executed without errors; numbers match EXP-011.
+- **T-034 / ADR-021:** docs centralized (117 files in 12 folders → `START-HERE.md`, `hld.md`, `lld/`, `source-of-truth/`, `decisions/`, `experiments/`, `tasks/`, `sessions/`, `guides/`, `reports/`, `archive/`). HLD and all LLD files rewritten for R7. Link checker in `poe check`. HLD + LLD compile to `docs/reports/design/design.pdf` (`poe design`, Docker). Root README updated for R7.
 
 ## Decisions (with ADR links)
 - [ADR-020](../decisions/ADR-020-ship-lean-corrector-r7.md): ship R7 (proposed until the PR is merged).
+- [ADR-021](../decisions/ADR-021-centralized-docs.md): centralized docs; plans move into task files.
 - Adoption-rule amendment for R7 (post hoc), recorded in [EXP-011](../experiments/EXP-011-lean-head-to-head-r7.md) §5.
 
 ## Open items / blockers
-- Notebooks and report text still describe R6 (T-033, T-025).
+- Report text and Explain-it sections still describe R6 (T-025).
 - `SVC(probability=True)` is deprecated in scikit-learn 1.9 (pinned; fix before upgrading).
 - The Hugging Face Space (bonus) still serves R6: update it after the merge (the team asked to do this later).
 - Staff question A10 (public UCI HAR) still open (ADR-018).
 
 ## Next steps (in order)
-1. Team reviews the PR; merge, then tag `r7` on `main` and move T-032 to `closed/`.
-2. T-033 notebooks for R7; T-025 report + module docs.
+1. Team reviews PR #17; merge, then tag `r7` on `main` and move T-032..T-034 to `docs/archive/tasks-closed/`.
+2. T-025: report text for R7; then rebuild the zip (TC-013).
 3. HF Space on R7 (bonus).
 4. Possible R8 lever: the OOB-adaptive switch fixes noise on 15-64 (72 → 95 %) but costs the combined attack (EXP-011).
 

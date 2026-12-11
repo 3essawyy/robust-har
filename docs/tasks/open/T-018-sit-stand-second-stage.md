@@ -1,7 +1,7 @@
 # T-018: Sitting/Standing second stage (optional)
 
 - **Status:** Todo (optional; only after T-016/T-017)
-- **Modules:** [models](../../modules/models/README.md)
+- **Modules:** [models](../../lld/models.md)
 - **Requirements:** REQ-G1
 - **Source:** S002 handoff risk R5; [EXP-006](../../experiments/EXP-006-final.md)
 

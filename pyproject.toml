@@ -99,6 +99,14 @@ cmd = "python app/app.py"
 help = "Build the submission zip (code_<team>.zip) in dist/"
 cmd = "python tools/package_submission.py"
 
+[tool.poe.tasks.design]
+help = "Compile docs/hld.md + docs/lld/*.md into docs/reports/design/design.{tex,pdf} (needs Docker)"
+cmd = "python tools/build_design_report.py"
+
+[tool.poe.tasks.links]
+help = "Check every relative Markdown link (docs/archive excluded)"
+cmd = "python tools/check_doc_links.py"
+
 [tool.poe.tasks.lint]
 help = "Ruff lint + format check"
 sequence = [{ cmd = "ruff check ." }, { cmd = "ruff format --check ." }]
@@ -160,7 +168,7 @@ addopts = "-ra"
 markers = ["dataset: needs the real dataset in data/ (skipped when absent)"]
 
 # ---------------------------------------------------------------- import-linter
-# Mirrors docs/modules/README.md "Dependency direction". Checked by tests/test_architecture.py.
+# Mirrors docs/lld/README.md "Dependency direction". Checked by tests/test_architecture.py.
 [tool.importlinter]
 root_package = "robust_har"
 include_external_packages = true

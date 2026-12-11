@@ -1,6 +1,6 @@
 """Preprocessing: per-device standardization, outlier clipping, device discovery.
 
-See docs/modules/preprocessing and ADR-004.
+See docs/lld/preprocessing.md and ADR-004.
 """
 
 from robust_har.preprocessing.clustering import ClusterConfig, DeviceAssignment, DeviceClusterer

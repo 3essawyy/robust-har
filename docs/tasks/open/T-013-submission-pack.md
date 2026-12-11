@@ -2,10 +2,10 @@
 
 - **Status:** Todo (script done)
 - **Phase:** M1
-- **Modules:** [deploy](../../modules/deploy/README.md), docs
+- **Modules:** [deploy](../../lld/deploy.md), docs
 - **Requirements:** REQ-S2…S5, REQ-G6
 - **Depends on:** T-010, T-012
-- **Guides:** [SG-005](../../SystemGuides/SG-005-submission-checklist.md)
+- **Guides:** [SG-005](../../guides/SG-005-submission-checklist.md)
 - **TCs:** TC-013
 
 ## Acceptance criteria

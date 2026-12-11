@@ -2,7 +2,7 @@
 
 - **Status:** Draft — team info + course template pending
 - **Phase:** M1
-- **Modules:** [report](../../modules/report/README.md)
+- **Modules:** [report](../../lld/report.md)
 - **Requirements:** REQ-S1, REQ-G2
 - **Depends on:** T-008
 - **ADRs:** [ADR-012](../../decisions/ADR-012-report-in-latex.md)

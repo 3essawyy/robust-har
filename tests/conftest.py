@@ -1,6 +1,6 @@
 """Synthetic HAR-like data so the suite runs without the (gitignored) course dataset.
 
-The generator mimics the structure found in the real data (docs/modules/data):
+The generator mimics the structure found in the real data (docs/lld/data.md):
 informative features, a block of heavy-noise features with weak class signal, and a second
 "device" that applies a calibration offset + gain to a subset of features.
 """

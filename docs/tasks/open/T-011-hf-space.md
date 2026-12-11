@@ -2,11 +2,11 @@
 
 - **Status:** Done (code) · Deploy: Todo (team account)
 - **Phase:** M1
-- **Modules:** [deploy](../../modules/deploy/README.md)
+- **Modules:** [deploy](../../lld/deploy.md)
 - **Requirements:** REQ-S5
 - **Depends on:** T-009
 - **ADRs:** [ADR-010](../../decisions/ADR-010-hf-space.md)
-- **Guides:** [SG-004](../../SystemGuides/SG-004-hf-space.md)
+- **Guides:** [SG-004](../../guides/SG-004-hf-space.md)
 - **TCs:** TC-011
 
 ## Acceptance criteria

@@ -1,7 +1,7 @@
 # T-019: Timing check on the slowest team machine
 
 - **Status:** Todo (team, before submission)
-- **Modules:** [inference](../../modules/inference/README.md)
+- **Modules:** [inference](../../lld/inference.md)
 - **Requirements:** REQ-G1, REQ-I3
 
 ## Goal

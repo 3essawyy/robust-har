@@ -1,8 +1,8 @@
 # T-025: Rewrite report, module docs and Explain-it sections for v2
 
-- **Status:** Todo
+- **Status:** In progress (module docs + HLD done in S008 / T-034; report text and Explain-it sections left)
 - **Phase:** M1
-- **Modules:** [report](../../modules/report/README.md), docs
+- **Modules:** [report](../../lld/report.md), docs
 - **Depends on:** T-022
 - **Session:** S004 (created)
 

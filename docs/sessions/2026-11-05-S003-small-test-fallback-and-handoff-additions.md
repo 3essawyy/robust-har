@@ -16,7 +16,7 @@
   - T-018 Sitting/Standing second stage (optional)
   - T-019 timing on a slow machine
   - T-020 oral-exam prep
-- **New docs:** [SG-006](../SystemGuides/SG-006-oral-exam-study-guide.md) oral-exam study guide (reading list, five core questions, traps); [staff-questions.md](../RefrenceDocs/staff-questions.md) (7 questions with consequences); SG-005 additions (keep repo private, page-limit cut order, timing check).
+- **New docs:** [SG-006](../guides/SG-006-oral-exam-study-guide.md) oral-exam study guide (reading list, five core questions, traps); [staff-questions.md](../source-of-truth/staff-questions.md) (7 questions with consequences); SG-005 additions (keep repo private, page-limit cut order, timing check).
 - **Data-usage statement** added to the README and the report abstract.
 - **Tests:** 59 passing (3 new: fallback routing, fallback pickle, FastLinear exactness).
 

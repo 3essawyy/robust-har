@@ -1,6 +1,6 @@
 # T-032: Assess the lean pipeline (feat/oob-adaptive) against R6; release R7
 
-- **Status:** In review (PR open on `feat/oob-assessment`; moves to `closed/` when merged)
+- **Status:** In review (PR open on `feat/oob-assessment`; moves to `archive/tasks-closed/` when merged)
 - **Phase:** P2
 - **Target:** S008
 - **Modules:** models, experiments, inference, deploy

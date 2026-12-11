@@ -2,7 +2,7 @@
 
 - **Date:** 2026-12-09/10 (S007)
 - **Code:** prototypes `docs/experiments/prototypes/exp010_levers.py` (all levers), `exp010_diag_walking.py` (lever 4 diagnosis), `exp010_stress_cmp.py` (EXP-008 scenarios per named config); shipped option `OffsetConfig.fill_block` / `fill_min_density`; harness `uv run poe fakephones` (`docs/reports/results/fakephones.json`).
-- **Decision:** [ADR-019](../decisions/ADR-019-block-fill-and-gate.md) · **Task:** [T-030](../tasks/closed/T-030-block-fill.md), [T-031](../tasks/closed/T-031-release-r6.md)
+- **Decision:** [ADR-019](../decisions/ADR-019-block-fill-and-gate.md) · **Task:** [T-030](../archive/tasks-closed/T-030-block-fill.md), [T-031](../archive/tasks-closed/T-031-release-r6.md)
 
 ## Questions
 Can any of EXP-009's four enhancement levers beat R5 under the adoption rule?

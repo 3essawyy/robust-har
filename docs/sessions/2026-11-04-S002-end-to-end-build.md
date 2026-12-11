@@ -87,14 +87,14 @@ Code, Docker, CI, Gradio app, LaTeX report (`report/main.pdf`, 6 pages) and the 
 ## 6. Where things are
 | Need | Go to |
 |---|---|
-| Run / reproduce | `README.md`, [SG-001](../SystemGuides/SG-001-setup-and-run.md), [SG-003](../SystemGuides/SG-003-reproduce-experiments.md) |
+| Run / reproduce | `README.md`, [SG-001](../guides/SG-001-setup-and-run.md), [SG-003](../guides/SG-003-reproduce-experiments.md) |
 | Why each choice | [decisions/](../decisions/README.md) (ADR-001…012) |
 | Evidence | [experiments/](../experiments/README.md) (EXP-001…006), `experiments/results/*.json` |
 | Oral-exam prep | each task's **Explain it** ([tasks/](../tasks/README.md)); reading order in [docs/README](../README.md) |
 | Shipped config | `src/robust_har/models/final.py` |
 | Graded entry point | `infer.py` → `src/robust_har/inference/predictor.py` (timer around `predict_one`) |
 | Report | `report/main.tex`, `report/sections/*.tex`, `report/main.pdf` |
-| Submission checklist | [SG-005](../SystemGuides/SG-005-submission-checklist.md) |
+| Submission checklist | [SG-005](../guides/SG-005-submission-checklist.md) |
 
 ## 7. Open items, risks and recommendations
 
@@ -111,7 +111,7 @@ Code, Docker, CI, Gradio app, LaTeX report (`report/main.pdf`, 6 pages) and the 
 8. Which Python version will grade `infer.py` if not via Docker? (see R1)
 
 ### Optional (bonus)
-9. Deploy the HF Space ([SG-004](../SystemGuides/SG-004-hf-space.md)); put the link in README + `\HFLink`.
+9. Deploy the HF Space ([SG-004](../guides/SG-004-hf-space.md)); put the link in README + `\HFLink`.
 10. Enable branch protection on `main` (GitHub settings).
 
 ### Risks Claude would address next (ranked)

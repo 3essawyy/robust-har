@@ -6,7 +6,7 @@
 - **Modules:** …
 - **Requirements:** REQ-*
 - **Depends on:** T-*
-- **Plan:** [PLAN-NNN](../../implementationPlans/PLAN-NNN-slug.md)
+- **Plan:** see the Plan section below
 - **TCs:** TC-*
 - **ADRs:** ADR-*
 - **Session:** SNNN
@@ -19,17 +19,22 @@ What this task delivers and why.
 - In:
 - Out:
 
+## Plan
+Steps, files touched, tests to add, how the result is verified (write before coding a non-trivial task).
+1. …
+
 ## Acceptance criteria
 - [ ] …
 
 ## Definition of Done
 - [ ] Code + tests passing (CI green)
-- [ ] Module LLD updated
+- [ ] `docs/lld/<module>.md` (and `docs/hld.md` if the system view changed) updated; `poe design` rebuilt
 - [ ] Explain it section complete
 - [ ] TCs updated
 - [ ] ADR (if decision made)
-- [ ] SystemGuides (if setup/usage changed)
+- [ ] Guides (if setup/usage changed)
 - [ ] Session log
+- [ ] Task file moved to `docs/archive/tasks-closed/`
 - [ ] PR squash-merged
 
 ## Notes / log

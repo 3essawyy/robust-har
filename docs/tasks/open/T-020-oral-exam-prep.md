@@ -2,7 +2,7 @@
 
 - **Status:** Todo (team)
 - **Requirements:** REQ-G2, REQ-G4
-- **Guide:** [SG-006](../../SystemGuides/SG-006-oral-exam-study-guide.md)
+- **Guide:** [SG-006](../../guides/SG-006-oral-exam-study-guide.md)
 
 ## Goal
 Every member can answer the five core questions without notes, and each owner can go deep on their phase (REQ-G2: all members are graded on all phases).
