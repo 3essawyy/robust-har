@@ -245,11 +245,11 @@ class OOBAdaptiveEnsemble(BaseEstimator, ClassifierMixin):
     def __init__(
         self,
         estimators: list[tuple[str, Any, float, float]],
-        oob_thresh: int = 15,
+        blk_mask_min: int = 50,
     ) -> None:
-        # Each tuple: (name, estimator, clean_weight, oob_weight)
+        # Each tuple: (name, estimator, clean_weight, blocked_weight)
         self.estimators = estimators
-        self.oob_thresh = oob_thresh
+        self.blk_mask_min = blk_mask_min
 
     def fit(self, X: np.ndarray, y: np.ndarray) -> OOBAdaptiveEnsemble:
         self.preprocess_ = RobustHARPreprocessor()
@@ -266,8 +266,10 @@ class OOBAdaptiveEnsemble(BaseEstimator, ClassifierMixin):
         Z = self.preprocess_.scaler_.transform(features_360)
         if np.any(oob_mask):
             Z[oob_mask] = 0.0
-        oob_counts = oob_mask.sum(axis=1)
-        is_oob = (oob_counts >= self.oob_thresh)[:, None]
+        # Trigger only when the offset-recovered 15-64 block (z-cols 310..359) is
+        # fully neutralized by the block-std/OOB guard.
+        blk_masked = oob_mask[:, 310:].sum(axis=1) >= self.blk_mask_min
+        is_oob = blk_masked[:, None]
 
         clean_total = sum(wc for _, _, wc, _ in self.fitted_estimators_)
         oob_total = sum(wo for _, _, _, wo in self.fitted_estimators_)
@@ -284,8 +286,8 @@ class OOBAdaptiveEnsemble(BaseEstimator, ClassifierMixin):
         return self.classes_[np.argmax(probs, axis=1)]
 
 
-def build_oob_adaptive_ensemble_pipeline(oob_thresh: int = 15) -> OOBAdaptiveEnsemble:
-    """Create the OOB-adaptive LGB+MLP+SVM ensemble (shifts to MLP when oob_count >= 15)."""
+def build_oob_adaptive_ensemble_pipeline(blk_mask_min: int = 50) -> OOBAdaptiveEnsemble:
+    """LGB+MLP+SVM ensemble that shifts weight to the MLP only when block 15-64 is masked."""
     from lightgbm import LGBMClassifier
 
     return OOBAdaptiveEnsemble(
@@ -316,7 +318,7 @@ def build_oob_adaptive_ensemble_pipeline(oob_thresh: int = 15) -> OOBAdaptiveEns
                 0.00,
             ),
         ],
-        oob_thresh=oob_thresh,
+        blk_mask_min=blk_mask_min,
     )
 
 
