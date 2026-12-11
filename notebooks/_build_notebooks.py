@@ -53,8 +53,7 @@ try:
 except ImportError:  # plots are optional
     plt = None
 pd.set_option("display.precision", 3)
-print("repo:", ROOT)
-print("data:", TRAIN_DIR, "exists:", TRAIN_DIR.exists())
+print("dataset found:", TRAIN_DIR.exists(), f"({TRAIN_DIR.relative_to(ROOT).as_posix()})")
 print("shipped:", "lean ensemble" if SHIPPED_CONFIG == LEAN_CONFIG else SHIPPED_CONFIG)
 """
 )
@@ -187,18 +186,24 @@ pd.DataFrame(rows).T.mul(100).round(2)
 COMPARISON = code(
     """
 # Head-to-head of every candidate (stored results: `uv run har-experiments --only assessment`, about 55 min)
+from robust_har.config import RESULTS_DIR
 from robust_har.experiments.common import load_json
-res = load_json("assessment")["candidates"]
 def phones_mean(c):
     s = c["fakephones"]["summary"]
     return np.mean([v["mean"] for st, shp in s.items() if st != "control" for v in shp.values()])
-table = pd.DataFrame({n: {"LODO %": 100*c["lodo"]["mean"],
-                          "tiny %": 100*c["fakephones"]["summary"]["tiny"]["natural"]["mean"],
-                          "small %": 100*c["fakephones"]["summary"]["small"]["natural"]["mean"],
-                          "big %": 100*c["fakephones"]["summary"]["big"]["natural"]["mean"],
-                          "phones mean %": 100*phones_mean(c),
-                          "ms / record": c["latency_ms"]} for n, c in res.items()}).T
-table.round(2).sort_values("phones mean %", ascending=False)
+if not (RESULTS_DIR / "assessment.json").exists():
+    table = None
+    print("Stored comparison results are not in this copy (re-run: `uv run har-experiments --only assessment`);"
+          " the report shows the full table.")
+else:
+    res = load_json("assessment")["candidates"]
+    table = pd.DataFrame({n: {"LODO %": 100*c["lodo"]["mean"],
+                              "tiny %": 100*c["fakephones"]["summary"]["tiny"]["natural"]["mean"],
+                              "small %": 100*c["fakephones"]["summary"]["small"]["natural"]["mean"],
+                              "big %": 100*c["fakephones"]["summary"]["big"]["natural"]["mean"],
+                              "phones mean %": 100*phones_mean(c),
+                              "ms / record": c["latency_ms"]} for n, c in res.items()}).T
+table.round(2).sort_values("phones mean %", ascending=False) if table is not None else None
 """
 )
 

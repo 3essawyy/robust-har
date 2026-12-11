@@ -23,6 +23,7 @@ GHOSTS = re.compile(
     r"|\bE\d{1,2} —"  # experiment-stage prefixes
     r"|docs/(?:ws|lld|decisions|experiments|reports|sessions)\b"
     r"|CLAUDE\.md|\btools/"
+    r"|\b[A-Z]:\\|/home/\w|/Users/\w"  # absolute local paths (e.g. in notebook outputs)
 )
 PATHS_ALLOWED = {"src/robust_har/config.py", "pyproject.toml"}
 """Tool configuration: these name the report folders and dev tools they drive, by path."""

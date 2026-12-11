@@ -57,7 +57,7 @@ The shipped model has seen the holdout rows (it is trained on both devices), so 
 
 **Notebook:** [`notebooks/robust_har_pipeline.ipynb`](notebooks/robust_har_pipeline.ipynb) runs the whole pipeline end to end (data → shift → offset correction → lean preprocessor → LightGBM + SVM → validation → leave-one-device-out → model comparison → `infer.py` contract), about 3-4 minutes. Needs `pip install matplotlib jupyter` on top of `requirements.txt`.
 
-**Tests:** `uv run poe check` runs lint, strict type checks and the pytest suite (synthetic data; the dataset tests skip without `data/`).
+**Tests:** `uv sync --extra research` then `uv run pytest` runs the test suite (synthetic data; the dataset tests skip without `data/`).
 
 ## Layout
 ```

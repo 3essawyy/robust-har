@@ -383,6 +383,7 @@ The Classroom submission holds only the code and the model. A reader of `code_<t
 - [x] Unzipped copy (69 files, 6.4 MB) runs `infer.py` on `data/holdout/data` in a plain pip venv: predictions identical to the repo, 1444/1444, 2.1 ms/record; the shipped tests pass there too (85 passed, 6 dataset tests skipped)
 - [x] Design docs name the new identifiers (releases.tex, models.tex, deploy.tex); `Design.pdf` rebuilt (24 pages)
 - [x] Both notebooks regenerated and executed: 0 errors; numbers equal the recorded ones (LODO 98.53 / 98.39, phones mean 96.49)
+- [x] The shipped notebook re-runs from the unzipped copy (dataset copied in for the test): 0 errors; without the results JSON the comparison cell says so instead of crashing. No absolute local paths in outputs (guarded)
 
 ### Explain it (code-defense prep)
 - **What changed:** names and comments, not behaviour. The shipped model bundle is unchanged (its metadata never held release names), so no retrain.
