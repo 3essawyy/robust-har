@@ -20,6 +20,7 @@ research = [
     "lightgbm>=4.5",
     "matplotlib>=3.9",
     "py7zr>=0.22",
+    "torch>=2.4",
 ]
 # Hugging Face Space (bonus, ADR-010)
 app = ["gradio>=5.0"]

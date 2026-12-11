@@ -31,6 +31,8 @@ MODEL_NAMES: tuple[str, ...] = (
     "lightgbm",
     "mlp",
     "ensemble",
+    "lean_lgb",
+    "soft_vote",
 )
 
 DEFAULTS: dict[str, dict[str, Any]] = {
@@ -46,6 +48,9 @@ DEFAULTS: dict[str, dict[str, Any]] = {
     "lightgbm": {"n_estimators": 300, "learning_rate": 0.05, "num_leaves": 31, "verbose": -1},
     "mlp": {"hidden_layer_sizes": (256,), "alpha": 1e-2, "max_iter": 400, "early_stopping": True},
     "ensemble": {},
+    # EXP-011: the lean pipeline's members behind our front end (models/lean.py)
+    "lean_lgb": {},
+    "soft_vote": {},
 }
 
 
@@ -78,6 +83,12 @@ def make_model(name: str, params: Mapping[str, Any] | None = None, seed: int = 0
         return lightgbm.LGBMClassifier(random_state=seed, **p)
     if name == "mlp":
         return MLPClassifier(random_state=seed, **p)
+    if name in ("lean_lgb", "soft_vote"):
+        from robust_har.models import lean
+
+        if name == "lean_lgb":
+            return lean.make_lgb(p.get("seed", 42))
+        return lean.SoftVote(weights=p.get("weights"), seed=p.get("seed", 42))
     # ensemble: hard majority vote of three strong, diverse linear/kernel models
     members = p.pop("members", ("svc_rbf", "linear_svc", "logreg"))
     member_params: Mapping[str, Mapping[str, Any]] = p.pop("member_params", {})
