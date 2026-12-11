@@ -41,7 +41,8 @@ Milestone: **M1 = submission** (report PDF, `code_<team>.zip`, model, Dockerfile
 | [T-033](tasks.md#t-033) | Update both notebooks for R7 | notebooks, docs | T-032 | S008 | Done (PR #17) |
 | [T-034](tasks.md#t-034) | Centralize the docs (ADR-021): START-HERE, one HLD, LLD per module, source-of-truth, archive; HLD + LLD as one LaTeX/PDF | docs, tools | T-032 | S008 | Done (PR #17) |
 | [T-035](tasks.md#t-035) | Submission cleanup: descriptive config names, no internal IDs / release names / workspace paths in shipped code and notebooks; zip = code + model | models, experiments, notebooks, deploy, tools | T-034 | S009 | In progress |
-| T-036 | Teammate's block-masked trigger for the OOB-adaptive ensemble (EXP-012); adopt only under the locked rule | models, experiments | T-035 | S009 | Planned |
+| T-036 | Teammate's block-masked trigger for the OOB-adaptive ensemble (EXP-012); adopt only under the locked rule | models, experiments | T-035 | S009 | Done (not adopted: phones 96.28 < 96.99; R7 stays) |
+| [T-037](tasks.md#t-037) | Compress the code to the submitted pipeline (42 → 8 modules); report metrics from held-out predictions (Ahmed's issue) | all | T-036 | S009 | In progress |
 
 
 <a id="t-011"></a>
@@ -390,3 +391,23 @@ The Classroom submission holds only the code and the model. A reader of `code_<t
 - **Why:** the zip is read by people who never saw our logs; an ID or a release nickname there points at nothing. The internal logs keep their IDs for the team; the mapping R5/R6/R7 -> config names is in the HLD releases chapter.
 - **How the guard works:** it asks the packager for the exact file list it would zip and scans every text file with one regex (record IDs, R1-R7, stage prefixes, workspace paths). Session IDs are matched as `S0NN` so ruff's `S1xx`-`S7xx` rule codes do not trip it.
 - **Likely examiner question:** *Why are tests in the zip but not `test_docs.py`?* It checks the team workspace, which is not shipped; it would fail on a grader's machine for a reason unrelated to the code.
+
+## T-037: Compress the code to the submitted pipeline
+
+- **Status:** In progress
+- **Modules:** all
+- **Depends on:** T-036
+- **Session:** S009
+- **Branch / PR:** `refactor/T-037-compress`
+
+### Goal
+Teammates are "drowning": 42 source files for a model that needs two of them. Keep only the shipped pipeline (offset corrector → lean preprocessor → LightGBM + SVM) and what it uses, in 8 flat modules; and fix the report metrics, which scored the shipped model on the rows it trained on (100 %, raised by Ahmed).
+
+### Plan
+Signed-off blueprint (grill session, decisions D1-D8): `src/robust_har/{config,data,preprocess,model,train,infer,evaluate}.py`; adaptive-SVM family, MLP/OOB/trigger, fake-phones/attack harness and 12 experiment stages removed (results stay in `docs/ws/report/results/` and this log); report metrics = held-out within-device split + LODO, timing from the shipped model; saved comparisons read from JSON; `models/model.pkl` retrained at the new module path and committed only if all 1,444 holdout predictions are identical; tests 16 → 5 (+ repo-only `test_docs.py`); `tools/tasks.py`; both notebooks rewritten for the lean model.
+
+### Acceptance criteria
+- [ ] Retrained model: holdout predictions identical to the previous bundle
+- [ ] `poe experiments`: validation 99.24 % (10/11 errors Sitting↔Standing), LODO 98.53 / 98.39; nothing at 100 %
+- [ ] Both notebooks re-executed, 0 errors
+- [ ] `poe check` green; unzipped copy: identical predictions, shipped tests pass, notebook re-runs

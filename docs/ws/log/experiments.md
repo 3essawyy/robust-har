@@ -15,7 +15,7 @@ One record per question that changed (or confirmed) a design decision. Raw outpu
 | [EXP-009](experiments.md#exp-009) | Dataset v2: pool vs align, offset reference, gate; how does the shipped model do on fake phones? | E9 | ref B > ref A on every folder shape; pool-raw 31 % walking-only; LODO 97.67/97.70; big-offset phones 95.5 % natural | ADR-017 |
 | [EXP-010](experiments.md#exp-010) | Four enhancement levers; why walking-only folders failed; contiguous block fill | E10 | Sit/Stand, class-conditional, augmentation rejected; fill + gate 0.15: small natural 88.9 → 92.3, big walking 84.7 → 92.2, LODO 97.71 | ADR-019 |
 | [EXP-011](experiments.md#exp-011) | Does the team member's lean single-sample pipeline reproduce and beat R6? Hybrids? | E11 (`--only assessment`) | reproduced 98.49 %; + R6 corrector wins LODO and all 24 fake-phone cells; loses one tiny-offset attack; R7 = LGB+SVM + corrector, LODO 98.46, phones mean 88.0 → 96.5 | ADR-020 |
-| [EXP-012](experiments.md#exp-012) | Does a block-masked trigger (switch to MLP-heavy weights only when block 15-64 is masked) fix the OOB-adaptive ensemble's combined-attack regression, and does it beat R7? | E11 (`--only assessment --candidates …`) | running | T-036 |
+| [EXP-012](experiments.md#exp-012) | Does a block-masked trigger (switch to MLP-heavy weights only when block 15-64 is masked) fix the OOB-adaptive ensemble's combined-attack regression, and does it beat R7? | E11 (`--only assessment --candidates …`) | behind the corrector: best attack profile (noise 95.0, combo 93.9, -8 97.6) but phones mean 96.28 < 96.99 required; not adopted, R7 stays | T-036 |
 
 
 <a id="exp-001"></a>
@@ -652,3 +652,32 @@ A team member proposed (outside this repo, on `feat/oob-adaptive`) to fire the O
 - Same harness as EXP-011 (LODO, fake phones with the tiny stratum, LODO-fold and clean-Device_B attacks, latency); weights unchanged (`STATIC_3` clean, `OOB_CODE` shifted), only the trigger differs from `lean-oob-code(+corr)`.
 - **Adoption rule = EXP-011 second round:** among candidates with LODO >= 98.21 %, take the highest fake-phones mean; within 0.5 pp of the best, prefer fewer training dependencies (no PyTorch), then lower latency. R7 (`lean-lgbsvm+corr`, 96.49 %, no PyTorch) is replaced only if a block-trigger candidate reaches a fake-phones mean > 96.99 %.
 - Attack cells are reported, not used to decide (as amended in EXP-011 §5).
+
+### Results
+| Candidate | LODO mean | phones mean | tiny / small / big (natural) | per record |
+|---|---|---|---|---|
+| R7 = lean-lgbsvm+corr (shipped) | 98.46 | **96.49** | 94.2 / 98.0 / 98.2 | 2.34 ms |
+| lean-oob-code+corr (count trigger) | 98.49 | 96.05 | 94.0 / 97.6 / 98.3 | 2.24 ms |
+| **lean-oob-block+corr** | 98.49 | 96.28 | 94.1 / 97.8 / 98.2 | 2.26 ms |
+| lean-oob-code (count, no corrector) | 98.49 | 94.35 | 94.0 / 94.6 / 96.5 | 2.18 ms |
+| **lean-oob-block** (no corrector) | 98.49 | 94.48 | 94.1 / 95.3 / 95.6 | 2.23 ms |
+
+Attacks on clean Device_B rows (`attacks_clean`):
+
+| Attack | R7 | oob-code+corr | **oob-block+corr** | oob-code | **oob-block** |
+|---|---|---|---|---|---|
+| +12.5 on 300-399 | 98.9 | 98.5 | 98.8 | 97.5 | 98.1 |
+| -8 on 400-520 | 97.1 | 97.2 | **97.6** | 94.0 | 89.2 |
+| noise 3.0 on 15-64 | 71.7 | 95.0 | **95.0** | 94.6 | 94.6 |
+| +12.5 on 300-379 + noise 2.5 on 450-529 | 93.6 | 81.9 | **93.9** | 76.9 | 92.4 |
+| x1.5 / x0.7 on 300-399 | 99.0 / 98.9 | 97.5 / 98.6 | 98.8 / 98.6 | 97.5 / 98.8 | 98.8 / 98.8 |
+| tiny +0.3 on 300-399 | 98.5 | 97.9 | 97.9 | 98.3 | 98.3 |
+| tiny -0.5 on 450-549 | 91.1 | 93.1 | 92.1 | 93.2 | 92.5 |
+| tiny +0.7 on 0-14 + 266-365 | 95.0 | 86.0 | 86.1 | 86.3 | 86.7 |
+| big +10 on 266-365 / -6 on 0-100 | 98.8 / 98.6 | 98.2 / 98.8 | 98.6 / 98.8 | 98.1 / 98.9 | 97.4 / 98.8 |
+| (no attack) | 99.0 | 98.9 | 98.9 | 99.0 | 99.0 |
+
+### Conclusion
+- **The idea works as designed.** The block trigger removes the combined-attack regression of the count trigger (81.9 → 93.9 behind the corrector) and keeps its noise gain (95.0 vs R7's 71.7).
+- **Without the corrector it trades one loss for another,** as the scratch run on his branch showed: -8 on 400-520 falls to 89.2 (the corrector removes that offset before the guard sees it).
+- **Decision (locked rule):** best block candidate 96.28 < 96.99 needed to displace R7 (which needs no PyTorch). **R7 stays.** The code (trigger option) is removed again in T-037 with the rest of the research-only code; it remains in git history (this task's commit).

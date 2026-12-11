@@ -34,7 +34,7 @@ mlp & \code{NumpyResidualMLP}: residual MLP trained with PyTorch, inference in N
 \bottomrule
 \end{tabularx}
 
-\paragraph{Configuration.} \code{LeanConfig(weights, oob_weights=None, oob_thresh=15, seed=42, offset_correction=True, offset_reference="Device_B")} is frozen; \code{describe()} goes into the bundle. The shipped weights are LightGBM 0.65 and SVM 0.35. With \code{oob_weights} set (not in R7), records with at least \code{oob_thresh}=15 out-of-range entries use a second weight set.
+\paragraph{Configuration.} \code{LeanConfig(weights, oob_weights=None, oob_thresh=15, seed=42, offset_correction=True, offset_reference="Device_B", trigger="count")} is frozen; \code{describe()} goes into the bundle. The shipped weights are LightGBM 0.65 and SVM 0.35. With \code{oob_weights} set (not in the shipped model), the records chosen by \code{trigger} use a second weight set: \code{"count"} picks records with at least \code{oob_thresh}=15 out-of-range entries anywhere; \code{"block"} picks only records whose whole row-centred block 15--64 is masked (its spread exceeded the guard), so offsets on the clean features alone never switch the weights. \code{shifted(mask)} implements both; bundles saved before the option existed read as \code{"count"}.
 
 \paragraph{Why these numbers.} The block indices and out-of-range thresholds come from analysing both devices: raw features lie in $[-1,1]$ and Device\_A's offset sits on 15--135. The weights were tuned on the leave-one-device-out folds; tuning inside the training device instead gave the neural member weight 0.
 
