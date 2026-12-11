@@ -16,4 +16,4 @@ This folder is the source of the bonus Hugging Face Space (ADR-010). The deploya
 **assembled** by `uv run python tools/build_space.py`, which copies this app, the `robust_har`
 package, the trained `models/model.pkl` and a pinned `requirements.txt` into `dist/hf_space/`.
 
-Deployment steps (a team member with a Hugging Face account): [SG-004](../docs/guides/SG-004-hf-space.md).
+Deployment steps (a team member with a Hugging Face account): [SG-004](../docs/ws/log/guides.md#sg-004).

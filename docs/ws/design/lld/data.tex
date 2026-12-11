@@ -1,0 +1,46 @@
+\section{Module: data}
+
+\subsection{Purpose}
+Turn files on disk into NumPy arrays with the brief's ordering guarantees, and split the labelled data. The module does \emph{not} clean, scale or interpret values.
+
+\subsection{Approach}
+\begin{itemize}
+\item \textbf{Numeric file order.} Sample files are sorted by their integer stem. A lexical sort would place \code{10.csv} before \code{2.csv}, and line $i$ of \code{results.txt} must answer \code{i.csv}. A non-numeric \code{.csv} name raises an error: the order cannot be guessed, so we refuse to guess.
+\item \textbf{Hand-written parser.} A sample file is a header plus one data row. Splitting lines and commas and calling \code{float()} takes about 1\,ms per file against about 23\,ms for \code{pandas.read_csv} on one 561-column row. Reading is not timed in \code{time.txt}, but the graders still wait for it.
+\item \textbf{Columns by header name.} Columns are reordered by the header names \code{"0"}\ldots\code{"560"}; the \code{target} column is dropped; an empty cell becomes NaN so that the model, not the reader, decides how to treat missing values.
+\item \textbf{Stratified 20\,\% split per device} with a fixed seed. Per-device stratification keeps both devices and all classes in every part; the fixed seed makes every experiment reproducible.
+\end{itemize}
+
+Dataset facts: Device\_A has 3604 rows and Device\_B 3605. The dataset is never committed to the repository.
+
+\subsection{Code map}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.31\linewidth}>{\raggedright\arraybackslash}p{0.2\linewidth}Y}
+\toprule
+Symbol & File & Test / contract \\
+\midrule
+\code{load_training(root)} $\to$ \code{TrainingSet} & \code{data/io.py} & every \code{Device_*} sub-folder; empty folders skipped with a warning; labels must be 0--5 (\code{test_data_io.py}) \\
+\code{list_sample_files(folder)} & \code{data/io.py} & integer sort; \code{test_numeric_order_not_lexicographic} \\
+\code{read_sample(path)} & \code{data/io.py} & header plus one row, shape $(561,)$; empty cell $\to$ NaN \\
+\code{load_samples}, \code{load_ground_truth} & \code{data/io.py} & convenience wrappers \\
+\code{split_training}, \code{split_indices} & \code{data/split.py} & 20\,\% per device, \code{VAL_FRACTION}, \code{SEED} (\code{test_split.py}) \\
+\code{write_holdout}, \code{har-holdout} & \code{data/split.py} & writes the validation split in the brief's format: \code{1.csv}\ldots, \code{ground_truth.txt}, \code{devices.txt} (1444 files) \\
+\code{har-download --archive <zip>} & \code{data/download.py} & extracts the re-release into \code{data/Student_Release_v2/} \\
+Constants: \code{N_FEATURES}, \code{CLASS_NAMES}, \code{TRAIN_DIR}, \code{HOLDOUT_*}, \code{MODEL_PATH}, \code{REPORTS_DIR}, \code{SEED} & \code{config.py} & shared by every module \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Failure modes}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.3\linewidth}Y}
+\toprule
+Input & Behaviour \\
+\midrule
+\code{10.csv} listed before \code{2.csv} & numeric sort prevents it \\
+Stray \code{notes.txt} & ignored \\
+\code{sample.csv} (non-numeric name) & error: refuse to guess the order \\
+Malformed sample at inference & the inference module substitutes an all-NaN row so the line count stays $N$ \\
+Missing dataset & \code{FileNotFoundError} explaining how to download it \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Limits}
+The reader assumes the brief's 561-column layout and one data row per file.

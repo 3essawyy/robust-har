@@ -3,7 +3,7 @@
 Send before the deadline; record answers here with the date and who answered, then act on them.
 
 ## TA announcement, 2026-11-28
-"The previous uploaded dataset lacked the file for Device B [one device]; use the dataset in the provided link. Ignore the previous link completely and use only the data provided here. The provided new dataset is the trainset only, which you can further split into train and validation if needed. For the test set format that will be used for your grading please refer to the project document." Acted on in [ADR-015](../decisions/ADR-015-dataset-v2-and-validation.md) / T-027.
+"The previous uploaded dataset lacked the file for Device B [one device]; use the dataset in the provided link. Ignore the previous link completely and use only the data provided here. The provided new dataset is the trainset only, which you can further split into train and validation if needed. For the test set format that will be used for your grading please refer to the project document." Acted on in [ADR-015](../ws/log/decisions.md#adr-015) / T-027.
 - Answers **Q1 / A3** (second device released: yes) and **Q2 / A1** (eval_data is retired, so neither question applies any more).
 - Partly answers **A2**: the released devices still differ by a constant offset on one block of features, but the block moves per device (new A: +12.5 on 15-135). Still unconfirmed for the hidden devices.
 
@@ -19,7 +19,7 @@ Send before the deadline; record answers here with the date and who answered, th
 
 ## Risky assumptions to confirm with the TAs (S004, 2026-11-16)
 
-Each row is something the current design relies on without confirmation. Evidence: [EXP-008](../experiments/EXP-008-audit-and-stress.md), [ADR-014](../decisions/ADR-014-per-sample-offset-correction.md).
+Each row is something the current design relies on without confirmation. Evidence: [EXP-008](../ws/log/experiments.md#exp-008), [ADR-014](../ws/log/decisions.md#adr-014).
 
 | # | Assumption we are making | Risk if wrong | Ask the TA | Answer |
 |---|---|---|---|---|
@@ -32,6 +32,6 @@ Each row is something the current design relies on without confirmation. Evidenc
 | A7 | The grader's Python can install our pinned requirements (Python 3.12-3.13), or they use our Dockerfile | Install failure = zero on the 70 % part | Question 6 above | |
 | A8 | Looking at all unlabeled test files together before predicting is allowed | If each sample must be predicted in isolation we switch the gate off; cost about 0 pp on released-style data | "May infer.py use all test files together, without labels, before predicting?" | |
 | A9 | We must not use the public UCI HAR dataset (the released rows appear to come from it, so it would contain test rows with labels) | If other teams use it and it is tolerated, they can score near 100 % | "Is external data, including the original public dataset, forbidden?" | |
-| A10 | (S007, [ADR-018](../decisions/ADR-018-uci-har-provenance.md)) Every Device_A/B row is a public UCI HAR row; the 3090 public rows we lack match the retired `eval_data` | If the public data is allowed and we skip it, we lose a real evaluation set; if it is forbidden and we use it, integrity problem | "Our training rows are all in the public UCI HAR dataset. May we use the public dataset at all (training, or evaluation only)? Is the hidden test set drawn from it?" | |
+| A10 | (S007, [ADR-018](../ws/log/decisions.md#adr-018)) Every Device_A/B row is a public UCI HAR row; the 3090 public rows we lack match the retired `eval_data` | If the public data is allowed and we skip it, we lose a real evaluation set; if it is forbidden and we use it, integrity problem | "Our training rows are all in the public UCI HAR dataset. May we use the public dataset at all (training, or evaluation only)? Is the hidden test set drawn from it?" | |
 
 Ask first: **A10, A2, A6**, then questions 3 and 4.

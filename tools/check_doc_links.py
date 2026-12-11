@@ -3,7 +3,7 @@
     uv run python tools/check_doc_links.py
 
 Checked: every ``*.md`` outside ``.venv``/``dist``; links of the form ``[text](path)`` that are
-not URLs or pure anchors. ``docs/archive/`` is history: its links are reported but never fail.
+not URLs or pure anchors. Links inside code spans and fences are ignored.
 """
 
 from __future__ import annotations
@@ -18,10 +18,9 @@ LINK = re.compile(r"\]\(([^)\s]+?)(?:#[^)\s]*)?\)")
 CODE = re.compile(r"```.*?```|`[^`\n]*`", re.S)
 
 
-def broken_links(root: Path = ROOT) -> tuple[list[str], list[str]]:
-    """(broken links that fail, broken links inside docs/archive) as ``file: target`` strings."""
+def broken_links(root: Path = ROOT) -> list[str]:
+    """Broken relative links as ``file: target`` strings."""
     fail: list[str] = []
-    archived: list[str] = []
     for md in sorted(root.rglob("*.md")):
         if SKIP & set(md.relative_to(root).parts):
             continue
@@ -30,18 +29,15 @@ def broken_links(root: Path = ROOT) -> tuple[list[str], list[str]]:
             if re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", target) or target.startswith("#"):
                 continue
             if not (md.parent / target).exists():
-                where = md.relative_to(root).as_posix()
-                (archived if where.startswith("docs/archive/") else fail).append(
-                    f"{where}: {target}"
-                )
-    return fail, archived
+                fail.append(f"{md.relative_to(root).as_posix()}: {target}")
+    return fail
 
 
 def main() -> int:
-    fail, archived = broken_links()
+    fail = broken_links()
     for line in fail:
         print("BROKEN", line)
-    print(f"{len(fail)} broken link(s); {len(archived)} more inside docs/archive (not checked)")
+    print(f"{len(fail)} broken link(s)")
     return 1 if fail else 0
 
 

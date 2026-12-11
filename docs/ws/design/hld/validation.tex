@@ -1,0 +1,19 @@
+\section{Validation strategy}
+
+The hidden test phones are unseen, so the central question is how accurate the model is on a phone it was not trained on. A random split cannot answer it. The design therefore uses four kinds of evidence, in decreasing order of trust.
+
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}Y}
+\toprule
+Evidence & Estimates & Notes \\
+\midrule
+\textbf{Leave-one-device-out} (two folds) & accuracy on a real unseen phone; the headline number & Train on one device, score the other, then swap. Only two devices exist, so the estimate has two points. \\
+\textbf{Simulated phones} & robustness to phones unlike Device\_A, and to skewed folders & Device\_B validation rows (never seen by the model) plus one constant offset on one random contiguous block. Offsets are tiny, small or big; 30 phones per size; six folder shapes: natural mix, one activity, sitting plus standing, walking only, small folders, mixed phones. \\
+Hand-made attacks & known weak spots & Noise, gain and scattered offsets on clean rows. \\
+20\,\% stratified split per device & in-domain accuracy and error analysis & Useful for errors, not for the headline: it flatters any model that memorises a device. \\
+Shipped model on the holdout folder & the \code{infer.py} contract only & The shipped model was trained on all labelled rows, so this is a format and timing check, never an accuracy estimate. \\
+\bottomrule
+\end{tabularx}
+
+\paragraph{Rules that hold throughout.} Held-out rows never fit the model that scores them. The hidden test set is never used for tuning (we do not have it). Every model choice has an adoption rule fixed before the run; where a rule was later amended after seeing results, the amendment is disclosed as post hoc rather than presented as pre-registered.
+
+\paragraph{Why simulated phones.} Two labelled devices cannot represent the variety of phones in the hidden set. A block offset of random position, width (20--250 features) and size is the shift observed in the data, generalised. Selecting models by LODO \emph{and} simulated phones guards against a model that is good only at the one offset it has seen.

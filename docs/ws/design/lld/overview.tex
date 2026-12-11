@@ -1,0 +1,22 @@
+\section{Low-level design: overview}
+
+This part describes how each module is built at release R7. Every module chapter has the same shape:
+
+\begin{itemize}
+\item \textbf{Purpose}: what the module does and what it deliberately does not do;
+\item \textbf{Approach}: the design, with the reasons and the alternatives that were rejected;
+\item[Code map] symbol $\to$ file $\to$ test, so any claim can be checked against the code (symbols, not line numbers, so the map does not rot);
+\item[Failure modes] what happens when input is wrong;
+\item \textbf{Limits}: what the module cannot do.
+\end{itemize}
+
+\paragraph{Ownership.} Each member owns the modules of their phases of the oral discussion.
+\begin{itemize}
+\item \textbf{Yousef Elnaqieb}: preprocessing and feature engineering (offset correction, block fill, gate) and the experiments.
+\item \textbf{Ahmed Moselhi}: problem understanding and model selection (data, features, models).
+\item \textbf{Mohamed Karamallah}: evaluation and delivery (evaluation, inference and timing, deploy); author of the lean pipeline that became R7.
+\end{itemize}
+
+\paragraph{Dependency direction.} \code{experiments} $\to$ \code{inference} $\to$ \code{models} $\to$ \{\code{features}, \code{preprocessing}, \code{evaluation}\} $\to$ \code{data}. Lower layers never import upper layers; \code{inference} never imports \code{experiments}, \code{evaluation}, \code{lightgbm} or \code{matplotlib} directly. The rule is an import-linter contract in \code{pyproject.toml}, checked by \code{tests/test_architecture.py}.
+
+\paragraph{Source layout.} All code is in \code{src/robust_har/<module>/}; \code{infer.py} at the repository root only prepends \code{src/} to the import path and calls the inference module.

@@ -18,7 +18,7 @@ the training device is split 70/30, the member probabilities on the 30 % pick th
 (grid step 0.1), and the refit on the whole training device scores the held device.
 
 Run: ``uv run har-experiments --only assessment`` (``--quick`` = 10 + 10 phones).
-Writes ``docs/reports/results/assessment.json``; it never touches the R6 result files.
+Writes ``docs/ws/report/results/assessment.json``; it never touches the R6 result files.
 """
 
 from __future__ import annotations

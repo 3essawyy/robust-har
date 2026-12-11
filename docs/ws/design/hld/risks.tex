@@ -1,0 +1,33 @@
+\section{Design decisions in force}
+
+Each decision below is stated with its reason, so this chapter stands without any other document.
+
+\paragraph{Label-free, per-record handling of the test set.} Test-time adaptation may use only the unlabeled test features, and its cost is spread over every line of \code{time.txt}. R7 goes further and uses no folder statistics at all, because a folder may be a single activity and its statistics would then mimic a device change.
+
+\paragraph{A committed model bundle.} \code{models/model.pkl} is in the repository. A grader can run \code{infer.py} from a fresh checkout without the dataset and without training; the cost is a binary file in version control, accepted because the model is part of the deliverable.
+
+\paragraph{Per-record offset correction.} The only difference between the two labelled devices is one constant offset on a block of features. A record whose features lie outside the training range and agree on one residual value is shifted back by that value. We rejected hard-coding ``subtract 10 from features 0--100'': it scores the same on the released data but fails on any other block or size, and cannot be defended as a method.
+
+\paragraph{Dataset: only the TA re-release.} The first release and its evaluation folder are retired; every number comes from the two labelled devices of the re-release, with leave-one-device-out as the accuracy estimate.
+
+\paragraph{The clean device is the offset reference.} Device\_B is free of offsets, so its per-feature median and range define ``normal''. Using the shifted device as reference would learn the shift as the baseline.
+
+\paragraph{No public data.} The training rows were verified to be perturbed public rows. The public dataset is not used for training until the course staff approve, because the public rows we lack are probably the hidden test pool.
+
+\paragraph{Block fill.} Features with a wide natural spread never leave the training range, so they are not flagged even when shifted. If the flagged features cover at least half of the span between the first and last of them, the whole span is corrected. Scattered flagged features (measured density 0.07 or below) are left alone.
+
+\paragraph{R7.} A teammate's lean single-sample pipeline was assessed against R6 on one harness (leave-one-device-out, simulated phones including tiny offsets, attacks, latency, seeds). The combination of that pipeline with R6's offset corrector won every simulated-phone cell except one tiny-offset attack, so it is shipped. LightGBM therefore becomes a runtime dependency.
+
+\section{Limitations and risks}
+
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.38\linewidth}Y}
+\toprule
+Risk & Status \\
+\midrule
+Tiny offsets, below both the out-of-range guard and the corrector's envelope & R7's weak spot: 91\,\% on one tiny-offset attack against 97\,\% for R6. \\
+Hard-coded blocks (15--64 and 65--265) come from looking at both devices & Leave-one-device-out flatters R7 slightly, because those blocks were chosen with Device\_A in view; simulated phones with random blocks are the check. \\
+Sitting versus Standing & Most remaining errors. A second-stage model for this pair was tried and rejected: it did not help on unseen phones. \\
+R7's selection rule was amended after the results were seen & Disclosed as post hoc: the chosen weights should be read as tuned on the same evidence that ranks them. \\
+Gain (scale) distortions and drifting offsets & Not modelled explicitly; covered only by hand-made attacks. \\
+\bottomrule
+\end{tabularx}

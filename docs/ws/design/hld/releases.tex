@@ -1,0 +1,30 @@
+\section{Releases and fallback}
+
+The model went through named releases; each is a configuration in \code{src/robust_har/models/final.py} and a git tag, so any of them can be rebuilt.
+
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.09\linewidth}>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}p{0.30\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}Y}
+\toprule
+Release & Family & Front end & Classifier & LODO mean \\
+\midrule
+R1--R2 & HARPipeline & per-device z-score with device discovery & ANOVA + RBF SVM & first data release only \\
+R3--R5 & HARPipeline & per-record offset corrector with a gate & ANOVA + RBF SVM & 97.68\,\% \\
+R6 & HARPipeline & corrector with block fill, gate 0.15 & ANOVA + RBF SVM & 97.71\,\% \\
+\textbf{R7} & LeanEnsemble & corrector with block fill plus lean preprocessor & LightGBM + RBF SVM & \textbf{98.46\,\%} \\
+\bottomrule
+\end{tabularx}
+
+\paragraph{Why the front end changed.} R1--R2 standardised each discovered device with its own statistics. That assumes a device in the test folder has a normal class mix; on a folder dominated by one activity it collapsed to 12--65\,\%. Correcting an offset per record instead needs no assumption about the folder, which is why every later release does so.
+
+\paragraph{Fallback.} To return to R6, set \code{SHIPPED_CONFIG = R6_CONFIG} in \code{final.py} and run \code{uv run poe train}, or check out the \code{r6} tag.
+
+\section{Deployment artefacts}
+
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}p{0.3\linewidth}Y}
+\toprule
+Artefact & Built by & Contract \\
+\midrule
+\code{code_4.zip} & \code{HAR_TEAM=4 uv run poe package} & readme, requirements, \code{infer.py}, the model bundle, source, Dockerfile, documentation and the deliverable notebook \\
+Docker image & \code{docker build -t robust-har .} & runs \code{infer.py} offline as a non-root user on a mounted folder \\
+Web demo (bonus) & \code{tools/build_space.py} & upload CSV files, receive predictions; not yet deployed \\
+\bottomrule
+\end{tabularx}

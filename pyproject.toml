@@ -80,7 +80,7 @@ help = "Score results.txt against data/holdout/ground_truth.txt (contract + timi
 cmd = "python -m robust_har.evaluation.score results.txt data/holdout/ground_truth.txt time.txt"
 
 [tool.poe.tasks.experiments]
-help = "Run every experiment; writes docs/reports/results/*.json and docs/reports/figures/*"
+help = "Run every experiment; writes docs/ws/report/{results,figures,generated}/*"
 cmd = "har-experiments"
 
 [tool.poe.tasks.fakephones]
@@ -100,11 +100,15 @@ help = "Build the submission zip (code_<team>.zip) in dist/"
 cmd = "python tools/package_submission.py"
 
 [tool.poe.tasks.design]
-help = "Compile docs/hld.md + docs/lld/*.md into docs/reports/design/design.{tex,pdf} (needs Docker)"
+help = "Compile docs/ws/design (HLD + LLD LaTeX) into docs/Design.pdf (needs Docker)"
 cmd = "python tools/build_design_report.py"
 
+[tool.poe.tasks.report]
+help = "Compile docs/ws/report into docs/Report.pdf (needs Docker)"
+cmd = "python tools/build_design_report.py --report"
+
 [tool.poe.tasks.links]
-help = "Check every relative Markdown link (docs/archive excluded)"
+help = "Check every relative Markdown link"
 cmd = "python tools/check_doc_links.py"
 
 [tool.poe.tasks.lint]
@@ -133,7 +137,7 @@ line-length = 100
 target-version = "py312"
 src = ["src", "tests"]
 include = ["*.py", "*.pyi"]
-extend-exclude = ["docs/reports", "docs/experiments/prototypes", "data"]
+extend-exclude = ["docs/ws", "data"]
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF", "N", "S", "PT", "NPY"]
@@ -168,7 +172,7 @@ addopts = "-ra"
 markers = ["dataset: needs the real dataset in data/ (skipped when absent)"]
 
 # ---------------------------------------------------------------- import-linter
-# Mirrors docs/lld/README.md "Dependency direction". Checked by tests/test_architecture.py.
+# Mirrors docs/ws/design/lld/overview.tex "Dependency direction". Checked by tests/test_architecture.py.
 [tool.importlinter]
 root_package = "robust_har"
 include_external_packages = true

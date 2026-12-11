@@ -3,46 +3,46 @@
 Read this first in every session. It is the operating manual for whoever (Claude or a human) continues the work. Mirrors the GATP repo's system, adapted to an ML project.
 
 ## Roles
-- Team 4, three members (names and module owners: [docs/lld/README.md](docs/lld/README.md)). Claude plans, implements, experiments and tests.
+- Team 4, three members (names and module owners: [docs/ws/design/lld/overview.tex](docs/ws/design/lld/overview.tex)). Claude plans, implements, experiments and tests.
 - No PR review. Claude opens and squash-merges its own PRs.
-- Each module has a component owner (recorded in [docs/lld/README.md](docs/lld/README.md)). Owners prepare for the oral discussion through the task docs' **Explain it** sections.
+- Each module has a component owner (recorded in the LLD overview). Owners prepare for the oral discussion through the task docs' **Explain it** sections (in `docs/ws/log/tasks.md`) and the study guide in `docs/ws/log/guides.md`.
 
 ## Session protocol
 **Start of session**
-1. Read [docs/START-HERE.md](docs/START-HERE.md) once, then the latest file in `docs/sessions/` (handoff + next steps).
-2. Read `docs/tasks/README.md` (status = source of truth).
-3. Read the task file (including its **Plan** section), the [HLD](docs/hld.md) and the LLD files (`docs/lld/<module>.md`) it touches.
+1. Read [docs/ws/README.md](docs/ws/README.md) once, then the latest file in `docs/ws/sessions/` (handoff + next steps).
+2. Read the status table at the top of [docs/ws/log/tasks.md](docs/ws/log/tasks.md) (status = source of truth).
+3. Read the task's section in that file (including its **Plan**), and the HLD / LLD chapters it touches (`docs/ws/design/hld/`, `docs/ws/design/lld/<module>.tex`).
 
 **During**
-- **Test every step and let the result steer the next one** (user instruction, S001). After each change: run the relevant tests, and — whenever the dataset is available — re-run the affected experiment or `infer.py` on `data/holdout/data` (`poe holdout`) and compare with the last recorded numbers in `docs/reports/results/`. Report regressions instead of hiding them.
-- New task files start in `docs/tasks/open/` (from `docs/tasks/_TEMPLATE.md`); a task file moves to `docs/archive/tasks-closed/` in the PR that marks it Done.
+- **Test every step and let the result steer the next one** (user instruction, S001). After each change: run the relevant tests, and — whenever the dataset is available — re-run the affected experiment or `infer.py` on `data/holdout/data` (`poe holdout`) and compare with the last recorded numbers in `docs/ws/report/results/`. Report regressions instead of hiding them.
+- A new task is a new section in `docs/ws/log/tasks.md` plus a row in its status table. When it is Done, shrink its section to the table row (history is in git).
 - Cloud sessions push to their designated `claude/*` branch and squash-merge PRs from it (ADR-011); local work uses `<type>/T-NNN-short-slug` branches.
-- Write or update the task file's **Plan** section before coding non-trivial tasks (old `PLAN-NNN` files are in `docs/archive/plans/`).
-- Record any new decision as an ADR in `docs/decisions/`. Record every experiment run that changes a conclusion in `docs/experiments/`.
+- Write or update the task section's **Plan** before coding non-trivial tasks.
+- Record any new decision as an ADR section in `docs/ws/log/decisions.md` (add its table row). Record every experiment run that changes a conclusion in `docs/ws/log/experiments.md`.
 
 **End of session**
-1. Update task status in `docs/tasks/README.md` and the task file.
-2. Write `docs/sessions/YYYY-MM-DD-SNNN-slug.md` using the template (done, decisions, open items, next steps).
+1. Update task status in the table of `docs/ws/log/tasks.md` and the task's section.
+2. Write `docs/ws/sessions/YYYY-MM-DD-SNNN-slug.md` using the template (done, decisions, open items, next steps).
 3. Push, open the PR, squash-merge to `main`.
 
 ## Definition of Done (every task)
 - [ ] Code implemented; tests written and passing (`uv run poe check`, CI green)
-- [ ] Verified on the real dataset when it is relevant (numbers recorded in `docs/reports/results/` or the task log)
-- [ ] Design docs updated: `docs/lld/<module>.md`, and `docs/hld.md` if the pipeline, flows or module map changed; design PDF rebuilt (`uv run poe design`)
-- [ ] Task doc complete, including the **Explain it** section (what, why, how it works, likely examiner questions)
-- [ ] Acceptance TCs in `docs/source-of-truth/acceptance-tests.md` updated (IDs + status)
+- [ ] Verified on the real dataset when it is relevant (numbers recorded in `docs/ws/report/results/` or the task log)
+- [ ] Design docs updated: `docs/ws/design/lld/<module>.tex` (incl. its code map), and `docs/ws/design/hld/` if the pipeline, flows or module map changed; diagrams re-exported if touched; `docs/Design.pdf` rebuilt (`uv run poe design`)
+- [ ] Task section complete, including **Explain it** (what, why, how it works, likely examiner questions)
+- [ ] Acceptance TCs in `docs/ws/log/acceptance.md` updated (IDs + status)
 - [ ] ADR added if a decision was made
-- [ ] Guides (`docs/guides/`) updated if setup or usage changed
+- [ ] Guides (`docs/ws/log/guides.md`) updated if setup or usage changed
 - [ ] Session log written
-- [ ] Task file moved from `docs/tasks/open/` to `docs/archive/tasks-closed/`
 - [ ] PR merged (squash) to `main`
 
 ## Conventions
 - IDs: `T-NNN` task, `PLAN-NNN` plan (archived; plans now live in the task file), `ADR-NNN` decision, `TC-NNN` acceptance test case, `REQ-NN` requirement, `SG-NNN` system guide, `EXP-NNN` experiment record, `SNNN` session.
-- Docs layout ([ADR-021](docs/decisions/ADR-021-centralized-docs.md)): `START-HERE.md`, `hld.md`, `lld/`, `source-of-truth/`, `decisions/`, `experiments/`, `tasks/`, `sessions/`, `guides/`, `reports/`, `archive/`. Do not add new top-level docs folders.
-- Every docs folder has a `README.md` index. Add a row whenever you add a file. `tools/check_doc_links.py` (in `poe check` via `tests/test_docs.py`) must stay green.
-- Cross-link by ID and relative link. Never duplicate content; link to it.
-- Report numbers come from `docs/reports/generated/*.tex`, written by `uv run poe experiments`. Never type a result into the report by hand.
+- Docs layout (ADR-022 in `docs/ws/log/decisions.md`): `docs/` holds `Report.pdf`, `Design.pdf`, `source-of-truth/` (only what we were *given*) and `ws/` (`sessions/`, `log/`, `design/`, `report/`). Do not add top-level folders to `docs/` or `docs/ws/`; new records are sections in the matching `ws/log/*.md` file. See [docs/ws/README.md](docs/ws/README.md).
+- **Internal vs deliverable:** `ws/log/` and `ws/sessions/` may cite IDs; `ws/design/` (HLD + LLD, LaTeX) and `ws/report/` never cite IDs or link into the logs; they state the reasoning in full. `tests/test_docs.py` enforces this and the link check (`tools/check_doc_links.py`).
+- Diagrams are `.drawio` in `docs/ws/design/diagrams/` (use the doc-arch-drawio-v2 skill, export PNG, inspect it).
+- Cross-link by ID and relative link inside the logs. Never duplicate content; link to it.
+- Report numbers come from `docs/ws/report/generated/*.tex`, written by `uv run poe experiments`. Never type a result into the report by hand.
 - Release: tag `submission` on `main` when the zip is handed in.
 - Commit messages: `T-NNN: imperative summary` (a PR closing several tasks: `T-NNN..T-MMM: …`).
 
