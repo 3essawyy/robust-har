@@ -16,7 +16,7 @@ Milestone: **M1 = submission** (report PDF, `code_<team>.zip`, model, Dockerfile
 | T-008 | Metrics, error analysis, robustness curves (E5–E6) | evaluation, experiments | T-007 | W+0 | Done |
 | T-009 | `infer.py`: ordering, formats, amortized timing, fast SVM path | inference, models | T-007 | W+0 | Done |
 | T-010 | Dockerfile + CI build-and-run | deploy | T-009 | W+0 | Done |
-| [T-011](tasks.md#t-011) | Bonus: Gradio app + HF Space bundle | deploy | T-009 | W+0 | Done (deploy by team: Todo) |
+| [T-011](tasks.md#t-011) | Bonus: Gradio app + HF Space bundle | deploy | T-009 | W+0 | Done (deployed on Railway) |
 | [T-012](tasks.md#t-012) | LaTeX report wired to generated results | report | T-008 | W+0 | Draft compiled; team block filled (S007); workload table, course template and T-025 text pending |
 | [T-013](tasks.md#t-013) | Submission zip, README, final checks, tag | deploy, docs | T-010, T-012 | before deadline | Todo (script + TC-013 verified; team 4: `HAR_TEAM=4`; notebook in the zip) |
 | [T-014](tasks.md#t-014) | Literature survey: verify every citation, extend related work | report | T-012 | before deadline | Todo (team) |
@@ -50,7 +50,7 @@ Milestone: **M1 = submission** (report PDF, `code_<team>.zip`, model, Dockerfile
 
 ## T-011: Bonus — Gradio app + Hugging Face Space bundle
 
-- **Status:** Done (code) · Deploy: Todo (team account)
+- **Status:** Done · Deployed: https://robust-har-production.up.railway.app
 - **Phase:** M1
 - **Modules:** [deploy](../design)
 - **Requirements:** REQ-S5
@@ -62,7 +62,7 @@ Milestone: **M1 = submission** (report PDF, `code_<team>.zip`, model, Dockerfile
 ### Acceptance criteria
 - [x] `uv run poe app` serves the UI locally
 - [x] `tools/build_space.py` assembles a self-contained Space folder
-- [ ] A team member deploys it and adds the link to README + report (TODO(team))
+- [x] Deployed (Railway) and linked in README + report
 
 ### Explain it (code-defense prep)
 - **What:** a web demo of the same pipeline.
@@ -377,4 +377,4 @@ The report text dated from the first model (Nov 4-5) and the design document des
 ### Acceptance criteria
 - [x] Every report number from `generated/` (all macros defined; no hand-typed results)
 - [x] `test_docs.py`, links, ghost guard pass; both PDFs build
-- [ ] Team confirms the workload lines and adds the Hugging Face link
+- [ ] Team confirms the workload lines (demo link added)

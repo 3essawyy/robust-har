@@ -1,0 +1,32 @@
+# Gradio demo image for a container host (Railway). Build context: the assembled demo bundle
+# (app.py, requirements.txt, src/, models/), with this file saved in it as `Dockerfile`.
+#
+#   docker build -t robust-har-app <bundle folder>
+#   docker run --rm -p 7860:7860 -e PORT=7860 robust-har-app
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    OMP_NUM_THREADS=1 \
+    OPENBLAS_NUM_THREADS=1 \
+    MKL_NUM_THREADS=1 \
+    GRADIO_ANALYTICS_ENABLED=False \
+    GRADIO_SERVER_NAME=0.0.0.0
+
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install -r requirements.txt "gradio==6.33.0"
+# LightGBM needs libgomp.so.1, absent from the slim image; reuse scikit-learn's bundled copy
+# (same trick as the root Dockerfile, so the build needs no apt mirror).
+RUN ln -s "$(python -c "import glob, os, sklearn; \
+print(glob.glob(os.path.join(os.path.dirname(sklearn.__file__), os.pardir, 'scikit_learn.libs', 'libgomp*'))[0])")" \
+    /usr/lib/libgomp.so.1
+
+COPY app.py ./
+COPY src ./src
+COPY models ./models
+
+# Railway injects $PORT; default to 7860 for local runs.
+CMD ["sh", "-c", "GRADIO_SERVER_PORT=${PORT:-7860} exec python app.py"]

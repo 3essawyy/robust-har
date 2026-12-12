@@ -17,7 +17,7 @@
 \input{generated/macros.tex}
 
 \newcommand{\TeamNumber}{4}
-\newcommand{\HFLink}{\textit{TODO(team): Hugging Face Space URL}}
+\newcommand{\HFLink}{\url{https://robust-har-production.up.railway.app} (hosted on Railway; the service sleeps when idle, so open the URL once, wait about a minute, then reload)}
 \newcommand{\RepoLink}{\url{https://github.com/3essawyy/robust-har}}
 
 \begin{document}
@@ -53,6 +53,9 @@ Every reported accuracy is measured on records that the scoring model never saw.
 \input{sections/results}
 \input{sections/conclusion}
 \input{sections/workload}
+
+\section*{Code and Live Demo}
+Code: \RepoLink. Live demo: \HFLink.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}

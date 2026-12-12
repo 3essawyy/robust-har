@@ -360,6 +360,13 @@ PipelineConfig(scaling="zscore", clip=3.0, adapt=True,
 
 ### Consequences
 - No HF token ever enters the repo.
+
+### Amendment (2026-12-12)
+- Hosted on **Railway** instead: Hugging Face now requires a paid plan to create a Gradio Space. REQ-S5 only recommends HF.
+- Claude deployed at the user's request, reading a Railway token from a local environment variable; no token is in the repo.
+- The bundle builder is `tools/tasks.py space` (not `build_space.py`); it now also copies `app/Dockerfile.railway`.
+- Gradio 6.33.0: 5.x requires `pandas<3`, which conflicts with the pins.
+- The shipped model classifies each record on its own; the "batch adaptation" note above applies to R1-R6 only.
 - Single-file uploads use training reference statistics (no adaptation) — stated in the UI.
 
 ---
