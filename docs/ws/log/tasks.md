@@ -18,7 +18,7 @@ Milestone: **M1 = submission** (report PDF, `code_<team>.zip`, model, Dockerfile
 | T-010 | Dockerfile + CI build-and-run | deploy | T-009 | W+0 | Done |
 | [T-011](tasks.md#t-011) | Bonus: Gradio app + HF Space bundle | deploy | T-009 | W+0 | Done (deployed on Railway) |
 | [T-012](tasks.md#t-012) | LaTeX report wired to generated results | report | T-008 | W+0 | Draft compiled; team block filled (S007); workload table, course template and T-025 text pending |
-| [T-013](tasks.md#t-013) | Submission zip, README, final checks, tag | deploy, docs | T-010, T-012 | before deadline | Todo (script + TC-013 verified; team 4: `HAR_TEAM=4`; notebook in the zip) |
+| [T-013](tasks.md#t-013) | Submission zip, README, final checks, tag | deploy, docs | T-010, T-012 | before deadline | Ready: `code_4.zip` and report built and checked (PR #25); upload to Drive and tag `submission` pending |
 | [T-014](tasks.md#t-014) | Literature survey: verify every citation, extend related work | report | T-012 | before deadline | Todo (team) |
 | T-015 | Small test sets: LR fallback + lower split/stats minimums (E7) | models, preprocessing, experiments | T-009 | W+0 | Done |
 | [T-016](tasks.md#t-016) | Python-version compatibility of the non-Docker path | deploy, inference | T-013 | next session | Todo |

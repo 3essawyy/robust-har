@@ -7,6 +7,8 @@
 - Report: same page style as the design document; repository link removed; workload reworded; future work shortened to one sentence.
 - Checks: 56 tests; 1,444 holdout labels identical from a clean folder and from Docker.
 
+- After the merge (PR #25): upload copies placed in a local `docs/submission/` (not committed); manual run of `infer.py` walked through.
+
 ## Decisions
 - The report PDF is submitted separately from the zip.
 - No course Overleaf template exists (user).
