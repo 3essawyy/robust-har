@@ -178,3 +178,16 @@ def test_write_holdout_replaces_stale_files(tmp_path: Path) -> None:
     write_holdout(big, tmp_path)
     n = write_holdout(small, tmp_path)
     assert len(list((tmp_path / "data").glob("*.csv"))) == n
+
+
+def test_read_sample_without_header(tmp_path: Path) -> None:
+    p = tmp_path / "1.csv"
+    p.write_text(",".join(str(i + 0.5) for i in range(N_FEATURES)) + "\n")
+    np.testing.assert_array_equal(read_sample(p), np.arange(N_FEATURES) + 0.5)
+
+
+def test_header_without_data_is_rejected(tmp_path: Path) -> None:
+    p = tmp_path / "1.csv"
+    p.write_text(",".join(str(i) for i in range(N_FEATURES)) + "\n")
+    with pytest.raises(DataFormatError):
+        read_sample(p)

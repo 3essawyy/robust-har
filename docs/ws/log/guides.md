@@ -145,7 +145,7 @@ After any change to preprocessing/features/models: `uv run poe check`, then `uv 
    ```bash
    uv run poe experiments
    ```
-   Subsets: `uv run har-experiments --only eda final`; smoke run: `--quick`.
+   Without matplotlib figures: `uv run python tools/report.py --no-figures`.
 4. Rebuild the report (`docs/reports/`, see [report module](../design)).
 
 ### Verify it worked

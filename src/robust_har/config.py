@@ -30,7 +30,7 @@ DATA_DIR: Final = REPO_ROOT / "data"
 TRAIN_DIR: Final = DATA_DIR / "Student_Release_v2"
 """TA re-release of 2026-11-28 (``Device_A/``, ``Device_B/``); the only data we use."""
 HOLDOUT_DIR: Final = DATA_DIR / "holdout"
-"""Brief-format folder written by ``uv run poe holdout`` from the validation split."""
+"""Brief-format folder written from the validation split."""
 HOLDOUT_DATA: Final = HOLDOUT_DIR / "data"
 HOLDOUT_LABELS: Final = HOLDOUT_DIR / "ground_truth.txt"
 HOLDOUT_DEVICES: Final = HOLDOUT_DIR / "devices.txt"
@@ -38,11 +38,6 @@ VAL_FRACTION: Final = 0.2
 """Share of each device (stratified by class) held out for validation."""
 
 MODEL_PATH: Final = REPO_ROOT / "models" / "model.pkl"
-REPORTS_DIR: Final = REPO_ROOT / "docs" / "ws" / "report"
-"""LaTeX report sources + everything ``poe experiments`` writes (results, figures, tables)."""
-RESULTS_DIR: Final = REPORTS_DIR / "results"
-FIGURES_DIR: Final = REPORTS_DIR / "figures"
-GENERATED_TEX_DIR: Final = REPORTS_DIR / "generated"
 
 SEED: Final = 0
 """Seed of the train/validation split and the holdout file order."""

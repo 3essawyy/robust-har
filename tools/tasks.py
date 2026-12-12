@@ -1,8 +1,7 @@
 """Repository chores (not shipped): ``python tools/tasks.py <task>`` or ``uv run poe <task>``.
 
 * ``package``: build ``dist/code_<team>.zip`` (team from ``HAR_TEAM`` or ``--team``): the code and
-  the trained model plus the pipeline notebook, demo app, tests and report PDF; never ``data/``,
-  the team workspace (``docs/``), this folder or ``CLAUDE.md``.
+  the trained model only; no tests, notebooks, demo app or report.
 * ``design`` / ``report``: compile ``docs/ws/design`` or ``docs/ws/report`` (LaTeX) into
   ``docs/Design.pdf`` / ``docs/Report.pdf`` with Docker (image ``pandoc/latex``).
 * ``links``: fail on a relative Markdown link that points at a missing file.
@@ -28,19 +27,11 @@ INCLUDE_FILES = [
     "requirements.txt",
     "Dockerfile",
     ".dockerignore",
-    "pyproject.toml",
-    "uv.lock",
-    ".python-version",
     "models/model.pkl",
-    "notebooks/robust_har_pipeline.ipynb",
 ]
-RENAMED = {"README.md": "readme.md", "docs/Report.pdf": "Report.pdf"}
-INCLUDE_DIRS = ["src", "tests", "app"]
+RENAMED = {"tools/submission_readme.md": "readme.md"}
+INCLUDE_DIRS = ["src"]
 EXCLUDE_PARTS = {"__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache"}
-EXCLUDE_FILES = {
-    "tests/test_docs.py",  # checks the team workspace (docs/), which is not shipped
-    "tests/test_submission.py",  # checks this packager (tools/), which is not shipped
-}
 
 
 def collect() -> list[tuple[Path, str]]:
@@ -50,7 +41,7 @@ def collect() -> list[tuple[Path, str]]:
     for d in INCLUDE_DIRS:
         for p in sorted((ROOT / d).rglob("*")):
             arc = p.relative_to(ROOT).as_posix()
-            if p.is_file() and not EXCLUDE_PARTS & set(p.parts) and arc not in EXCLUDE_FILES:
+            if p.is_file() and not EXCLUDE_PARTS & set(p.parts):
                 items.append((p, arc))
     return items
 

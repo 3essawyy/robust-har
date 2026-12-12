@@ -51,6 +51,8 @@ python infer.py /path/to/data
 ```
 Reads `1.csv … N.csv` in numeric order, loads `models/model.pkl` automatically, and writes `results.txt` (one label 0–5 per line) and `time.txt` (seconds per sample, 3 decimals) to the **current working directory**. Options: `--model PATH`, `--out-dir DIR`, `-q`.
 
+Sample files may come with or without the header line. A single CSV holding every sample (passed directly, or as the only CSV in the folder) also works: one output line per row, in row order.
+
 **Timing rule:** files are read first (disk I/O is untimed, per the brief). Any one-off step before the loop (here only a warm-up prediction, a few ms) is timed and divided equally over all lines. Each line = that record's preprocessing + prediction time + its share of the one-off step.
 
 ### Docker
@@ -84,7 +86,8 @@ The shipped model has seen the holdout rows (it is trained on both devices), so 
 ```
 infer.py               submission entry point
 models/model.pkl       trained pipeline (loaded automatically)
-src/robust_har/        config · data · preprocess · model · train · infer · evaluate (research only)
+src/robust_har/        config · data · preprocess · model · train · infer · evaluate
+tools/                 packaging and report generation (not shipped)
 notebooks/             end-to-end pipeline notebook
 tests/                 pytest suite
 app/                   Gradio app for the Hugging Face Space (bonus)

@@ -43,7 +43,8 @@ Milestone: **M1 = submission** (report PDF, `code_<team>.zip`, model, Dockerfile
 | T-035 | Submission cleanup: descriptive config names, no internal IDs / release names / workspace paths in shipped code and notebooks; zip = code + model | models, experiments, notebooks, deploy, tools | T-034 | S009 | Done (PR #18) |
 | T-036 | Teammate's block-masked trigger for the OOB-adaptive ensemble (EXP-012); adopt only under the locked rule | models, experiments | T-035 | S009 | Done (not adopted: phones 96.28 < 96.99; R7 stays) |
 | T-037 | Compress the code to the submitted pipeline (42 → 8 modules); report metrics from held-out predictions (Ahmed's issue) | all | T-036 | S010 | Done (PR #20: 8 modules, 6 test files, retrained model identical on 1,444 holdout files; held-out 99.24 %, LODO 98.53 / 98.39) |
-| [T-038](tasks.md#t-038) | Rewrite the report and the design document around the shipped model | docs, evaluate | T-037 | S010 | Done (PR #22); team to confirm workload lines, HF link open |
+| [T-038](tasks.md#t-038) | Rewrite the report and the design document around the shipped model | docs, evaluate | T-037 | S010 | Done (PR #22); workload and demo link done in T-039 |
+| T-039 | Accept header-less and single-file test input; ship only the ML source; restyle the report like the design; final report edits | inference, tools, report | T-038 | S012 | Done (1,444 labels identical in all three input shapes and in Docker; zip = 14 files) |
 
 
 <a id="t-011"></a>

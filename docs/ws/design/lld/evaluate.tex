@@ -1,14 +1,14 @@
 \section{Module: evaluate}
 
 \subsection{Purpose}
-Every number, table and figure of the report, from code; and scoring of a \code{results.txt}. The module is research-only: it is never imported by inference and is left out of the Docker image.
+Held-out accuracy and scoring of a \code{results.txt}; and, outside the submission, every number, table and figure of the report. \code{evaluate.py} holds the metrics and the held-out experiments; \code{tools/report.py} turns them into the report's tables and figures and is not part of the submission. Neither is imported by inference.
 
 \subsection{Approach}
 \begin{itemize}
-\item \textbf{No accuracy from seen rows.} \code{validation} fits a fresh model on the 80\,\% split and scores the held-out 20\,\%; \code{lodo} fits on every row of one device and scores the other. The shipped model, trained on all rows, is used only by \code{timing}. A regression test checks that no scored row was among the fitted rows.
+\item \textbf{No accuracy from seen rows.} \code{validation} fits a fresh model on the 80\,\% split and scores the held-out 20\,\%; \code{lodo} fits on every row of one device and scores the other. The shipped model, trained on all rows, is used only for timing, in \code{tools/report.py}. A regression test checks that no scored row was among the fitted rows.
 \item \textbf{Baseline.} \code{naive_cross_device}: a global scaler and an RBF SVM on all 561 features, trained on one device and scored on the other, to show what the device shift costs.
 \item \textbf{Saved comparison.} The candidate comparison (simulated phones, hand-made attacks, latency) was produced by a harness that is kept in git history; its results are read from \code{results/assessment*.json} by \code{comparison} and \code{saved_macros}, so the report never retypes a number.
-\item \textbf{Outputs.} \code{results/final.json}; tables \code{dataset}, \code{per_class}, \code{lodo}, \code{comparison}; \code{macros.tex}; figures \code{shift}, \code{class_balance}, \code{confusion}, \code{timing}. matplotlib is imported inside the figure code only.
+\item \textbf{Outputs} (written by \code{tools/report.py}). \code{results/final.json}; tables \code{dataset}, \code{per_class}, \code{lodo}, \code{comparison}; \code{macros.tex}; figures \code{shift}, \code{class_balance}, \code{confusion}, \code{timing}. matplotlib is imported inside the figure code only.
 \end{itemize}
 
 \subsection{Code map}
@@ -18,9 +18,9 @@ Symbol & File & Test / contract \\
 \midrule
 \code{evaluate(y_true, y_pred)} $\to$ \code{Evaluation} & \code{evaluate.py} & accuracy, macro-F1, per class, confusion (rows are true classes) \\
 \code{validation(train, val)}, \code{lodo(full)} & \code{evaluate.py} & \code{test_evaluate.py}: never scores a fitted row; floors on the real data (98.2\,\% held out, 97.4\,\% per LODO fold) \\
-\code{timing(X)}, \code{naive_cross_device}, \code{device_shift} & \code{evaluate.py} & shipped model through the real inference loop \\
-\code{comparison()}, \code{saved_macros()} & \code{evaluate.py} & read the saved comparison \\
-\code{report()}, \code{har-experiments} (\code{poe experiments}) & \code{evaluate.py} & writes every report input \\
+\code{timing(X)}, \code{naive_cross_device}, \code{device_shift} & \code{tools/report.py} & shipped model through the real inference loop \\
+\code{comparison()}, \code{saved_macros()} & \code{tools/report.py} & read the saved comparison \\
+\code{report()}, \code{poe experiments} & \code{tools/report.py} & writes every report input \\
 \code{python -m robust_har.evaluate score} & \code{evaluate.py} & JSON summary; exit 1 on a length mismatch \\
 \bottomrule
 \end{tabularx}

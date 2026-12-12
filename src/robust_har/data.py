@@ -7,7 +7,7 @@
 * :func:`split_training` holds out ``VAL_FRACTION`` of each device, stratified by class, with a
   fixed seed; :func:`write_holdout` writes those rows the way the hidden test arrives.
 
-Commands: ``har-download --archive <zip>`` (extract the dataset), ``har-holdout``.
+It can also extract the course archive (``download_main``) and write that folder (``holdout_main``).
 """
 
 from __future__ import annotations
@@ -90,7 +90,7 @@ def load_device_folder(folder: Path) -> tuple[FloatArray, IntArray]:
 def load_training(root: Path = TRAIN_DIR) -> TrainingSet:
     """Load every device sub-folder of ``root`` into one :class:`TrainingSet`."""
     if not root.is_dir():
-        raise FileNotFoundError(f"training root not found: {root} (run `uv run har-download`)")
+        raise FileNotFoundError(f"training root not found: {root} (needs Device_A/, Device_B/)")
     Xs: list[FloatArray] = []
     ys: list[IntArray] = []
     devs: list[npt.NDArray[np.str_]] = []
@@ -125,32 +125,62 @@ def list_sample_files(folder: Path) -> list[Path]:
     return sorted(files, key=lambda p: int(p.stem))
 
 
-def read_sample(path: Path) -> FloatArray:
-    """Read one sample CSV into a ``(561,)`` float vector.
+def _is_header(cells: list[str]) -> bool:
+    """A header names the columns "0" ... "560" or holds some non-numeric name."""
+    if set(_FEATURE_COLUMNS) <= set(cells):
+        return True
+    try:
+        _ = [float(c) for c in cells if c]
+    except ValueError:
+        return True
+    return False
+
+
+def read_rows(path: Path) -> FloatArray:
+    """Every data row of a CSV as ``(n, 561)``, with or without a header line.
 
     A plain-text parser (about 20x faster than ``pandas.read_csv`` for one row). If the header
     names ``"0"`` … ``"560"`` the values are reordered by name; a ``target`` column is dropped;
-    empty fields become NaN. More than one data row is an error (one file = one result line).
+    empty fields become NaN. Without a header every line must hold exactly the 561 features,
+    in order.
     """
-    lines = [ln for ln in path.read_text().splitlines() if ln.strip()]
-    if len(lines) != 2:
-        raise DataFormatError(f"{path}: expected a header + 1 data row, found {len(lines)} lines")
-    header = [h.strip().strip('"') for h in lines[0].split(",")]
-    cells = [c.strip() for c in lines[1].split(",")]
-    if len(cells) != len(header):
-        raise DataFormatError(f"{path}: {len(header)} header fields but {len(cells)} values")
-    values = np.array([float(c) if c else np.nan for c in cells], dtype=np.float64)
+    lines = [ln for ln in path.read_text(encoding="utf-8-sig").splitlines() if ln.strip()]
+    if not lines:
+        raise DataFormatError(f"{path}: empty file")
+    first = [c.strip().strip('"') for c in lines[0].split(",")]
+    if _is_header(first):
+        header, body = first, lines[1:]
+    elif len(first) == N_FEATURES:
+        header, body = _FEATURE_COLUMNS, lines
+    else:
+        raise DataFormatError(f"{path}: no header and {len(first)} values, not {N_FEATURES}")
+    if not body:
+        raise DataFormatError(f"{path}: header without a data row")
     if header[:N_FEATURES] == _FEATURE_COLUMNS and len(header) in (N_FEATURES, N_FEATURES + 1):
-        row = values[:N_FEATURES]
+        keep = list(range(N_FEATURES))
     elif set(_FEATURE_COLUMNS) <= set(header):
         index = {h: i for i, h in enumerate(header)}
-        row = values[[index[c] for c in _FEATURE_COLUMNS]]
+        keep = [index[c] for c in _FEATURE_COLUMNS]
     else:
         keep = [i for i, h in enumerate(header) if h != TARGET_COLUMN]
         if len(keep) != N_FEATURES:
             raise DataFormatError(f"{path}: expected {N_FEATURES} features, got {len(keep)}")
-        row = values[keep]
-    return np.asarray(row, dtype=np.float64)
+    rows = np.empty((len(body), N_FEATURES))
+    for n, line in enumerate(body):
+        cells = [c.strip() for c in line.split(",")]
+        if len(cells) != len(header):
+            raise DataFormatError(f"{path}: {len(header)} columns but {len(cells)} values")
+        values = np.array([float(c) if c else np.nan for c in cells], dtype=np.float64)
+        rows[n] = values[keep]
+    return rows
+
+
+def read_sample(path: Path) -> FloatArray:
+    """The single sample of a one-row CSV as a ``(561,)`` vector (one file = one result line)."""
+    rows = read_rows(path)
+    if len(rows) != 1:
+        raise DataFormatError(f"{path}: expected 1 data row, found {len(rows)}")
+    return np.asarray(rows[0], dtype=np.float64)
 
 
 def load_samples(folder: Path) -> tuple[list[Path], FloatArray]:
@@ -221,7 +251,7 @@ def write_holdout(val: TrainingSet, out: Path = HOLDOUT_DIR, seed: int = SEED) -
 
 
 def holdout_main(argv: list[str] | None = None) -> int:
-    """``har-holdout``: write the validation split as a brief-format folder."""
+    """Write the validation split as a brief-format folder."""
     parser = argparse.ArgumentParser(description="Write the validation split as data/holdout.")
     parser.add_argument("--train-dir", type=Path, default=TRAIN_DIR)
     parser.add_argument("--out", type=Path, default=HOLDOUT_DIR)
@@ -251,7 +281,7 @@ def extract(archive: Path, out_dir: Path) -> None:
 
 
 def download_main(argv: list[str] | None = None) -> int:
-    """``har-download``: extract the course archive into ``data/`` (never committed)."""
+    """Extract the course archive into ``data/`` (never committed)."""
     parser = argparse.ArgumentParser(description="Extract the course dataset into data/.")
     parser.add_argument("--archive", type=Path, help="the downloaded .zip (or .7z)")
     parser.add_argument("--force", action="store_true", help="re-extract even if data exists")
@@ -261,7 +291,7 @@ def download_main(argv: list[str] | None = None) -> int:
         log.info("dataset already present at %s (use --force to re-extract)", TRAIN_DIR)
         return 0
     if args.archive is None:
-        log.error("no archive given: uv run har-download --archive path/to/Student_Release_v2.zip")
+        log.error("no archive given: pass --archive path/to/Student_Release_v2.zip")
         return 1
     extract(args.archive, DATA_DIR)
     if not TRAIN_DIR.is_dir():
