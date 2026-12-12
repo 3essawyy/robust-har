@@ -132,6 +132,8 @@ def space() -> Path:
         if ln and not ln.startswith(("#", " "))
     ]
     (out / "requirements.txt").write_text("\n".join(req) + "\n")
+    # Container hosts (Railway) build this; a gradio-SDK Space ignores it.
+    shutil.copy2(ROOT / "app" / "Dockerfile.railway", out / "Dockerfile")
     print(f"Space assembled in {out}")
     return out
 

@@ -12,7 +12,9 @@ Classifies smartphone inertial telemetry (561 features per record) into six acti
 | Time charged per record (`time.txt`) | about 2 ms (2.4 ms in Docker) |
 | Conventional pipeline (one global scaler + RBF SVM, no device handling), cross-device | 18-20 % |
 
-Live demo (bonus): TODO(team) — Hugging Face Space link.
+Live demo (bonus, hosted on Railway): https://robust-har-production.up.railway.app
+
+The service sleeps when idle, so it takes time to start up. Open the URL once, wait about a minute, then reload and try again.
 
 ## Quick start: where inputs go, where outputs appear
 1. **Install** (once): `pip install -r requirements.txt` (Python 3.12).
