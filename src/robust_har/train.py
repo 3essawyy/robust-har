@@ -1,6 +1,7 @@
 """Train the shipped model on every labelled record of both devices -> ``models/model.pkl``.
 
-``uv run poe train`` (or ``har-train --train-dir … --out …``). Accuracy is estimated elsewhere
+``python -m robust_har.train --train-dir … --out …`` (``src`` on ``PYTHONPATH``).
+Accuracy is estimated elsewhere
 (``robust_har.evaluate``) on rows the scored model never saw.
 """
 

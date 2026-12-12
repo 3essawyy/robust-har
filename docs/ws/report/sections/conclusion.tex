@@ -3,8 +3,8 @@
 \LodoMean\,\% mean leave-one-device-out accuracy (\FinalAcc\,\% on a held-out split) at
 \FinalMeanMs\,ms per record on a CPU. It treats the device effect as what the data show it to
 be, a shared offset on a feature block, and removes it from each record on its own, so it needs
-no batch, no device labels and no class-mix assumption. Training, evaluation, figures and tables
-are reproducible from code, and a Docker image runs \texttt{infer.py} as graded.
+no batch, no device labels and no class-mix assumption. Training and evaluation are reproducible
+from the code, and a Docker image runs \texttt{infer.py} as graded.
 
 \textbf{Limitations.}
 (i)~Only two phones were labelled: LODO has two folds, and the feature blocks of the lean
@@ -16,7 +16,5 @@ accuracy (\AtkTinyShipped\,\% on our worst tiny attack).
 beyond what the out-of-bounds guard absorbs.
 (v)~Sitting and Standing remain confusable.
 
-\textbf{Future work.} A trigger that switches weights only for block-wide noise without losing
-simulated-phone accuracy; a detector for small coherent offsets; more labelled phones to choose
-feature blocks without looking at the test phone; and a posture-specific feature for
-Sitting/Standing.
+\textbf{Future work.} With more labelled phones, the feature blocks could be chosen without
+looking at the test phone, and a posture-specific feature could separate Sitting from Standing.

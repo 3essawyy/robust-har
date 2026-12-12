@@ -150,7 +150,7 @@ def save(model: LeanEnsemble, path: Path = MODEL_PATH, extra: dict[str, Any] | N
 
 def load(path: Path = MODEL_PATH) -> tuple[LeanEnsemble, dict[str, Any]]:
     if not path.is_file():
-        raise FileNotFoundError(f"model bundle not found: {path} (run `uv run poe train`)")
+        raise FileNotFoundError(f"model not found: {path} (run python -m robust_har.train)")
     with path.open("rb") as fh:
         payload = pickle.load(fh)  # noqa: S301 - our own bundle
     if not isinstance(payload, dict) or payload.get("format") != BUNDLE_FORMAT:

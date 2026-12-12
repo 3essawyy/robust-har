@@ -22,7 +22,7 @@ import numpy as np
 import numpy.typing as npt
 
 from robust_har.config import MODEL_PATH, N_FEATURES
-from robust_har.data import DataFormatError, list_sample_files, read_sample
+from robust_har.data import DataFormatError, list_sample_files, read_rows, read_sample
 from robust_har.model import LeanEnsemble, load
 
 log = logging.getLogger(__name__)
@@ -57,6 +57,30 @@ def read_all(files: list[Path]) -> FloatArray:
     return np.vstack(rows) if rows else np.empty((0, N_FEATURES))
 
 
+def combined_file(path: Path) -> Path | None:
+    """The one CSV holding every sample, if the input is that rather than ``1.csv … N.csv``."""
+    if path.is_file():
+        return path
+    csvs = [p for p in path.glob("*") if p.is_file() and p.suffix.lower() == ".csv"]
+    if len(csvs) != 1:
+        return None
+    lines = [ln for ln in csvs[0].read_text(encoding="utf-8-sig").splitlines() if ln.strip()]
+    return csvs[0] if len(lines) > 2 or not csvs[0].stem.isdigit() else None
+
+
+def load_inputs(data: Path) -> tuple[list[Path], FloatArray]:
+    """``(files, X)`` for a folder of samples, or for one combined CSV (one line per row)."""
+    path = resolve_data_dir(data)
+    single = combined_file(path)
+    if single is None:
+        files = list_sample_files(path)
+        return files, read_all(files)
+    # A bad combined file raises: one all-missing line would silently pass for a result.
+    X = read_rows(single)
+    log.warning("reading %d samples from the single file %s, in row order", len(X), single.name)
+    return [single] * len(X), X
+
+
 def run(model: LeanEnsemble, X: FloatArray, files: list[Path]) -> InferenceRun:
     n = X.shape[0]
     if n == 0:
@@ -86,8 +110,8 @@ def write_outputs(result: InferenceRun, out_dir: Path) -> tuple[Path, Path]:
 def infer_folder(data_dir: Path, model_path: Path, out_dir: Path) -> InferenceRun:
     model, meta = load(model_path)
     log.info("model: %s (%s features)", meta["config"]["model"], meta["n_selected_features"])
-    files = list_sample_files(resolve_data_dir(data_dir))
-    result = run(model, read_all(files), files)
+    files, X = load_inputs(data_dir)
+    result = run(model, X, files)
     write_outputs(result, out_dir)
     mean_ms = 1000 * float(np.mean(result.seconds)) if result.seconds else 0.0
     log.info("%d samples, mean %.3f ms/sample", len(files), mean_ms)

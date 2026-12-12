@@ -120,3 +120,19 @@ def test_requirements_txt_lists_every_runtime_dependency() -> None:
 
 def test_model_bundle_is_committed() -> None:
     assert (REPO_ROOT / "models" / "model.pkl").is_file()
+
+
+@pytest.mark.parametrize(("name", "header"), [("test.csv", True), ("1.csv", False)])
+def test_one_combined_csv_gives_one_line_per_row(
+    records: Records, model_path: Path, tmp_path: Path, name: str, header: bool
+) -> None:
+    d = tmp_path / "data"
+    d.mkdir()
+    rows = [",".join(repr(float(v)) for v in r) for r in records[0][420:440]]
+    if header:
+        rows.insert(0, ",".join(str(i) for i in range(records[0].shape[1])))
+    (d / name).write_text("\n".join(rows) + "\n")
+    for target in (d, d / name):
+        run = infer_folder(target, model_path, tmp_path)
+        assert len(run.predictions) == 20
+    assert (np.array(run.predictions) == records[1][420:440]).mean() > 0.9
