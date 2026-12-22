@@ -1,10 +1,6 @@
 \section{Experimental Setup}
 \label{sec:setup}
 
-\textbf{Data.} Only the labelled release of the two phones is used (\cref{tab:dataset}). Every
-record is a row of the public UCI HAR dataset~\cite{anguita2013} with a perturbation applied;
-we do not use the public data, since the rows we were not given are likely the hidden test pool.
-
 \input{generated/dataset.tex}
 
 \textbf{Evaluation protocol.} No reported accuracy comes from a model that was fitted on the
@@ -14,7 +10,7 @@ the other. This is the estimate for a new phone. With two phones it has two fold
 differences below about 0.5\,pp are noise.
 (2)~\emph{Held-out split}: 20\,\% of each phone, stratified by class and drawn with a fixed seed,
 is held out; the model is fitted on the other 80\,\% (\NTrain{} records) and scores the
-\NVal{} held-out ones. Both phones appear on both sides, so this measures in-distribution
+\NVal{} held-out ones (\cref{tab:dataset}). Both phones appear on both sides, so this measures in-distribution
 accuracy and gives the error analysis.
 (3)~\emph{Simulated phones}: held-out Device\_B records receive one constant offset on one random
 contiguous feature block, in three strata (\emph{tiny} $|\delta|<1$, below the out-of-bounds

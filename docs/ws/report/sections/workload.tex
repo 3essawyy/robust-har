@@ -1,7 +1,7 @@
 \section{Workload Distribution}
 This was a collaborative project: the three of us worked on everything together, from
-understanding the problem to the final report, rather than on isolated parts. Inference, timing,
-Docker and deployment were shared. If the work is divided by who led each area, it is roughly as
+understanding the problem to the final report, rather than on isolated parts. Inference, timing
+and Docker were shared. If the work is divided by who led each area, it is roughly as
 follows.
 \begin{table}[H]
 \centering
@@ -10,9 +10,14 @@ follows.
 \toprule
 Member & Led \\
 \midrule
-Yousef Elnaqieb & Preprocessing, and part of the training \\
-Mohamed Karamallah & The model \\
-Ahmed Moselhi & Evaluation and the report \\
+Yousef Elnaqieb & \textbf{Preprocessing:} the per-sample offset corrector, feature selection and
+row-centring, scaling and the out-of-bounds guard; also part of the training \\
+\addlinespace
+Mohamed Karamallah & \textbf{The model:} the LightGBM and RBF SVM classifiers, their
+hyperparameters and the soft vote that combines them \\
+\addlinespace
+Ahmed Moselhi & \textbf{Evaluation and report:} leave-one-device-out, the held-out split,
+simulated phones, error and timing analysis, the written report, and the live demo \\
 \bottomrule
 \end{tabular}
 \end{table}

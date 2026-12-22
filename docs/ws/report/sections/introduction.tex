@@ -14,17 +14,6 @@ so removing the device effect matters as much as a strong classifier.
 record of phones we never see. Records arrive as a folder of single-record files and are
 classified one by one; accuracy ranks first, then running time.
 
-\textbf{Related work.} Domain generalization learns from source domains only, while domain
-adaptation also uses unlabeled target data~\cite{zhou2022dg,wang2022dg}. A simple, effective
-family re-estimates normalization statistics on the target domain (AdaBN~\cite{li2017adabn},
-CORAL~\cite{sun2016coral}); per-device calibration is also the first mitigation proposed for
-sensing heterogeneity in~\cite{stisen2015}. These methods need a batch of target records with a
-representative class mix. We show that on this data the device effect is a shared constant
-offset on a block of features, which can be detected and removed from \emph{one} record, so no
-batch statistics are needed. Deep models dominate HAR on raw signals~\cite{wang2019deep}; on
-hand-crafted feature vectors gradient-boosted trees~\cite{ke2017lightgbm} and kernel
-machines~\cite{cortes1995} remain strong.
-
 \textbf{Contributions.} (i) A diagnosis of the released data: the device shift is a near-constant
 offset on one contiguous feature block. (ii) A single-sample pipeline: a per-sample offset
 corrector with contiguous block fill, a lean preprocessor with row-centring and an

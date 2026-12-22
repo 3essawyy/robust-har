@@ -1,9 +1,9 @@
 """Docs stay navigable and the design/report stay self-contained.
 
 - no broken relative Markdown link;
-- docs/ holds only the agreed top level (two PDFs, the given source of truth, ws/);
-- docs/ws/design and docs/ws/report never cite internal log IDs (decisions, experiments, tasks,
-  acceptance tests, requirements, sessions): their reasoning must be written out in full.
+- docs/ holds only the agreed top level (two PDFs, ws/);
+- docs/ws/design and docs/ws/report are self-contained: they cite no internal tracking IDs, so their
+  reasoning is written out in full.
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
-TOP_LEVEL = {"README.md", "Report.pdf", "Design.pdf", "source-of-truth", "ws"}
+TOP_LEVEL = {"README.md", "Report.pdf", "Design.pdf", "ws"}
 INTERNAL_ID = re.compile(r"\b(ADR|EXP|TC|REQ|SG)-\d+|\bT-0\d\d\b|\bS0\d\d\b")
 
 
