@@ -31,6 +31,7 @@ from sklearn.preprocessing import StandardScaler
 FloatArray = npt.NDArray[np.float64]
 IntArray = npt.NDArray[np.int64]
 
+# Feature groups (0-based). 65-265 is in neither list, so it is dropped.
 CLEAN_310_IDX = np.r_[0:15, 266:561]
 """Features used as they are (the device offset never reaches them in the data)."""
 BLOCK_50_IDX = np.r_[15:65]
@@ -59,15 +60,21 @@ class OffsetCorrector:
 
     def __init__(self, config: OffsetConfig | None = None) -> None:
         self.config = config or OffsetConfig()
+        # Both are learned in fit(): one number per feature (561 each).
         self.center_: FloatArray | None = None
         self.tolerance_: FloatArray | None = None
 
     def fit(self, X: FloatArray) -> OffsetCorrector:
         """Learn the reference calibration (per-feature median and envelope) from one device."""
+        # X holds the reference device's records only (rows = records, columns = features).
+        # Missing or infinite values become 0 so they cannot break the statistics.
         Xf = np.nan_to_num(X, nan=0.0, posinf=0.0, neginf=0.0)
+        # Typical value of each feature: median down each column.
         center = np.median(Xf, axis=0)
+        # How far normal records reach from that median (99.9% are closer).
         envelope = np.percentile(np.abs(Xf - center), self.config.envelope_percentile, axis=0)
         self.center_ = center.astype(np.float64)
+        # Flagging limit: envelope plus slack. 1e-6 keeps it above zero.
         self.tolerance_ = (self.config.envelope_factor * envelope + 1e-6).astype(np.float64)
         return self
 
@@ -76,18 +83,27 @@ class OffsetCorrector:
         if self.center_ is None or self.tolerance_ is None:
             raise RuntimeError("OffsetCorrector.fit must be called first")
         cfg = self.config
+        # x is one record. r is its gap from the reference device, feature by feature.
         r = x - self.center_
         r = np.where(np.isfinite(r), r, 0.0)
+        # Each feature is judged against its own limit.
         flagged = np.abs(r) > self.tolerance_
         none = np.zeros(x.shape[0], dtype=np.bool_)
+        # Check 1: a few odd values are not a device offset.
         if int(flagged.sum()) < cfg.min_flagged:
             return 0.0, none
         rf = r[flagged]
+        # The offset estimate: the middle gap of the flagged features.
         delta = float(np.median(rf))
+        # Check 2: a device offset is shared, so the gaps must be close together.
+        # Widely different gaps mean noise, and the record is left as it is.
         mad = float(np.median(np.abs(rf - delta)))
         if mad > cfg.max_mad_ratio * abs(delta):
             return 0.0, none
+        # Carriers: flagged features whose gap is near delta.
         carriers = flagged & (np.abs(r - delta) <= 3.0 * max(mad, 0.05 * abs(delta)))
+        # Block fill: shifted features with a wide natural spread are not flagged, so
+        # take the whole stretch, but only if carriers already cover enough of it.
         if cfg.fill_block and carriers.any():
             idx = np.flatnonzero(carriers)
             span = idx[-1] - idx[0] + 1
@@ -100,6 +116,7 @@ class OffsetCorrector:
         delta, carriers = self.offset_of(x)
         if delta == 0.0:
             return x
+        # Copy first: the caller's record must not change.
         out = x.copy()
         out[carriers] -= delta
         return out
@@ -109,6 +126,7 @@ class OffsetCorrector:
             raise RuntimeError("OffsetCorrector.fit must be called first")
         out: FloatArray = np.array(X, dtype=np.float64, copy=True)
         # only records with enough flagged features can carry an offset
+        # Shortcut: records with too few flags are skipped without further work.
         n_flagged = (np.abs(out - self.center_) > self.tolerance_).sum(axis=1)
         for i in np.flatnonzero(n_flagged >= self.config.min_flagged):
             out[i] = self.transform_one(out[i])
@@ -129,16 +147,20 @@ class LeanPreprocessor(BaseEstimator, TransformerMixin):  # type: ignore[misc]
         self.blk_std_thresh = blk_std_thresh
 
     def extract_and_mask(self, X: FloatArray) -> tuple[FloatArray, npt.NDArray[np.bool_]]:
+        # Accept one record (561,) or a table (n, 561).
         arr = np.asarray(X, dtype=np.float64)
         if arr.ndim == 1:
             arr = arr.reshape(1, -1)
         if arr.shape[1] != 561:
             raise ValueError(f"Expected 561 features, got {arr.shape[1]}")
+        # Split into the 310 kept features and the 50-feature block (15-64).
         X_clean = arr[:, CLEAN_310_IDX]
         X_blk = arr[:, BLOCK_50_IDX]
+        # Remember missing values (they get masked), then fill them with 0.
         clean_nonfinite = ~np.isfinite(X_clean)
         X_clean_safe = np.where(clean_nonfinite, 0.0, X_clean)
         blk_nonfinite = ~np.isfinite(X_blk)
+        # With missing values, use only the finite ones for the mean and spread.
         if np.any(blk_nonfinite):
             finite = ~blk_nonfinite
             counts = np.maximum(finite.sum(axis=1, keepdims=True), 1)
@@ -148,25 +170,33 @@ class LeanPreprocessor(BaseEstimator, TransformerMixin):  # type: ignore[misc]
             blk_var = (np.where(finite, blk_centered, 0.0) ** 2).sum(axis=1, keepdims=True) / counts
             blk_std = np.sqrt(blk_var)
         else:
+            # Row-centring: each record's own mean over its 50 values (nothing learned).
+            # Subtracting it cancels any shift shared by the whole block.
             blk_mean = X_blk.mean(axis=1, keepdims=True)
             blk_centered = X_blk - blk_mean
             blk_std = np.std(blk_centered, axis=1, keepdims=True)
+        # Out-of-bounds mask: values the training data could not have produced.
         oob_clean = clean_nonfinite | (np.abs(X_clean_safe) > self.clean_oob_thresh)
+        # For the block: a single extreme value, or a too-wide spread (masks all 50).
         oob_blk = (
             blk_nonfinite
             | (np.abs(blk_centered) > self.blk_centered_oob_thresh)
             | (blk_std > self.blk_std_thresh)
         )
+        # 360 columns: the 310 kept features first, then the 50 centred ones.
         return np.hstack([X_clean_safe, blk_centered]), np.hstack([oob_clean, oob_blk])
 
     def fit(self, X: FloatArray, y: IntArray | None = None) -> LeanPreprocessor:
         features, _ = self.extract_and_mask(X)
+        # Training only: learn one mean and std for each of the 360 features.
         self.scaler_ = StandardScaler().fit(features)
         return self
 
     def transform_with_mask(self, X: FloatArray) -> tuple[FloatArray, npt.NDArray[np.bool_]]:
         features, oob = self.extract_and_mask(X)
+        # z = (x - training mean) / training std
         Z = self.scaler_.transform(features)
+        # 0 is the training mean in z-space: a masked value carries no information.
         Z[oob] = 0.0
         return Z, oob
 

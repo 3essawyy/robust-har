@@ -11,7 +11,7 @@ pinned: false
 license: mit
 ---
 
-# Robust Human Activity Recognition (Hugging Face Space)
+# Robust Human Activity Recognition (web demo)
 
 Gradio demo of the shipped model (bonus): upload one or more record CSVs (561 features each)
 and get the predicted activity for each.
@@ -23,5 +23,5 @@ pip install -r requirements.txt gradio
 python app/app.py
 ```
 
-The Space runs this app with the `robust_har` package (`src/`), the trained `models/model.pkl`
+The hosted demo (on Railway) runs this app with the `robust_har` package (`src/`), the trained `models/model.pkl`
 and the pinned `requirements.txt`; no other files are needed.

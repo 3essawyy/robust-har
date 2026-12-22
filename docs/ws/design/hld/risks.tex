@@ -12,7 +12,7 @@ Each decision below is stated with its reason, so this chapter stands without an
 
 \paragraph{The clean device is the offset reference.} Device\_B is free of offsets, so its per-feature median and range define ``normal''. Using the shifted device as reference would learn the shift as the baseline.
 
-\paragraph{No public data.} The training rows were verified to be perturbed public rows. The public dataset is not used for training until the course staff approve, because the public rows we lack are probably the hidden test pool.
+\paragraph{No public data.} The training rows were verified to be perturbed public rows. The public dataset was not used for training, tuning or scoring, because the public rows absent from our data were likely the hidden test pool.
 
 \paragraph{Block fill.} Features with a wide natural spread never leave the training range, so they are not flagged even when shifted. If the flagged features cover at least half of the span between the first and last of them, the whole span is corrected. Scattered flagged features (measured density 0.07 or below) are left alone.
 

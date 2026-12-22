@@ -36,7 +36,8 @@ MLP is within noise (\PhonesMlp\,\%) but needs a deep-learning framework and is 
 
 \textbf{Failure modes.} Hand-made attacks on clean Device\_B records show where each design
 breaks. Noise on the row-centred block (standard deviation 3) drops the shipped model to
-\AtkNoiseShipped\,\% (the adaptive SVM: \AtkNoiseAdaptive\,\%). The adaptive-weight variant with the
+\AtkNoiseShipped\,\% (the adaptive SVM: \AtkNoiseAdaptive\,\%): the guard masks the whole block, so
+the drop is the cost of losing its information. The adaptive-weight variant with the
 block trigger keeps \AtkNoiseBlock\,\% while matching the shipped model elsewhere (combined
 offset and noise: \AtkComboBlock\,\% vs.\ \AtkComboShipped\,\%), but its simulated-phones mean is
 lower (\PhonesBlock\,\%), so under the rule fixed in advance it was not adopted. Offsets too small to leave the training range

@@ -1,103 +1,92 @@
-# Robust Human Activity Recognition under device shift
+# Robust HAR: activity recognition that survives a change of phone
 
-Course project for **Pattern Recognition and Neural Networks** (Cairo University, Computer Engineering). **Team 4**: Yousef Mohamed Elessawy Elnaqieb, Ahmed Sameh Salah Moselhi, Mohamed Ashraf Mohamed Karamallah.
+[![CI](https://github.com/3essawyy/robust-har/actions/workflows/ci.yml/badge.svg)](https://github.com/3essawyy/robust-har/actions/workflows/ci.yml)
+![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-Classifies smartphone inertial telemetry (561 features per record) into six activities — 0 Walking, 1 Upstairs, 2 Downstairs, 3 Sitting, 4 Standing, 5 Laying — on phones **not seen during training**.
+Classifies smartphone inertial data into six activities (walking, upstairs, downstairs, sitting, standing, laying) on **phones never seen during training**.
 
-| Metric (shipped model) | Value |
+**[Live demo](https://robust-har-production.up.railway.app)** (sleeps when idle: open it, wait about a minute, reload) · **[Report](docs/Report.pdf)** · **[Design](docs/Design.pdf)** · **[Notebook](notebooks/robust_har_pipeline.ipynb)**
+
+## The problem
+The data comes from two "phones": records of the public UCI HAR dataset with a device-specific perturbation applied by the course staff, most importantly a calibration offset on a block of the 561 features. A conventional pipeline (one global scaler and an RBF SVM) trained on one device scores only **18-20 %** on the other. This model reaches about **98 %**.
+
+| Metric | Result |
 |---|---|
-| Held-out validation (20 % of each phone, never used for fitting) | **99.24 %** (10 of 11 errors Sitting ↔ Standing) |
-| Leave-one-device-out (train on one phone, test on the other) | **98.53 % / 98.39 %** (unseen Device_A / Device_B) |
-| Simulated new phones (offset on a random feature block; mean over all cells) | **96.5 %** |
-| Time charged per record (`time.txt`) | about 2 ms (2.4 ms in Docker) |
-| Conventional pipeline (one global scaler + RBF SVM, no device handling), cross-device | 18-20 % |
-
-Live demo (bonus, hosted on Railway): https://robust-har-production.up.railway.app
-
-The service sleeps when idle, so it takes time to start up. Open the URL once, wait about a minute, then reload and try again.
-
-## Quick start: where inputs go, where outputs appear
-1. **Install** (once): `pip install -r requirements.txt` (Python 3.12).
-2. **Put the records in one folder**, one record per file, named by number:
-   ```
-   my_records/
-     1.csv   2.csv   …   N.csv      # each: a header row ("0" … "560") + one row of values
-   ```
-   A `target` column, if present, is ignored. You can also pass the parent folder if the CSVs sit in a `data/` sub-folder.
-3. **Run** from the folder where you want the results:
-   ```bash
-   python path/to/infer.py my_records
-   ```
-4. **Outputs** appear in that same (current) folder:
-   - `results.txt`: one predicted label (0-5) per line, line *i* = `i.csv`;
-   - `time.txt`: the time spent on each record, in seconds (3 decimals).
-
-   Use `--out-dir DIR` to write them elsewhere. The trained model (`models/model.pkl`) is found automatically.
+| Train on one phone, test on the other | **98.53 % / 98.39 %** |
+| Held-out validation (20 % of each phone) | **99.24 %** |
+| Simulated new phones (offset on a random feature block, mean) | **96.5 %** |
+| Time per record | about 2 ms |
 
 ## How it works
-Different phones add a calibration offset to blocks of features (Device_A: +12.5 on features 15-135). The model classifies **each record on its own**, so a test folder of one activity or of mixed phones is handled the same way. For each record:
-
-1. a per-sample **offset corrector** compares it with the clean reference phone and, if many features share one offset, subtracts it from the whole contiguous block;
-2. a **lean preprocessor** keeps features 0-14 and 266-560, row-centres 15-64 (a constant offset there cancels) and drops the noise block 65-265;
-3. after z-scoring with training statistics, any value outside the training range is set to 0 (an **out-of-bounds guard**);
-4. a **LightGBM + RBF SVM** soft vote (0.65 / 0.35) gives the label.
-
-The report (`Report.pdf`) explains every design decision and the experiments behind it.
-
-## Run inference (as the brief specifies)
-```bash
-pip install -r requirements.txt
-python infer.py /path/to/data
+```mermaid
+flowchart TD
+    A[Record: 561 features] --> B[Offset corrector]
+    B --> C[Feature selection and row-centring]
+    C --> D[z-score and out-of-bounds guard]
+    D --> E[LightGBM, weight 0.65]
+    D --> F[RBF SVM, weight 0.35]
+    E --> G[Soft vote: activity label]
+    F --> G
 ```
-Reads `1.csv … N.csv` in numeric order, loads `models/model.pkl` automatically, and writes `results.txt` (one label 0–5 per line) and `time.txt` (seconds per sample, 3 decimals) to the **current working directory**. Options: `--model PATH`, `--out-dir DIR`, `-q`.
 
-Sample files may come with or without the header line. A single CSV holding every sample (passed directly, or as the only CSV in the folder) also works: one output line per row, in row order.
+[Detailed diagram](docs/ws/design/diagrams/r7-pipeline.png)
 
-**Timing rule:** files are read first (disk I/O is untimed, per the brief). Any one-off step before the loop (here only a warm-up prediction, a few ms) is timed and divided equally over all lines. Each line = that record's preprocessing + prediction time + its share of the one-off step.
+Every record is classified **on its own**, so one file, one activity or a mix of phones are all handled the same way.
 
-### Docker
+1. A per-sample **offset corrector** compares the record with a clean reference phone and removes a shared offset from the block that carries it.
+2. A **lean preprocessor** keeps the stable features, row-centres the block where the training phones differ and drops the noise block.
+3. An **out-of-bounds guard** neutralises values outside the training range.
+4. A **LightGBM + RBF SVM** soft vote gives the label.
+
+The [report](docs/Report.pdf) explains each decision and the experiments behind it.
+
+<img src="docs/ws/report/figures/confusion.png" alt="Confusion matrix" width="560">
+
+## Run it
+```bash
+pip install -r requirements.txt          # Python 3.12
+python infer.py path/to/records          # folder with 1.csv ... N.csv
+```
+Each CSV holds one record of 561 features (header row optional). A single CSV with one record per row also works. Two files appear in the current directory:
+
+- `results.txt`: one label per line (0 walking, 1 upstairs, 2 downstairs, 3 sitting, 4 standing, 5 laying);
+- `time.txt`: seconds spent on each record.
+
+Options: `--out-dir DIR`, `--model PATH`, `-q`.
+
+With Docker (no network needed at run time):
 ```bash
 docker build -t robust-har .
-docker run --rm -v /path/to/data:/data:ro -v "$PWD/out":/out robust-har
+docker run --rm -v /path/to/records:/data:ro -v "$PWD/out":/out robust-har
 ```
-`results.txt` and `time.txt` appear in `./out/`. The image needs no network at run time.
 
-## Dependencies
-- **Runtime** (`requirements.txt`, pinned): numpy, pandas, scipy, scikit-learn, joblib, lightgbm.
-- **Development** (with [uv](https://docs.astral.sh/uv/), which installs Python 3.12): `uv sync --extra research` adds matplotlib and py7zr for the report figures; `--extra app` adds gradio for the demo.
+## Reproduce and develop
+Uses [uv](https://docs.astral.sh/uv/). The dataset is **not** included: it is the course's `Student_Release_v2` release (two phones), derived from the public [UCI HAR dataset](https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones).
 
-## Reproduce
 ```bash
 uv sync --extra research
-uv run har-download --archive path/to/Student_Release_v2-....zip   # extracts to data/Student_Release_v2/
-uv run poe train          # retrain models/model.pkl from both devices
-uv run poe experiments    # held-out validation, leave-one-device-out, timing: the report's tables and figures
-uv run poe holdout        # validation split as a brief-format folder (data/holdout/)
-uv run poe infer          # infer.py on that folder
-uv run poe score          # contract + timing check
+uv run har-download --archive path/to/Student_Release_v2.zip
+uv run poe train          # retrain models/model.pkl
+uv run poe experiments    # regenerate the report's tables and figures
+uv run poe check          # lint, types, tests (dataset tests skip without data/)
 ```
-The shipped model has seen the holdout rows (it is trained on both devices), so `poe score` checks the contract and timing, not accuracy. Reported accuracies come from models that never saw the scored rows: the 80/20 split and leave-one-device-out.
-
-**Notebook:** [`notebooks/robust_har_pipeline.ipynb`](notebooks/robust_har_pipeline.ipynb) runs the whole pipeline end to end (data → shift → offset correction → lean preprocessor → LightGBM + SVM → held-out validation → leave-one-device-out → model comparison → `infer.py` contract), about 2 minutes. Needs `pip install matplotlib jupyter` on top of `requirements.txt`.
-
-**Tests:** `uv sync --extra research` then `uv run pytest` runs the test suite (synthetic data; the dataset tests skip without `data/`).
 
 ## Layout
 ```
-infer.py               submission entry point
-models/model.pkl       trained pipeline (loaded automatically)
-src/robust_har/        config · data · preprocess · model · train · infer · evaluate
-tools/                 packaging and report generation (not shipped)
-notebooks/             end-to-end pipeline notebook
-tests/                 pytest suite
-app/                   Gradio app for the Hugging Face Space (bonus)
-Dockerfile             inference image
+infer.py            command-line entry point
+src/robust_har/     config, data, preprocess, model, train, infer, evaluate
+models/model.pkl    trained pipeline
+app/                Gradio web demo
+notebooks/          end-to-end pipeline and detailed walkthrough
+docs/               report, design document and their sources
+tests/              pytest suite
+tools/              report generation and packaging
 ```
 
-## Small test folders
-The model uses no statistics of the test folder, so a folder of one file is classified exactly like a folder of thousands.
+## Team
+Course project for Pattern Recognition and Neural Networks, Computer Engineering, Cairo University (2026).
 
-## Data
-**Data usage statement:** only the TA re-release (`Student_Release_v2`, 2026-11-28: `Device_A` + `Device_B`) is used. 20 % of each device (stratified by class) is held out for validation; leave-one-device-out (A ↔ B) is the unseen-device estimate; the shipped model is trained on both devices. The first release (and its labelled `eval_data`) is not used.
+Yousef Mohamed Elessawy Elnaqieb · Ahmed Sameh Salah Moselhi · Mohamed Ashraf Mohamed Karamallah
 
-The dataset is **not** included. Download the TA's `Student_Release_v2` zip and run `uv run har-download --archive <zip>`.
+Released under the [MIT License](LICENSE).

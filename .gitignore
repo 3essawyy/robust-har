@@ -13,7 +13,7 @@ venv/
 .coverage
 htmlcov/
 
-# Dataset (never committed — ADR-015). See SG-001: `uv run har-download --archive <zip>`.
+# Dataset (never committed). Extract with: `uv run har-download --archive <zip>`.
 /data
 *.7z
 
@@ -26,16 +26,18 @@ dist/
 build/
 *.egg-info/
 
-# LaTeX build products
-docs/reports/*.aux
-docs/reports/*.log
-docs/reports/*.out
-docs/reports/*.toc
-docs/reports/*.bbl
-docs/reports/*.blg
-docs/reports/*.fls
-docs/reports/*.fdb_latexmk
-docs/reports/*.synctex.gz
+# LaTeX build products (the released PDFs are docs/Report.pdf and docs/Design.pdf)
+docs/ws/*/*.aux
+docs/ws/*/*.log
+docs/ws/*/*.out
+docs/ws/*/*.toc
+docs/ws/*/*.bbl
+docs/ws/*/*.blg
+docs/ws/*/*.fls
+docs/ws/*/*.fdb_latexmk
+docs/ws/*/*.synctex.gz
+docs/ws/*/*.pdf
+!docs/ws/report/figures/*.pdf
 
 # OS / editors
 .DS_Store
